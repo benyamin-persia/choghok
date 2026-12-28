@@ -1,0 +1,177 @@
+package ir.choghokvoice.app
+
+import android.app.Activity
+import android.content.*
+import android.content.pm.*
+import android.content.res.Configuration
+import android.graphics.Color
+import android.media.*
+import android.net.Uri
+import android.os.Bundle
+import android.util.Base64
+import android.view.*
+import android.webkit.*
+import android.widget.FrameLayout
+import java.io.*
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.zip.GZIPInputStream
+import kotlin.concurrent.thread
+
+@Suppress("DEPRECATION")
+class MainActivity : Activity() {
+    private lateinit var web: WebView
+    private lateinit var root: FrameLayout
+    @Volatile private var recording = false
+    @Volatile private var input: Thread? = null
+    private val queue = ArrayBlockingQueue<String>(100)
+    private val origin = "https://local.invalid/"
+    @Volatile private var fixture = false
+    private fun dark() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+
+    private fun themeColors() {
+        val night = dark()
+        val color = Color.parseColor(if(night) "#0C1527" else "#F2F6FF")
+        root.setBackgroundColor(color)
+        web.setBackgroundColor(color)
+        window.decorView.systemUiVisibility = if(night) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        js("window.applyTheme?.($night)")
+    }
+
+    override fun onConfigurationChanged(config: Configuration) {
+        super.onConfigurationChanged(config)
+        themeColors()
+    }
+
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        if(android.os.Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
+        root = FrameLayout(this)
+        web = WebView(this)
+        root.addView(web)
+        root.setOnApplyWindowInsetsListener { v,w ->
+            v.setPadding(w.systemWindowInsetLeft,w.systemWindowInsetTop,w.systemWindowInsetRight,w.systemWindowInsetBottom)
+            w.consumeSystemWindowInsets()
+        }
+        web.settings.apply {
+            javaScriptEnabled=true
+            domStorageEnabled=true
+            allowFileAccess=false
+            allowContentAccess=false
+        }
+        web.addJavascriptInterface(Bridge(),"App")
+        web.webViewClient = object: WebViewClient(){
+            override fun shouldOverrideUrlLoading(v: WebView,r: WebResourceRequest)=true
+            override fun shouldInterceptRequest(v: WebView,r: WebResourceRequest):WebResourceResponse {
+                val file=r.url.lastPathSegment.orEmpty()
+                return try {
+                    if(!r.url.toString().startsWith(origin)||!file.matches(Regex("[a-z0-9._-]+"))) throw IOException()
+                    val raw=assets.open(file)
+                    val stream=if(file.endsWith(".pack")) GZIPInputStream(raw,65536) else raw
+                    val mime=when(file.substringAfterLast('.')){
+                        "html" -> "text/html"
+                        "js" -> "application/javascript"
+                        "ttf" -> "font/ttf"
+                        "svg" -> "image/svg+xml"
+                        else -> "application/octet-stream"
+                    }
+                    WebResourceResponse(mime,if(mime.startsWith("text"))"UTF-8" else null,stream)
+                }catch(e: IOException){WebResourceResponse("text/plain","UTF-8",404,"Missing",null,null)}
+            }
+        }
+        setContentView(root)
+        if(android.os.Build.VERSION.SDK_INT>=33){
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT){closePanel()}
+        }
+        themeColors()
+        fixture=applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0 && intent.getBooleanExtra("fixture",false)
+        web.loadUrl(origin+"index.html"+if(fixture)"#test" else "")
+    }
+    override fun onBackPressed(){closePanel()}
+    private fun closePanel(){
+        web.evaluateJavascript("(()=>{const d=document.querySelector('dialog');if(!d?.open)return false;d.close();return true})()"){
+            if(it!="true")moveTaskToBack(true)
+        }
+    }
+    private fun js(code:String) = runOnUiThread { if(!isDestroyed)web.evaluateJavascript(code,null) }
+
+    inner class Bridge {
+        @JavascriptInterface fun night()=dark()
+        @JavascriptInterface fun pick(video:Boolean)=runOnUiThread {
+            fixture=false;startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType(if(video)"video/*" else "audio/*"),2)
+        }
+        @JavascriptInterface fun mic()=runOnUiThread {
+            fixture=false;val perm=android.Manifest.permission.RECORD_AUDIO
+            if(checkSelfPermission(perm)!=PackageManager.PERMISSION_GRANTED)requestPermissions(arrayOf(perm),1)
+            else start(null)
+        }
+        @JavascriptInterface fun stop(){ recording=false }
+        @JavascriptInterface fun cancel(){halt()}
+        @JavascriptInterface fun next()=queue.poll().orEmpty()
+        @JavascriptInterface fun copy(s:String){getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Choghok",s))}
+        @JavascriptInterface fun share(s:String)=runOnUiThread {
+            startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,s),null))
+        }
+        @JavascriptInterface fun fixture(){if(fixture)runOnUiThread{start(Uri.fromFile(File(filesDir,"sample.wav")))}}
+        @JavascriptInterface fun report(s:String){if(fixture){android.util.Log.i("TinyBench",s);fixture=false}}
+    }
+    override fun onRequestPermissionsResult(code:Int,p:Array<out String>,g:IntArray){
+        super.onRequestPermissionsResult(code,p,g)
+        if(g.firstOrNull()==PackageManager.PERMISSION_GRANTED)start(null)
+        else js("statusText(t('دسترسی میکروفون را فعال کنید','Allow microphone access to record'))")
+    }
+    override fun onActivityResult(code:Int,result:Int,data:Intent?){
+        super.onActivityResult(code,result,data)
+        if(result==RESULT_OK)data?.data?.let {start(it)}
+    }
+    @Synchronized private fun halt(){
+        recording=false
+        input?.interrupt()
+        input=null
+        queue.clear()
+        runOnUiThread{web.keepScreenOn=false}
+    }
+    private fun start(uri:Uri?){
+        halt()
+        recording=uri==null
+        web.keepScreenOn=true
+        js("begin($recording)")
+        input=thread(start=false,name="AudioInput"){
+            try {
+                if(uri==null)record() else Decoder.decode(this,uri)
+                emit("end")
+            } catch(_:InterruptedException){} catch(e:Exception){
+                if(Thread.currentThread()==input)js("fail(t('صدا پیدا نشد. فایل یا میکروفون را بررسی کنید.','Check the audio track or microphone.'))")
+            }
+        }
+        input?.start()
+    }
+    @Throws(InterruptedException::class)
+    fun emit(s:String){
+        if(Thread.currentThread()!=input)throw InterruptedException()
+        queue.put(s)
+    }
+    private fun record(){
+        val mono=AudioFormat.CHANNEL_IN_MONO
+        val format=AudioFormat.ENCODING_PCM_16BIT
+        val size=maxOf(32000,AudioRecord.getMinBufferSize(16000,mono,format)*2)
+        val rec=AudioRecord(MediaRecorder.AudioSource.MIC,16000,mono,format,size)
+        try{
+            rec.startRecording()
+            val samples=ByteArray(3200)
+            while(recording && Thread.currentThread()==input){
+                val n=rec.read(samples,0,samples.size)
+                if(n<=0)throw IOException()
+                var peak=0
+                for(i in 1 until n step 2)peak=maxOf(peak,kotlin.math.abs(samples[i].toInt()))
+                js("level($peak)")
+                emit(Base64.encodeToString(samples,0,n,Base64.NO_WRAP))
+            }
+        }finally{rec.release()}
+    }
+    override fun onStop(){
+        super.onStop()
+        if(recording){recording=false;js("stopped()")}
+    }
+    override fun onDestroy(){halt();web.destroy();super.onDestroy()}
+}

@@ -1,0 +1,122 @@
+<!doctype html><html dir="rtl" lang="fa"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:v;src:url(vazir.ttf)}
+:root{--bg:#f1f5ff;--paper:white;--ink:#112950;--dim:#526782;--main:#235ac1;--fill:#e1ebff;--on:white;--line:#d9e4f6}
+:root.dark{--bg:#0b1220;--paper:#151f33;--ink:#edf4ff;--dim:#afbed6;--main:#7aebdf;--fill:#203d50;--on:#092a34;--line:#283951}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);font:15px v;margin:0 auto;padding:18px 16px;max-width:620px}
+header,.row{display:flex;align-items:center;gap:9px}header{justify-content:space-between;margin:0 2px 18px}
+h1{color:var(--main);font-size:25px;margin:0}small{color:var(--dim)}.tag{color:var(--main);background:var(--fill);border-radius:25px;padding:5px 12px;font-size:12px}
+section{background:var(--paper);border-radius:22px;padding:16px;margin-bottom:14px;border:1px solid var(--line)}
+button,select,textarea{font:inherit;color:inherit;border:0;border-radius:13px;min-width:0}
+button,select{cursor:pointer;padding:12px 6px;flex:1;background:var(--fill);color:var(--main);font-weight:bold}
+select{padding:9px 16px;max-width:56%}button:disabled{opacity:.45}
+#mic{width:100%;background:var(--main);color:var(--on);margin:16px 0 10px;display:flex;align-items:center;justify-content:center;gap:9px}
+#mic.live{background:#bd3446;color:white}svg{vertical-align:middle;margin-left:4px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#state{font-size:13px;color:var(--dim);padding-top:12px;text-align:center;line-height:1.9}
+textarea{background:transparent;width:100%;min-height:190px;resize:vertical;padding:12px 0;line-height:2;outline:none}
+#cancel{flex:0 0 auto;color:#cd4a51;background:none}#metric{font-size:12px;line-height:2;color:var(--dim)}
+footer{font-size:12px;color:var(--dim);text-align:center}
+
+:root{--bg:#f2f6ff;--dim:#526787} :root.dark{--bg:#0c1527;--paper:#152239;--dim:#a8bed8;--line:#253959}
+body{padding:26px 18px 18px;font-size:15px}
+header{gap:11px;margin-bottom:21px}h1{margin-inline-end:auto;font-size:26px}
+header .tag{background:transparent;padding:0;color:var(--dim);white-space:nowrap}
+#ui{order:2;border:1px solid var(--line);background:var(--paper);height:38px}
+section{box-shadow:0 5px 18px #0e388308;padding:16px;border-radius:24px}
+section:first-of-type{background:transparent;padding:0;border:0;box-shadow:none}
+#language{padding:0 4px 12px}
+select{border-radius:14px;background:var(--paper);border:1px solid var(--line);max-width:50%;padding:10px 14px}
+#mic{height:clamp(168px,26vh,224px);border-radius:27px;position:relative;flex-direction:column;background:radial-gradient(ellipse at 80% 130%,#2775d9,transparent 62%),linear-gradient(120deg,#183bb1,#2367da);color:#fff;overflow:hidden;margin:0 0 12px;gap:12px;box-shadow:0 8px 22px #184aba22}
+.dark #mic{background:linear-gradient(135deg,#16357c,#185f83)}
+#mic.live{background:linear-gradient(130deg,#8e2859,#d04858)}
+#mic:disabled{opacity:1}
+#mic svg{border-radius:50%;width:72px;height:72px;color:#153b89;background:#82f1da;padding:19px;margin:0;box-shadow:0 0 0 9px #ffffff17,0 0 0 19px #ffffff0a;z-index:1}
+#mic.live svg{background:white;color:#bd3446}
+#label{font-size:17px;margin-top:10px;z-index:1}
+.wave{position:absolute;width:32%;display:flex;align-items:center;justify-content:space-around;left:0;top:calc(50% - 22px);transform:translateY(-50%);direction:ltr}
+.wave.right{left:auto;right:0;transform:translateY(-50%) scaleX(-1)}
+.wave i{width:3px;border-radius:8px;background:#90ffe9;opacity:var(--a);height:var(--h);transition:height .1s;animation:idle 3s ease-in-out infinite alternate;animation-delay:var(--d)}
+@keyframes idle{from{transform:scaleY(.65)}to{transform:scaleY(1.14)}}
+.busy .wave i{animation-duration:.42s}.live .wave i{animation:none;background:#fff}
+#mic:before,#mic:after{content:'';position:absolute;width:350px;height:350px;border:1px solid #ffffff15;border-radius:50%;bottom:60%;left:44%}
+#mic:after{left:auto;right:40%;bottom:auto;top:64%}
+#video,#audio{background:var(--paper);border:1px solid var(--line);min-height:58px;color:var(--ink);border-radius:18px}
+#video svg,#audio svg{color:var(--main);margin-inline:5px}
+button{transition:transform .13s}button:active{transform:scale(.96)}
+#state{font-size:12px;padding:12px 0 0}
+textarea{min-height:120px;height:19vh;font-size:16px;padding:14px 2px;line-height:2.05}
+textarea::placeholder{color:var(--dim);opacity:.82}
+#metric:not(:empty){padding-bottom:10px}
+#copy:enabled{background:var(--main);color:var(--on)}
+#cancel{padding:4px}
+@media(prefers-reduced-motion:reduce){.wave i{animation:none}}
+@media(max-width:355px){body{padding-inline:11px}.tag{display:none}}
+.language-picker{position:relative;width:49%;max-width:220px}
+.language-picker select{appearance:none;-webkit-appearance:none;width:100%;max-width:none;padding:10px 16px;padding-inline-end:46px;line-height:26px;font-size:15px}
+.language-picker:after{content:"";position:absolute;width:7px;height:7px;top:50%;inset-inline-end:19px;transform:translateY(-70%) rotate(45deg);border:solid var(--main);border-width:0 2px 2px 0;border-radius:1px;pointer-events:none}
+.language-picker select:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+
+body{height:100dvh;display:flex;flex-direction:column;padding:clamp(16px,3vh,28px) 16px 14px}
+header{margin-bottom:clamp(12px,2vh,20px);gap:8px}
+#settings,#close{background:var(--paper);border:1px solid var(--line);padding:0;flex:none;width:42px;height:42px;order:3;display:grid;place-items:center}
+#settings svg{margin:0}
+#mic{height:clamp(126px,24dvh,220px)}
+section:first-of-type{flex:none;margin-bottom:10px}
+section:nth-of-type(2){display:flex;flex:1;flex-direction:column;min-height:177px;margin:0;padding:15px}
+textarea{flex:1;min-height:54px;resize:none;padding:9px 0;line-height:1.9}
+#metric{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#metric:not(:empty){padding-bottom:6px}
+#state{padding-top:8px;min-height:30px}
+#ui{min-height:42px}
+#settings:active{transform:rotate(12deg)}
+#copy,#share{padding:10px 4px}
+dialog{background:var(--paper);color:var(--ink);border:0;border-radius:28px 28px 0 0;max-width:580px;width:100%;padding:18px 20px 26px;max-height:88dvh;margin:auto auto 0;box-shadow:0 -8px 46px #07133833}
+dialog[open]{animation:rise .18s ease-out}
+@keyframes rise{from{transform:translateY(28px);opacity:.4}}
+dialog::backdrop{background:#060f2777}
+dialog .row{justify-content:space-between;margin-bottom:12px}
+dialog h2{font-size:19px;margin:0}
+dialog label{display:flex;align-items:center;justify-content:space-between;min-height:52px;gap:12px}
+dialog select{max-width:46%;flex:none;min-width:112px;appearance:none;text-align:center;padding:8px 10px}
+dialog input{width:22px;height:22px;accent-color:#2963d1}
+details{border-top:1px solid var(--line);padding:13px 0}
+summary{cursor:pointer;font-weight:bold;color:var(--main)}
+details p{font-size:14px;line-height:1.9;margin:8px 0;color:var(--dim);white-space:pre-line}
+#reset{width:100%;margin:8px 0 0;padding:10px}
+@media(max-height:720px){#mic{height:21dvh;min-height:118px}#mic svg{width:54px;height:54px;padding:13px}#label{margin-top:2px;font-size:15px}#language{padding-bottom:8px}#audio,#video{min-height:46px;padding:8px 3px}#state{line-height:1.5}#mic{margin-bottom:9px}body{padding-block:16px 10px}section:nth-of-type(2){padding:12px;min-height:165px}}
+@media(max-height:565px){#mic{height:82px;min-height:82px;flex-direction:row}#mic svg{box-shadow:none;width:40px;height:40px;padding:8px}.wave{display:none}header{margin-bottom:6px}#state:empty{display:none}body{padding-top:10px}}
+@media(max-width:340px){header h1{font-size:20px}header{gap:5px}#ui{padding-inline:8px!important}}
+details {border:0;border-radius:15px;background:var(--bg);padding:12px 14px;margin-top:8px}
+summary {display:flex;justify-content:space-between;align-items:center;gap:12px;list-style:none;font-size:14px;color:var(--ink)}
+summary::after{content:"+";font-size:20px;color:var(--main);line-height:1}
+details[open] summary::after{content:"−"}
+details[open] summary{color:var(--main)}
+#about{direction:ltr;text-align:center}
+</style>
+<header><img src="bird.svg" width="43" height="43" alt=""><h1>چُغُک</h1><button id="ui" style="flex:none;padding:5px 14px;font-size:13px" onclick="toggle()">English</button><button id="settings" onclick="openPrefs()"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button></header>
+<section>
+<div id="language" class="row" style="justify-content:space-between"><b>زبان گفتار</b><div class="language-picker"><select id="lang" aria-label="زبان گفتار"><option value="fa">فارسی</option><option value="en">English</option><option value="tr">Türkçe</option><option value="ar">العربية</option></select></div></div>
+<button id="mic" onclick="live?stopped():App.mic()"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3M9 22h6"/></svg><div class="wave"></div><div class="wave right"></div><span id="label">شروع گفتار</span></button>
+<div class="row">
+<button id="audio" onclick="App.pick(false)"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4"/></svg> فایل صوتی</button>
+<button id="video" onclick="App.pick(true)"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-4v12l-6-4z"/></svg> ویدیو</button>
+<button id="cancel" hidden onclick="fail(t('تبدیل لغو شد','Cancelled'))">لغو</button></div>
+<div id="state">صدا و ویدیو روی همین گوشی پردازش می‌شوند.</div>
+</section>
+<section><div class="row" style="justify-content:space-between"><b>متن گفتار</b><small id="count"></small></div>
+<textarea id="out" dir="auto" placeholder="متن اینجا نمایش داده می‌شود…" oninput="counts()"></textarea>
+<div id="metric"></div>
+<div class="row"><button id="copy" disabled onclick="App.copy(out.value)">کپی متن</button><button id="share" disabled onclick="App.share(out.value)">اشتراک‌گذاری</button></div></section>
+<dialog id="prefs">
+<div class="row"><h2 id="pt"></h2><button id="close" onclick="$('prefs').close()">✕</button></div>
+<label><span id="pLang"></span><select id="interface"><option value="fa">فارسی</option><option value="en">English</option></select></label>
+<label><span id="pFont"></span><select id="font"><option value="15"></option><option value="17" selected></option><option value="20"></option></select></label>
+<label><span id="pTime"></span><input type="checkbox" id="timing" checked></label>
+<label><span id="pMotion"></span><input type="checkbox" id="motion" checked></label>
+<details><summary id="helpTitle"></summary><p id="help"></p></details>
+<details><summary id="limitsTitle"></summary><p id="limits"></p></details>
+<details><summary id="privacyTitle"></summary><p id="privacy"></p></details>
+<details><summary id="recordTitle"></summary><p id="recordHelp"></p></details>
+<details><summary id="aboutTitle"></summary><p id="about"></p></details>
+<button id="reset" onclick="resetPrefs()"></button></dialog>
+<script src="app.js"></script></html>
