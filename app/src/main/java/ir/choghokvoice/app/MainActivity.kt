@@ -123,9 +123,10 @@ class MainActivity : Activity() {
         @JavascriptInterface fun cancel(){halt()}
         @JavascriptInterface fun next()=queue.poll().orEmpty()
         @JavascriptInterface fun copy(s:String){getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Choghok",s))}
-        @JavascriptInterface fun export(text:String,english:Boolean,word:Boolean,name:String,shareFile:Boolean)=runOnUiThread {
+        @JavascriptInterface fun export(text:String,english:Boolean,format:String,name:String,shareFile:Boolean)=runOnUiThread {
             if(text.isBlank()||pendingPdf!=null)return@runOnUiThread
-            val item=Export(text,english,word,name)
+            if(format !in setOf("pdf","docx","xlsx"))return@runOnUiThread
+            val item=Export(text,english,format,name)
             if(shareFile){
                 thread(name="ShareDocument"){
                     val uri=runCatching {

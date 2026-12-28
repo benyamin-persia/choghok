@@ -24,4 +24,4 @@ GPL-3.0-or-later. See LICENSE. The included WebAssembly binary, VAD and six lang
 
 The language menu defaults to Persian. Select the main language manually. Each session uses one language. The app does not detect language or switch languages mid-recording.
 
-Use Export to save or share the edited text as PDF or DOCX. Share text sends plain text. The source name is shown in the app. Files created for sharing are in a private cache, with read permission for the receiving app. Old shared items are eligible for cleanup during a later share after 24 hours. Saving or sharing outside the app is controlled by the user. The app has no INTERNET permission.
+Tap the PDF, Word or Excel icon below the transcript to name, save or share a PDF, DOCX or XLSX. The spreadsheet numbers nonempty paragraphs, splitting long passages to keep rows readable. Share sends plain text. The source name is shown in the app. Files created for sharing are in a private cache, with read permission for the receiving app. Old shared items are eligible for cleanup during a later share after 24 hours. Saving or sharing outside the app is controlled by the user. The app has no INTERNET permission.
