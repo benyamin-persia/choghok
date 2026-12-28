@@ -2,53 +2,96 @@ name: Android release
 on:
   workflow_dispatch:
   push:
-    tags: ['v*']
-permissions:
-  contents: read
+    tags: ['v[0-9]*']
+permissions: {}
 jobs:
-  apk:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
-      contents: write
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+          fetch-depth: 0
+      - name: Require a version tag on main
+        if: github.event_name == 'push'
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]
+          git merge-base --is-ancestor HEAD origin/main
+          version=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          test "$GITHUB_REF_NAME" = "v$version"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '21'
-      - name: Build Persian APK
+      - name: Build unsigned APK
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0"
           node --check app/src/main/assets/app.js
           ./gradlew --no-daemon :app:assembleRelease
-          version=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
-          test -n "$version"
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
-          echo "APK=Choghok-$version.apk" >> "$GITHUB_ENV"
-      - name: Sign and verify
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'ohmydevops/choghok' && github.actor == 'ohmydevops'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned
+      - name: Check application ID
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging app-release-unsigned.apk > manifest.txt
+          grep -Fq "package: name='ir.choghokvoice.app'" manifest.txt
+          ! grep -q '^application-debuggable' manifest.txt || exit 1
+      - name: Sign with the release key
         env:
           STORE: ${{ secrets.CHOGHOK_KEYSTORE }}
           PASS: ${{ secrets.CHOGHOK_PASSWORD }}
         run: |
           umask 077
-          key="$RUNNER_TEMP/choghok.p12"
+          key=$(mktemp "$RUNNER_TEMP/key.XXXXXXXX")
           trap 'rm -f "$key"' EXIT
           printf '%s' "$STORE" | base64 -d > "$key"
+          unset STORE
+          apk="Choghok-${GITHUB_REF_NAME#v}.apk"
           signer="$ANDROID_HOME/build-tools/36.0.0/apksigner"
-          "$signer" sign --ks "$key" --ks-key-alias choghok --ks-pass env:PASS --out "$APK" app/build/outputs/apk/release/app-release-unsigned.apk
-          "$signer" verify --verbose --print-certs "$APK"
-          sha256sum "$APK" > "$APK.sha256"
-      - uses: actions/upload-artifact@v4
+          "$signer" sign --ks "$key" --ks-key-alias choghok --ks-pass env:PASS --out "$apk" app-release-unsigned.apk
+          unset PASS
+          "$signer" verify --print-certs "$apk" > cert.txt
+          grep -Fxq 'Signer #1 certificate SHA-256 digest: 30b3815f18efa3bb3f4f98632f53afae14dfdd888041dc582635c53d1b4c3da6' cert.txt
+          sha256sum "$apk" > "$apk.sha256"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Choghok
+          name: signed
           path: |
-            *.apk
-            *.apk.sha256
-      - name: Create draft for device testing
-        if: github.ref_type == 'tag'
+            Choghok-*.apk
+            Choghok-*.apk.sha256
+          if-no-files-found: error
+
+  release:
+    needs: sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed
+      - name: Create release draft
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "$APK" "$APK.sha256" --verify-tag --draft --title "چُغُک $GITHUB_REF_NAME" --generate-notes
+        run: |
+          apk="Choghok-${GITHUB_REF_NAME#v}.apk"
+          sha256sum -c "$apk.sha256"
+          gh release create "$GITHUB_REF_NAME" "$apk" "$apk.sha256" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Choghok ${GITHUB_REF_NAME#v}" --generate-notes
