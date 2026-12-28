@@ -8,7 +8,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
           repository: dkaraush/tinyasr
           ref: 39021c5372df3d311c9968583c60331e03ab097b
+          path: upstream
           persist-credentials: false
-      - run: sha256sum models/*.tzf.gz
+      - run: node bench/smoke.cjs
