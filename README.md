@@ -19,3 +19,9 @@ Kotlin manages the Android lifecycle, microphone and picker. Decoder.java reads 
 ## Licensing and attribution
 
 GPL-3.0-or-later. See LICENSE. The included WebAssembly binary, VAD and four language packs are from [TinyASR](https://github.com/dkaraush/tinyasr/tree/39021c5372df3d311c9968583c60331e03ab097b) and [TelegramMessenger/TinyASR](https://huggingface.co/TelegramMessenger/TinyASR). The .pack files are the original gzip files renamed for Android packaging. engine.js adapts the upstream demo worker. See upstream web/build.sh for WebAssembly build instructions and the model card for checkpoints and training data attribution. Vazirmatn from Google Fonts is bundled under SIL Open Font License 1.1 (assets/licenses/OFL.txt). Gradle wrapper from gradle/gradle v9.6.0 (Apache-2.0).
+
+## Files, language and privacy
+
+The language menu defaults to Persian. Auto buffers the opening audio and uses TinyLID to choose one of the four supported languages, then replays the buffered samples into the recognizer. Initial silence, noisy speech, other languages and mixed-language clips can lead to incorrect guesses. Choose a specific language to avoid this startup delay. Auto does not switch languages mid-recording.
+
+Use Export to save or share the edited text as PDF or DOCX. Share text sends plain text. The source name is shown in the app. Files created for sharing are in a private cache, with read permission for the receiving app. Old shared items are eligible for cleanup during a later share after 24 hours. Saving or sharing outside the app is controlled by the user. The app has no INTERNET permission.

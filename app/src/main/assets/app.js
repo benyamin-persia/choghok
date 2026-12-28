@@ -11,24 +11,37 @@ let en=App.setting('ui')==='en', live=false, busy=false, worker=null, seq=0, tot
 const t=(fa,eng)=>en?eng:fa;
 function statusText(s){$('state').textContent=s}
 function toggle(){en=!en;save('ui',en?'en':'fa');render()}
+let originKind='',detected='',buffered=[];
+function showSource(name){
+ $('source').hidden=!originKind;
+ $('kind').textContent=({mic:t('میکروفون','Microphone'),video:t('ویدیو','Video'),audio:t('صوت','Audio')})[originKind]||'';
+ if(detected)$('kind').textContent+=' · '+lang.querySelector('option[value="'+detected+'"]').textContent;
+ $('origin').textContent=name;
+ $('origin').title=name;
+}
 function render(){
+ showSource($('origin').textContent);
  document.documentElement.dir=t('rtl','ltr');document.documentElement.lang=t('fa','en');
  document.querySelector('h1').textContent=t('چُغُک','Choghok');
+ $('auto').textContent=t('خودکار','Auto');
  $('ui').textContent=t('English','فارسی');
  const titles=document.querySelectorAll('b');
  lang.setAttribute('aria-label',t('زبان گفتار','Speech language'));titles[0].textContent=t('زبان گفتار','Speech language');titles[1].textContent=t('متن گفتار','Transcript');
  $('audio').lastChild.textContent=t(' فایل صوتی',' Audio file');
  $('video').lastChild.textContent=t(' ویدیو',' Video');
- $('share').textContent=t('اشتراک‌گذاری','Share');$('copy').textContent=t('کپی متن','Copy');
+ $('pdf').textContent=t('خروجی','Export');$('share').textContent=t('ارسال متن','Share text');$('copy').textContent=t('کپی متن','Copy');
  $('cancel').textContent=t('لغو','Cancel');
  out.placeholder=t('متن رو اینجا می‌بینی…','Your transcript will appear here…');
  statusText(t('برای شروع، ضبط کن یا یه فایل انتخاب کن.','Start recording or choose a file.'));
  controls();counts();metrics();preferences();
 }
+function pdfResult(ok){
+ statusText(ok?t('فایل ذخیره شد','File saved'):t('فایل ساخته نشد','Could not create file'));
+}
 function counts(){
  const n=out.value.trim()?out.value.trim().split(/\s+/).length:0;
  $('count').textContent=n?n.toLocaleString(t('fa','en'))+t(' واژه',n===1?' word':' words'):'';
- $('share').disabled=$('copy').disabled=!n;
+ $('pdf').disabled=busy||!n; $('share').disabled=$('copy').disabled=!n;
 }
 function controls(){
  $('mic').classList.toggle('busy',busy);if(!live)level(0);
@@ -38,14 +51,14 @@ function controls(){
  for(const id of ['audio','video','lang','ui'])$(id).disabled=busy;
 }
 function stopped(){App.stop();live=false;controls();statusText(t('در حال تکمیل متن…','Finishing…'))}
-function release(){seq++;worker?.terminate();worker=null;busy=live=false;App.cancel();controls();counts()}
+function release(){buffered=[];seq++;worker?.terminate();worker=null;busy=live=false;App.cancel();controls();counts()}
 function fail(s){release();statusText(s);if(test)App.report('ERROR '+s)}
 function metrics(){
  $('metric').textContent=!last?'':t('صدا ','Audio ')+last.audio.toFixed(1)+t(' ثانیه · زمان ','s · Elapsed ')+last.elapsed.toFixed(2)+t(' ثانیه','s')+(wasLive?'':' · '+(last.audio/last.elapsed).toFixed(1)+'×');
 }
 function next(id){
  if(seq!==id)return;
- const s=App.next();
+ const s=buffered.length?buffered.shift():App.next();
  if(!s)return setTimeout(()=>next(id),25);
  if(s==='end'){worker.postMessage({end:true});return}
  const pcm=Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
@@ -54,10 +67,18 @@ function next(id){
  statusText((live?t('در حال شنیدن','Listening'):t('در حال تبدیل','Transcribing'))+' · '+total.toFixed(1)+t(' ثانیه','s'));
 }
 function words(a){return (a||[]).map(w=>(w.join?'':' ')+w.text).join('')}
-async function begin(mic){
+async function begin(mic,kind){
+ detected='';buffered=[];originKind=kind;showSource('');
  const id=++seq;busy=true;wasLive=live=mic;start=performance.now();total=0;last=null;text=out.value='';metrics();controls();counts();
  statusText(t('در حال آماده‌سازی…','Preparing…'));
- const code=lang.value;
+ let code=lang.value;
+ if(code==='auto'){
+  try{code=await detectLanguage(id)}
+  catch(e){if(seq===id)fail(t('زبان مشخص نشد. زبان صدا رو انتخاب کن.','Choose a language and try again.'));return}
+  if(id!==seq)return;
+  detected=code;showSource($('origin').textContent);
+  statusText(t('در حال آماده‌سازی…','Preparing…'));
+ }
  const model=({en:'en-ru-uk',tr:'tr-az'})[code]||code;
  const asset=async name=>{const r=await fetch(name);if(!r.ok)throw Error(name);return r.arrayBuffer()};
  try{
@@ -84,7 +105,7 @@ async function begin(mic){
     last={audio:total,elapsed:(performance.now()-start)/1000,compute:m.compute/1000};
     out.value=text.trim();metrics();release();
     statusText(out.value?t('متن آماده است','Transcript ready'):t('گفتاری تشخیص داده نشد','No speech detected'));
-    if(test)App.report(JSON.stringify({...last,text:out.value}));
+    if(test)App.report(JSON.stringify({...last,code,text:out.value}));
   }
  };
  worker.postMessage({wasm,vad,model:buf,lang:code,live:mic},[wasm,vad,buf]);
@@ -115,11 +136,11 @@ function preferences(){
  $('pMotion').textContent=t('حرکت موج صدا','Animate waveform');
  $('pTime').textContent=t('نمایش زمان تبدیل','Show processing time');
  $('helpTitle').textContent=t('چطور یه ویس رو به متن تبدیل کنم؟','How do I transcribe a voice message?');
- $('help').textContent=t('اول ویس رو روی گوشی ذخیره کن. توی چُغُک زبان ویس رو انتخاب کن، بعد روی «فایل صوتی» بزن و ویس رو باز کن. برای فیلم هم همین کار رو با دکمهٔ «ویدیو» انجام بده.','Save the message to your phone. Choose the language you hear, tap Audio file and open the recording. For a movie, choose Video instead.');
+ $('help').textContent=t('اول ویس رو روی گوشی ذخیره کن. برای زبان ویس «خودکار» یا یکی از چهار زبان رو انتخاب کن، بعد روی «فایل صوتی» بزن و ویس رو باز کن. برای فیلم هم همین کار رو با دکمهٔ «ویدیو» انجام بده.','Save the message to your phone. Choose Auto or the language you hear, tap Audio file and open the recording. For a movie, choose Video instead.');
  $('limitsTitle').textContent=t('چرا بعضی کلمه‌ها اشتباه نوشته می‌شن؟','Why are some words wrong?');
  $('limits').textContent=t('وقتی چند نفر هم‌زمان حرف می‌زنن یا صدای محیط بلنده، چُغُک ممکنه بعضی کلمه‌ها رو اشتباه بشنوه. اگه توی فایل به چند زبان حرف می‌زنن، زبانی رو انتخاب کن که بیشتر می‌شنوی. برای اصلاح متن هم روی همون کلمه بزن.','Background noise and overlapping voices can make words hard to catch. If you hear several languages, choose the one spoken most. Tap any word in the transcript to edit it.');
  $('privacyTitle').textContent=t('متنم کجا ذخیره می‌شه؟','Where is my transcript saved?');
- $('privacy').textContent=t('متن فقط همین‌جا می‌مونه. قبل از بستن برنامه یا شروع کار بعدی، متن رو کپی کن یا از «اشتراک‌گذاری» بفرستش به برنامهٔ یادداشت‌هات. چُغُک صدات رو از گوشی بیرون نمی‌فرسته.','The text stays on this screen. Before closing the app or starting again, copy it or tap Share to send it to your notes. Your audio stays on your phone.');
+ $('privacy').textContent=t('متن فقط همین‌جا می‌مونه. قبل از بستن برنامه یا شروع کار بعدی، با «خروجی» ذخیره‌اش کن یا با «ارسال متن» بفرستش به برنامهٔ یادداشت‌هات. چُغُک صدات رو از گوشی بیرون نمی‌فرسته.','The text stays on this screen. Before closing the app or starting again, use Export or tap Share text to send it to your notes. Your audio stays on your phone.');
  $('recordTitle').textContent=t('اگه از برنامه خارج بشم چی می‌شه؟','Can I switch apps?');
  $('recordHelp').textContent=t('اگه در حال ضبط باشی، ضبط متوقف می‌شه. برای تبدیل فایل‌های طولانی هم بهتره چُغُک رو باز بذاری تا متن کامل بشه.','Leaving the app stops recording. For long files, keep Choghok open until the transcript is ready.');
  $('aboutTitle').textContent=t('دربارهٔ چُغُک','About Choghok');
@@ -137,3 +158,67 @@ for(const key of ['motion','timing'])$(key).onchange=()=>{save(key,$(key).checke
 lang.onchange=()=>{save('speech',lang.value)};
 lang.value=App.setting('speech')||'fa';
 render();if(test)App.fixture();
+
+let word=false;
+function formatFile(docx){
+ word=docx;
+ $('toPdf').classList.toggle('selected',!word);
+ $('toWord').classList.toggle('selected',word);
+}
+function openExport(){
+ $('exportTitle').textContent=t('خروجی متن','Export transcript');
+ $('fileLabel').textContent=t('نام فایل','File name');
+ $('fileClose').ariaLabel=t('بستن','Close');
+ $('saveFile').textContent=t('ذخیره','Save');
+ $('shareFile').textContent=t('ارسال فایل','Share file');
+ $('filename').value=t('چُغُک','Choghok')+'-'+new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+ formatFile(word);$('files').showModal();
+}
+function createFile(share){
+ $('files').close();App.export(out.value,en,word,$('filename').value,share);
+}
+
+// Save the opening chunks for replay. Language detection must not consume the first words.
+async function detectLanguage(id){
+ statusText(t('دارم زبان رو تشخیص می‌دم…','Detecting language…'));
+ const fetchAsset=async name=>{
+  const response=await fetch(name);
+  if(!response.ok)throw Error(name);
+  return response.arrayBuffer();
+ };
+ const [wasm,model,source]=await Promise.all(['tinyasr.wasm','tinylid.bin.pack','lid.js'].map(fetchAsset));
+ if(seq!==id)throw Error('cancelled');
+ const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+ const detector=new Worker(url);URL.revokeObjectURL(url);
+ worker=detector;
+ let ended=false,seconds=0,written=0;
+ const speech=new Float32Array(8*16000);
+ try{
+  for(const goal of [4,8]){
+   while(!ended && written<goal*16000 && seconds<20){
+    if(id!==seq)throw Error('cancelled');
+    const b64=App.next();
+    if(!b64){await new Promise(resolve=>setTimeout(resolve,30));continue}
+    buffered.push(b64);
+    if(b64==='end'){ended=true;break}
+    const a=new Int16Array(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer);
+    seconds+=a.length/16000;
+    let peak=0;
+    for(const x of a)peak=Math.max(peak,Math.abs(x));
+    if(peak>90||written>0){
+     for(const x of a){if(written===speech.length)break;speech[written++]=x/32768}
+    }
+   }
+   if(written<1600)throw Error('no speech');
+   const scores=await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(Error('timeout')),20000);
+    detector.onmessage=e=>{clearTimeout(timer);e.data.error?reject(Error(e.data.error)):resolve(e.data.scores)};
+    detector.onerror=e=>{clearTimeout(timer);reject(Error(e.message))};
+    detector.postMessage({wasm,model,pcm:speech.slice(0,written)});
+   });
+   const best=scores.find(x=>['fa','ar','tr','en'].includes(x.code));
+   if(!best)throw Error('no language');
+   if(best.prob>=0.60||ended||seconds>=20||goal===8)return best.code;
+  }
+ }finally{detector.terminate();if(worker===detector)worker=null}
+}

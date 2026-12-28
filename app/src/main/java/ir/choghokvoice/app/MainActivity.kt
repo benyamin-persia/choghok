@@ -88,16 +88,18 @@ class MainActivity : Activity() {
     }
     override fun onBackPressed(){closePanel()}
     private fun closePanel(){
-        web.evaluateJavascript("(()=>{const d=document.querySelector('dialog');if(!d?.open)return false;d.close();return true})()"){
+        web.evaluateJavascript("(()=>{const d=document.querySelector('dialog[open]');if(!d?.open)return false;d.close();return true})()"){
             if(it!="true")moveTaskToBack(true)
         }
     }
     private fun js(code:String) = runOnUiThread { if(!isDestroyed)web.evaluateJavascript(code,null) }
 
+    private var videoPicked=false
+    private var pendingPdf:Export?=null
     private val prefs by lazy { getSharedPreferences("preferences", MODE_PRIVATE) }
     private val validOptions = mapOf(
         "ui" to setOf("fa", "en"),
-        "speech" to setOf("fa", "tr", "ar", "en"),
+        "speech" to setOf("fa", "tr", "ar", "en", "auto"),
         "timing" to setOf("true", "false"),
         "motion" to setOf("true", "false")
     )
@@ -109,7 +111,7 @@ class MainActivity : Activity() {
         }
         @JavascriptInterface fun night()=dark()
         @JavascriptInterface fun pick(video:Boolean)=runOnUiThread {
-            fixture=false;startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+            videoPicked=video;fixture=false;startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                 .setType(if(video)"video/*" else "audio/*"),2)
         }
         @JavascriptInterface fun mic()=runOnUiThread {
@@ -121,6 +123,43 @@ class MainActivity : Activity() {
         @JavascriptInterface fun cancel(){halt()}
         @JavascriptInterface fun next()=queue.poll().orEmpty()
         @JavascriptInterface fun copy(s:String){getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Choghok",s))}
+        @JavascriptInterface fun export(text:String,english:Boolean,word:Boolean,name:String,shareFile:Boolean)=runOnUiThread {
+            if(text.isBlank()||pendingPdf!=null)return@runOnUiThread
+            val item=Export(text,english,word,name)
+            if(shareFile){
+                thread(name="ShareDocument"){
+                    val uri=runCatching {
+                        val dir=File(cacheDir,"shared").apply{mkdirs()}
+                        dir.listFiles()?.filter { it.lastModified()<System.currentTimeMillis()-86400000 }?.forEach { it.deleteRecursively() }
+                        val folder=File(dir,java.util.UUID.randomUUID().toString()).apply{mkdirs()}
+                        val file=File(folder,item.filename)
+                        file.outputStream().use { item.write(this@MainActivity,it) }
+                        androidx.core.content.FileProvider.getUriForFile(this@MainActivity,"$packageName.files",file)
+                    }.getOrNull()
+                    runOnUiThread {
+                        if(isDestroyed)return@runOnUiThread
+                        if(uri==null)js("pdfResult(false)") else {
+                            val send=Intent(Intent.ACTION_SEND).apply {
+                                type=item.mime
+                                putExtra(Intent.EXTRA_STREAM,uri)
+                                clipData=ClipData.newUri(contentResolver,item.filename,uri)
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                            startActivity(Intent.createChooser(send,null))
+                        }
+                    }
+                }
+            }else{
+                pendingPdf=item
+                try{
+                    startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type=item.mime
+                        putExtra(Intent.EXTRA_TITLE,item.filename)
+                    },3)
+                }catch(_:ActivityNotFoundException){pendingPdf=null;js("pdfResult(false)")}
+            }
+        }
         @JavascriptInterface fun share(s:String)=runOnUiThread {
             startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,s),null))
         }
@@ -134,6 +173,22 @@ class MainActivity : Activity() {
     }
     override fun onActivityResult(code:Int,result:Int,data:Intent?){
         super.onActivityResult(code,result,data)
+        if(code==3){
+            val export=pendingPdf
+            pendingPdf=null
+            val dest=data?.data
+            if(result==RESULT_OK && dest!=null && export!=null){
+                thread(name="SaveDocument"){
+                    val success=runCatching{
+                        checkNotNull(contentResolver.openOutputStream(dest,"wt")).use {
+                            export.write(this,it)
+                        }
+                    }.isSuccess
+                    js("pdfResult($success)")
+                }
+            }
+            return
+        }
         if(result==RESULT_OK)data?.data?.let {start(it)}
     }
     @Synchronized private fun halt(){
@@ -147,10 +202,20 @@ class MainActivity : Activity() {
         halt()
         recording=uri==null
         web.keepScreenOn=true
-        js("begin($recording)")
+        val kind=if(uri==null)"mic" else if(videoPicked)"video" else "audio"
+        js("begin($recording,'$kind')")
         input=thread(start=false,name="AudioInput"){
             try {
-                if(uri==null)record() else Decoder.decode(this,uri)
+                if(uri==null)record() else {
+                    val key=android.provider.OpenableColumns.DISPLAY_NAME
+                    val name=runCatching {
+                        contentResolver.query(uri,arrayOf(key),null,null,null)?.use{
+                            if(it.moveToFirst())it.getString(0) else null
+                        }
+                    }.getOrNull() ?: if(fixture)"sample.wav" else ""
+                    if(input===Thread.currentThread())js("showSource(${org.json.JSONObject.quote(name)})")
+                    Decoder.decode(this,uri)
+                }
                 emit("end")
             } catch(_:InterruptedException){} catch(e:Exception){
                 if(Thread.currentThread()==input)js("fail(t('صدا پیدا نشد. فایل یا میکروفون را بررسی کنید.','Check the audio track or microphone.'))")
