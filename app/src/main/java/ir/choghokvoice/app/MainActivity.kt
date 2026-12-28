@@ -99,7 +99,7 @@ class MainActivity : Activity() {
     private val prefs by lazy { getSharedPreferences("preferences", MODE_PRIVATE) }
     private val validOptions = mapOf(
         "ui" to setOf("fa", "en"),
-        "speech" to setOf("fa", "tr", "ar", "en", "auto"),
+        "speech" to setOf("fa","en","tr","ar","de","fr","ru","es","it","pt","az","uk"),
         "timing" to setOf("true", "false"),
         "motion" to setOf("true", "false")
     )

@@ -1,10 +1,10 @@
 # چُغُک · Choghok
 
-An on-device dictation and media transcription app for Android. Persian and English UI, with Persian, English, Turkish and Arabic speech recognition. Select one spoken language before recording or opening a file. Text is editable and can be copied or shared. The app keeps preferences but does not save a transcript history.
+An on-device dictation and media transcription app for Android. Persian and English UI, with Persian, English, Turkish, Arabic, German, French, Russian, Spanish, Italian, Portuguese, Azerbaijani and Ukrainian speech recognition. Select one spoken language before recording or opening a file. Text is editable and can be copied or shared. The app keeps preferences but does not save a transcript history.
 
 ## Build
 
-Use JDK 17+ (tested with Android Studio JBR), Android SDK 37.0 and build tools 36.0.0. Set ANDROID_HOME or create a local.properties with sdk.dir. Build with ./gradlew assembleDebug or gradlew.bat assembleDebug. Minimum Android API 28. Use an updated Android System WebView with WebAssembly support. All four language packs are bundled. No network permission required.
+Use JDK 17+ (tested with Android Studio JBR), Android SDK 37.0 and build tools 36.0.0. Set ANDROID_HOME or create a local.properties with sdk.dir. Build with ./gradlew assembleDebug or gradlew.bat assembleDebug. Minimum Android API 28. Use an updated Android System WebView with WebAssembly support. All six language packs are bundled. No network permission required.
 
 Kotlin manages the Android lifecycle, microphone and picker. Decoder.java reads the first audio track via Android MediaCodec and converts it to 16 kHz mono. The local HTML/JS interface runs a single-threaded TinyASR WebAssembly worker. No remote pages are loaded. The 0.1 build expects the app to stay in the foreground. Do not rely on it for long background recordings. Actual file support depends on device codecs.
 
@@ -14,14 +14,14 @@ Kotlin manages the Android lifecycle, microphone and picker. Decoder.java reads 
 - From https://huggingface.co/datasets/google/fleurs/tree/main/data/fa_ir get test.tsv and the first 5000001 bytes of audio/test.tar.gz (HTTP Range bytes=0-5000000). Put both under bench/. No speech dataset is redistributed.
 - Run python bench/extract.py then python bench/run.py SERIAL 0 1 2 3 4 5 and python bench/score.py SERIAL. Only public test clips should be used with this debug path. It logs fixture results to logcat. Normal runs do not log transcripts.
 - The first six complete test clips ran on SM-S918B in 30.82 seconds for 85.62 seconds of audio including model initialization, excluding app launch. 9 word edits / 143 normalized words (6.29% WER). The score normalizes Persian digits, Arabic kaf/yeh, punctuation and half-spaces. Small sample of read speech, not a general benchmark. Emulator results differed from the physical device including empty output on a video fixture.
-- node bench/smoke.cjs exercises file and streaming sessions in all four languages. It uses silence for languages without samples. This is not an accuracy evaluation.
+- node bench/smoke.cjs exercises file and streaming sessions in all twelve languages. It looks for optional language_region.wav fixtures (16 kHz mono PCM16, 44 byte WAV header) and uses silence for languages without samples. This is not an accuracy evaluation.
 
 ## Licensing and attribution
 
-GPL-3.0-or-later. See LICENSE. The included WebAssembly binary, VAD and four language packs are from [TinyASR](https://github.com/dkaraush/tinyasr/tree/39021c5372df3d311c9968583c60331e03ab097b) and [TelegramMessenger/TinyASR](https://huggingface.co/TelegramMessenger/TinyASR). The .pack files are the original gzip files renamed for Android packaging. engine.js adapts the upstream demo worker. See upstream web/build.sh for WebAssembly build instructions and the model card for checkpoints and training data attribution. Vazirmatn from Google Fonts is bundled under SIL Open Font License 1.1 (assets/licenses/OFL.txt). Gradle wrapper from gradle/gradle v9.6.0 (Apache-2.0).
+GPL-3.0-or-later. See LICENSE. The included WebAssembly binary, VAD and six language packs are from [TinyASR](https://github.com/dkaraush/tinyasr/tree/39021c5372df3d311c9968583c60331e03ab097b) and [TelegramMessenger/TinyASR](https://huggingface.co/TelegramMessenger/TinyASR). The .pack files are the original gzip files renamed for Android packaging. engine.js adapts the upstream demo worker. See upstream web/build.sh for WebAssembly build instructions and the model card for checkpoints and training data attribution. Vazirmatn from Google Fonts is bundled under SIL Open Font License 1.1 (assets/licenses/OFL.txt). Gradle wrapper from gradle/gradle v9.6.0 (Apache-2.0).
 
 ## Files, language and privacy
 
-The language menu defaults to Persian. Auto buffers the opening audio and uses TinyLID to choose one of the four supported languages, then replays the buffered samples into the recognizer. Initial silence, noisy speech, other languages and mixed-language clips can lead to incorrect guesses. Choose a specific language to avoid this startup delay. Auto does not switch languages mid-recording.
+The language menu defaults to Persian. Select the main language manually. Each session uses one language. The app does not detect language or switch languages mid-recording.
 
 Use Export to save or share the edited text as PDF or DOCX. Share text sends plain text. The source name is shown in the app. Files created for sharing are in a private cache, with read permission for the receiving app. Old shared items are eligible for cleanup during a later share after 24 hours. Saving or sharing outside the app is controlled by the user. The app has no INTERNET permission.

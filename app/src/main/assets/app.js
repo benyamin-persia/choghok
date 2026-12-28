@@ -11,11 +11,10 @@ let en=App.setting('ui')==='en', live=false, busy=false, worker=null, seq=0, tot
 const t=(fa,eng)=>en?eng:fa;
 function statusText(s){$('state').textContent=s}
 function toggle(){en=!en;save('ui',en?'en':'fa');render()}
-let originKind='',detected='',buffered=[];
+let originKind='';
 function showSource(name){
  $('source').hidden=!originKind;
  $('kind').textContent=({mic:t('میکروفون','Microphone'),video:t('ویدیو','Video'),audio:t('صوت','Audio')})[originKind]||'';
- if(detected)$('kind').textContent+=' · '+lang.querySelector('option[value="'+detected+'"]').textContent;
  $('origin').textContent=name;
  $('origin').title=name;
 }
@@ -23,7 +22,6 @@ function render(){
  showSource($('origin').textContent);
  document.documentElement.dir=t('rtl','ltr');document.documentElement.lang=t('fa','en');
  document.querySelector('h1').textContent=t('چُغُک','Choghok');
- $('auto').textContent=t('خودکار','Auto');
  $('ui').textContent=t('English','فارسی');
  const titles=document.querySelectorAll('b');
  lang.setAttribute('aria-label',t('زبان گفتار','Speech language'));titles[0].textContent=t('زبان گفتار','Speech language');titles[1].textContent=t('متن گفتار','Transcript');
@@ -51,14 +49,14 @@ function controls(){
  for(const id of ['audio','video','lang','ui'])$(id).disabled=busy;
 }
 function stopped(){App.stop();live=false;controls();statusText(t('در حال تکمیل متن…','Finishing…'))}
-function release(){buffered=[];seq++;worker?.terminate();worker=null;busy=live=false;App.cancel();controls();counts()}
+function release(){seq++;worker?.terminate();worker=null;busy=live=false;App.cancel();controls();counts()}
 function fail(s){release();statusText(s);if(test)App.report('ERROR '+s)}
 function metrics(){
  $('metric').textContent=!last?'':t('صدا ','Audio ')+last.audio.toFixed(1)+t(' ثانیه · زمان ','s · Elapsed ')+last.elapsed.toFixed(2)+t(' ثانیه','s')+(wasLive?'':' · '+(last.audio/last.elapsed).toFixed(1)+'×');
 }
 function next(id){
  if(seq!==id)return;
- const s=buffered.length?buffered.shift():App.next();
+ const s=App.next();
  if(!s)return setTimeout(()=>next(id),25);
  if(s==='end'){worker.postMessage({end:true});return}
  const pcm=Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
@@ -68,18 +66,11 @@ function next(id){
 }
 function words(a){return (a||[]).map(w=>(w.join?'':' ')+w.text).join('')}
 async function begin(mic,kind){
- detected='';buffered=[];originKind=kind;showSource('');
+ originKind=kind;showSource('');
  const id=++seq;busy=true;wasLive=live=mic;start=performance.now();total=0;last=null;text=out.value='';metrics();controls();counts();
  statusText(t('در حال آماده‌سازی…','Preparing…'));
- let code=lang.value;
- if(code==='auto'){
-  try{code=await detectLanguage(id)}
-  catch(e){if(seq===id)fail(t('زبان مشخص نشد. زبان صدا رو انتخاب کن.','Choose a language and try again.'));return}
-  if(id!==seq)return;
-  detected=code;showSource($('origin').textContent);
-  statusText(t('در حال آماده‌سازی…','Preparing…'));
- }
- const model=({en:'en-ru-uk',tr:'tr-az'})[code]||code;
+ const code=lang.value;
+ const model=({en:'en-ru-uk',ru:'en-ru-uk',uk:'en-ru-uk',tr:'tr-az',az:'tr-az',de:'fr-de',fr:'fr-de',es:'en-es-it-pt',it:'en-es-it-pt',pt:'en-es-it-pt'})[code]||code;
  const asset=async name=>{const r=await fetch(name);if(!r.ok)throw Error(name);return r.arrayBuffer()};
  try{
  const [wasm,vad,buf,source]=await Promise.all(['tinyasr.wasm','silero_vad.onnx.pack',model+'.tzf.pack','engine.js'].map(asset));
@@ -136,7 +127,7 @@ function preferences(){
  $('pMotion').textContent=t('حرکت موج صدا','Animate waveform');
  $('pTime').textContent=t('نمایش زمان تبدیل','Show processing time');
  $('helpTitle').textContent=t('چطور یه ویس رو به متن تبدیل کنم؟','How do I transcribe a voice message?');
- $('help').textContent=t('اول ویس رو روی گوشی ذخیره کن. برای زبان ویس «خودکار» یا یکی از چهار زبان رو انتخاب کن، بعد روی «فایل صوتی» بزن و ویس رو باز کن. برای فیلم هم همین کار رو با دکمهٔ «ویدیو» انجام بده.','Save the message to your phone. Choose Auto or the language you hear, tap Audio file and open the recording. For a movie, choose Video instead.');
+ $('help').textContent=t('اول ویس رو روی گوشی ذخیره کن. زبان ویس رو انتخاب کن، بعد روی «فایل صوتی» بزن و ویس رو باز کن. برای فیلم هم همین کار رو با دکمهٔ «ویدیو» انجام بده.','Save the message to your phone. Choose the language you hear, tap Audio file and open the recording. For a movie, choose Video instead.');
  $('limitsTitle').textContent=t('چرا بعضی کلمه‌ها اشتباه نوشته می‌شن؟','Why are some words wrong?');
  $('limits').textContent=t('وقتی چند نفر هم‌زمان حرف می‌زنن یا صدای محیط بلنده، چُغُک ممکنه بعضی کلمه‌ها رو اشتباه بشنوه. اگه توی فایل به چند زبان حرف می‌زنن، زبانی رو انتخاب کن که بیشتر می‌شنوی. برای اصلاح متن هم روی همون کلمه بزن.','Background noise and overlapping voices can make words hard to catch. If you hear several languages, choose the one spoken most. Tap any word in the transcript to edit it.');
  $('privacyTitle').textContent=t('متنم کجا ذخیره می‌شه؟','Where is my transcript saved?');
@@ -156,7 +147,7 @@ $('prefs').onclick=e=>{if(e.target===$('prefs')&&e.clientY<$('prefs').getBoundin
 $('interface').onchange=toggle;
 for(const key of ['motion','timing'])$(key).onchange=()=>{save(key,$(key).checked);preferences()};
 lang.onchange=()=>{save('speech',lang.value)};
-lang.value=App.setting('speech')||'fa';
+lang.value=App.setting('speech');if(!lang.value){lang.value='fa';save('speech','fa')}
 render();if(test)App.fixture();
 
 let word=false;
@@ -176,49 +167,4 @@ function openExport(){
 }
 function createFile(share){
  $('files').close();App.export(out.value,en,word,$('filename').value,share);
-}
-
-// Save the opening chunks for replay. Language detection must not consume the first words.
-async function detectLanguage(id){
- statusText(t('دارم زبان رو تشخیص می‌دم…','Detecting language…'));
- const fetchAsset=async name=>{
-  const response=await fetch(name);
-  if(!response.ok)throw Error(name);
-  return response.arrayBuffer();
- };
- const [wasm,model,source]=await Promise.all(['tinyasr.wasm','tinylid.bin.pack','lid.js'].map(fetchAsset));
- if(seq!==id)throw Error('cancelled');
- const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
- const detector=new Worker(url);URL.revokeObjectURL(url);
- worker=detector;
- let ended=false,seconds=0,written=0;
- const speech=new Float32Array(8*16000);
- try{
-  for(const goal of [4,8]){
-   while(!ended && written<goal*16000 && seconds<20){
-    if(id!==seq)throw Error('cancelled');
-    const b64=App.next();
-    if(!b64){await new Promise(resolve=>setTimeout(resolve,30));continue}
-    buffered.push(b64);
-    if(b64==='end'){ended=true;break}
-    const a=new Int16Array(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer);
-    seconds+=a.length/16000;
-    let peak=0;
-    for(const x of a)peak=Math.max(peak,Math.abs(x));
-    if(peak>90||written>0){
-     for(const x of a){if(written===speech.length)break;speech[written++]=x/32768}
-    }
-   }
-   if(written<1600)throw Error('no speech');
-   const scores=await new Promise((resolve,reject)=>{
-    const timer=setTimeout(()=>reject(Error('timeout')),20000);
-    detector.onmessage=e=>{clearTimeout(timer);e.data.error?reject(Error(e.data.error)):resolve(e.data.scores)};
-    detector.onerror=e=>{clearTimeout(timer);reject(Error(e.message))};
-    detector.postMessage({wasm,model,pcm:speech.slice(0,written)});
-   });
-   const best=scores.find(x=>['fa','ar','tr','en'].includes(x.code));
-   if(!best)throw Error('no language');
-   if(best.prob>=0.60||ended||seconds>=20||goal===8)return best.code;
-  }
- }finally{detector.terminate();if(worker===detector)worker=null}
 }
