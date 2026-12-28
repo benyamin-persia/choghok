@@ -19,6 +19,8 @@ import kotlin.concurrent.thread
 
 @Suppress("DEPRECATION")
 class MainActivity : Activity() {
+    private val store by lazy { ModelStore(this){code,value->js("transfer('$code',$value)")} }
+    private var importKey=""
     private lateinit var web: WebView
     private lateinit var root: FrameLayout
     @Volatile private var recording = false
@@ -58,6 +60,7 @@ class MainActivity : Activity() {
             allowFileAccess=false
             allowContentAccess=false
         }
+        web.addJavascriptInterface(store,"Models")
         web.addJavascriptInterface(Bridge(),"App")
         web.webViewClient = object: WebViewClient(){
             override fun shouldOverrideUrlLoading(v: WebView,r: WebResourceRequest)=true
@@ -65,7 +68,7 @@ class MainActivity : Activity() {
                 val file=r.url.lastPathSegment.orEmpty()
                 return try {
                     if(!r.url.toString().startsWith(origin)||!file.matches(Regex("[a-z0-9._-]+"))) throw IOException()
-                    val raw=assets.open(file)
+                    val raw=store.open(file)
                     val stream=if(file.endsWith(".pack")) GZIPInputStream(raw,65536) else raw
                     val mime=when(file.substringAfterLast('.')){
                         "html" -> "text/html"
@@ -109,6 +112,10 @@ class MainActivity : Activity() {
             if(validOptions[key]?.contains(value)!=true)return false
             return prefs.edit().putString(key,value).commit()
         }
+        @JavascriptInterface fun importModel(key:String)=runOnUiThread{
+            importKey=key
+            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),4)
+        }
         @JavascriptInterface fun night()=dark()
         @JavascriptInterface fun pick(video:Boolean)=runOnUiThread {
             videoPicked=video;fixture=false;startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
@@ -125,7 +132,7 @@ class MainActivity : Activity() {
         @JavascriptInterface fun copy(s:String){getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Choghok",s))}
         @JavascriptInterface fun export(text:String,english:Boolean,format:String,name:String,shareFile:Boolean)=runOnUiThread {
             if(text.isBlank()||pendingPdf!=null)return@runOnUiThread
-            if(format !in setOf("pdf","docx","xlsx"))return@runOnUiThread
+            if(format !in setOf("pdf","docx"))return@runOnUiThread
             val item=Export(text,english,format,name)
             if(shareFile){
                 thread(name="ShareDocument"){
@@ -174,6 +181,12 @@ class MainActivity : Activity() {
     }
     override fun onActivityResult(code:Int,result:Int,data:Intent?){
         super.onActivityResult(code,result,data)
+        if(code==4){
+            val uri=data?.data
+            if(result==RESULT_OK && uri!=null)store.begin(importKey,uri)
+            else js("transfer('cancelled',0)")
+            return
+        }
         if(code==3){
             val export=pendingPdf
             pendingPdf=null
@@ -251,5 +264,5 @@ class MainActivity : Activity() {
         super.onStop()
         if(recording){recording=false;js("stopped()")}
     }
-    override fun onDestroy(){halt();web.destroy();super.onDestroy()}
+    override fun onDestroy(){store.cancel();halt();web.destroy();super.onDestroy()}
 }

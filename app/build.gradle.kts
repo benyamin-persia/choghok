@@ -6,9 +6,13 @@ android {
         applicationId = "ir.choghokvoice.app"
         minSdk = 28
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2
+        versionName = "1.0"
     }
+    val bundle = providers.gradleProperty("bundleLanguages").orNull ?: "fa"
+    if (bundle in listOf("bilingual","standard","extended")) sourceSets.getByName("main").assets.srcDir("src/english/assets")
+    if (bundle in listOf("standard","extended")) sourceSets.getByName("main").assets.srcDir("src/standard/assets")
+    if (bundle == "extended") sourceSets.getByName("main").assets.srcDir("src/extended/assets")
     androidResources { noCompress += listOf("pack","wasm") }
 }
 dependencies {

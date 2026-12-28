@@ -129,10 +129,29 @@ textarea{min-height:38px}
 .actions #share,.actions #copy{padding:7px 3px;font-size:13px;margin-inline-end:3px;flex:1;min-height:42px}
 .actions .fileIcon:disabled{opacity:.52}
 @media(max-width:350px){.actions .fileIcon,.actions #pdf{min-width:36px;flex-basis:36px}.actions{gap:1px}}
+
+section,#mic{border-radius:15px}
+button,#audio,#video,#copy,#share,#ui,#settings,#close,#files input,select,.language-picker select,details{border-radius:9px}
+dialog{border-radius:15px 15px 0 0}
+#choose{width:100%;min-height:45px;background:var(--paper);border:1px solid var(--line);padding:8px 14px;padding-inline-end:38px;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#langClose{flex:none;width:40px;height:40px;padding:0}
+#languageTitle{font-size:17px}
+#languages{height:80dvh;display:none}
+#languages[open]{display:flex;flex-direction:column}
+#packs{overflow-y:auto;min-height:80px;flex:1;overscroll-behavior:contain}
+#packs button{background:transparent;display:flex;align-items:center;justify-content:space-between;width:100%;font-size:14px;padding:12px 3px;border-bottom:1px solid var(--line);border-radius:0;min-height:54px;color:var(--ink)}
+#packs button span{font-size:12px;padding:5px 8px;color:var(--main);background:var(--fill);border-radius:7px}
+#langStatus:empty{display:none}
+#packs button[aria-pressed=true]{color:var(--main);font-weight:800;background:var(--fill);border-radius:7px;padding-inline:9px}
+#packs button:active{background:var(--fill)}
+#langStatus{font-size:13px;line-height:1.9;color:var(--dim);padding-bottom:9px}
+#downloadBar{width:100%;accent-color:var(--main);margin-bottom:8px}
+#languages .row:last-child{margin:6px 0 0}
+#languages button[hidden]{display:none}
 </style>
 <header><img src="bird.svg" width="43" height="43" alt=""><h1>چُغُک</h1><button id="ui" style="flex:none;padding:5px 14px;font-size:13px" onclick="toggle()">English</button><button id="settings" onclick="openPrefs()"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button></header>
 <section>
-<div id="language" class="row" style="justify-content:space-between"><b>زبان گفتار</b><div class="language-picker"><select id="lang" aria-label="زبان گفتار"><option value="fa">فارسی</option><option value="en">English</option><option value="tr">Türkçe</option><option value="ar">العربية</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="ru">Русский</option><option value="es">Español</option><option value="it">Italiano</option><option value="pt">Português</option><option value="az">Azərbaycanca</option><option value="uk">Українська</option></select></div></div>
+<div id="language" class="row" style="justify-content:space-between"><b>زبان گفتار</b><div class="language-picker"><button id="choose" onclick="openLanguages()">فارسی</button><select hidden id="lang" aria-label="زبان گفتار"><option value="fa">فارسی</option><option value="en">English</option><option value="tr">Türkçe</option><option value="ar">العربية</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="ru">Русский</option><option value="es">Español</option><option value="it">Italiano</option><option value="pt">Português</option><option value="az">Azərbaycanca</option><option value="uk">Українська</option></select></div></div>
 <button id="mic" onclick="live?stopped():App.mic()"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3M9 22h6"/></svg><div class="wave"></div><div class="wave right"></div><span id="label">شروع گفتار</span></button>
 <div class="row">
 <button id="audio" onclick="App.pick(false)"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4"/></svg> فایل صوتی</button>
@@ -142,9 +161,9 @@ textarea{min-height:38px}
 </section>
 <section><div class="row" style="justify-content:space-between"><b>متن گفتار</b><small id="count"></small></div>
 <div id="source" hidden><span id="kind"></span><bdi id="origin"></bdi></div>
-<textarea id="out" dir="auto" placeholder="متن اینجا نمایش داده می‌شود…" oninput="counts()"></textarea>
+<textarea readonly id="out" dir="auto" placeholder="متن اینجا نمایش داده می‌شود…"></textarea>
 <div id="metric"></div>
-<div class="row actions"><button id="copy" disabled onclick="App.copy(out.value)">کپی</button><button id="share" disabled onclick="App.share(out.value)">ارسال</button><button class="fileIcon" id="pdf" disabled aria-label="PDF" title="PDF" onclick="openExport('pdf')"><svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true"><path fill="#db414e" stroke="none" d="M8 2h13l8 8v21a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Z"/><path d="M21 2v6q0 2 2 2h6" fill="#fff" opacity=".62" stroke="none"/><text x="17" y="26" font-family="sans-serif" font-size="10" font-weight="bold" fill="white" stroke="none" text-anchor="middle">PDF</text></svg></button><button class="fileIcon" id="docx" disabled aria-label="Word" title="Word" onclick="openExport('docx')"><svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true"><path fill="#2862ce" stroke="none" d="M8 2h13l8 8v21a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Z"/><path d="M21 2v6q0 2 2 2h6" fill="#fff" opacity=".62" stroke="none"/><text x="17" y="26" font-family="sans-serif" font-size="17" font-weight="bold" fill="white" stroke="none" text-anchor="middle">W</text></svg></button><button class="fileIcon" id="xlsx" disabled aria-label="Excel" title="Excel" onclick="openExport('xlsx')"><svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true"><path fill="#128455" stroke="none" d="M8 2h13l8 8v21a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Z"/><path d="M21 2v6q0 2 2 2h6" fill="#fff" opacity=".62" stroke="none"/><text x="17" y="26" font-family="sans-serif" font-size="17" font-weight="bold" fill="white" stroke="none" text-anchor="middle">X</text></svg></button></div></section>
+<div class="row actions"><button id="copy" disabled onclick="App.copy(out.value)">کپی</button><button id="share" disabled onclick="App.share(out.value)">ارسال</button><button class="fileIcon" id="pdf" disabled aria-label="PDF" title="PDF" onclick="openExport('pdf')"><svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true"><path fill="#db414e" stroke="none" d="M8 2h13l8 8v21a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Z"/><path d="M21 2v6q0 2 2 2h6" fill="#fff" opacity=".62" stroke="none"/><text x="17" y="26" font-family="sans-serif" font-size="10" font-weight="bold" fill="white" stroke="none" text-anchor="middle">PDF</text></svg></button><button class="fileIcon" id="docx" disabled aria-label="Word" title="Word" onclick="openExport('docx')"><svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true"><path fill="#2862ce" stroke="none" d="M8 2h13l8 8v21a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Z"/><path d="M21 2v6q0 2 2 2h6" fill="#fff" opacity=".62" stroke="none"/><text x="17" y="26" font-family="sans-serif" font-size="17" font-weight="bold" fill="white" stroke="none" text-anchor="middle">W</text></svg></button></div></section>
 <dialog id="prefs">
 <div class="row"><h2 id="pt"></h2><button id="close" onclick="$('prefs').close()">✕</button></div>
 <label><span id="pLang"></span><select id="interface"><option value="fa">فارسی</option><option value="en">English</option></select></label>
@@ -161,5 +180,12 @@ textarea{min-height:38px}
 <label for="filename" id="fileLabel"></label>
 <input type="text" autocomplete="off" dir="auto" maxlength="70" id="filename">
 <div class="row"><button id="saveFile" onclick="createFile(false)"></button><button id="shareFile" onclick="createFile(true)"></button></div>
+</dialog>
+<dialog id="languages">
+<div class="row"><h2 id="languageTitle"></h2><button id="langClose" onclick="$('languages').close()">✕</button></div>
+<div id="langStatus" role="status"></div>
+<progress id="downloadBar" max="100" hidden></progress>
+<div id="packs"></div>
+<div class="row"><button id="importBtn" hidden></button><button id="abort" hidden onclick="Models.cancel()"></button></div>
 </dialog>
 <script src="app.js"></script></html>

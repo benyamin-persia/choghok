@@ -7,13 +7,12 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 data class Export(val text:String,val english:Boolean,val format:String,val requested:String){
-    val mime=if(format=="xlsx")"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" else if(format=="docx")"application/vnd.openxmlformats-officedocument.wordprocessingml.document" else "application/pdf"
-    private val base=requested.trim().replace(Regex("(?i)\\.(pdf|docx|xlsx)$"),"")
+    val mime=if(format=="docx")"application/vnd.openxmlformats-officedocument.wordprocessingml.document" else "application/pdf"
+    private val base=requested.trim().replace(Regex("(?i)\\.(pdf|docx)$"),"")
         .filter{ it.code>=32 && it !in "/\\:*?\"<>|" && it !in '\u202a'..'\u202e' }
         .trim(' ','.').take(70).ifBlank{"Choghok"}
     val filename="$base.$format"
     fun write(ctx:Context,output:OutputStream){
-        if(format=="xlsx"){TranscriptSheet.write(text,english,output);return}
         if(format=="pdf"){TranscriptPdf.write(ctx,text,english,output);return}
         ZipOutputStream(output).use { zip ->
             fun entry(name:String,xml:String){

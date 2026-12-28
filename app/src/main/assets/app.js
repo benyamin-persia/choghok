@@ -39,14 +39,14 @@ function pdfResult(ok){
 function counts(){
  const n=out.value.trim()?out.value.trim().split(/\s+/).length:0;
  $('count').textContent=n?n.toLocaleString(t('fa','en'))+t(' واژه',n===1?' word':' words'):'';
- for(const id of ['pdf','docx','xlsx'])$(id).disabled=busy||!n; $('share').disabled=$('copy').disabled=!n;
+ for(const id of ['pdf','docx'])$(id).disabled=busy||!n; $('share').disabled=$('copy').disabled=!n;
 }
 function controls(){
  $('mic').classList.toggle('busy',busy);if(!live)level(0);
  $('label').textContent=live?t('توقف ضبط','Stop recording'):busy?t('در حال تبدیل…','Transcribing…'):t('شروع ضبط','Tap to record');
  $('mic').classList.toggle('live',live);$('mic').disabled=busy&&!live;
- $('cancel').hidden=!busy;out.readOnly=busy;
- for(const id of ['audio','video','lang','ui'])$(id).disabled=busy;
+ $('cancel').hidden=!busy;
+ for(const id of ['audio','video','lang','ui','choose'])$(id).disabled=busy;
 }
 function stopped(){App.stop();live=false;controls();statusText(t('در حال تکمیل متن…','Finishing…'))}
 function release(){seq++;worker?.terminate();worker=null;busy=live=false;App.cancel();controls();counts()}
@@ -70,7 +70,7 @@ async function begin(mic,kind){
  const id=++seq;busy=true;wasLive=live=mic;start=performance.now();total=0;last=null;text=out.value='';metrics();controls();counts();
  statusText(t('در حال آماده‌سازی…','Preparing…'));
  const code=lang.value;
- const model=({en:'en-ru-uk',ru:'en-ru-uk',uk:'en-ru-uk',tr:'tr-az',az:'tr-az',de:'fr-de',fr:'fr-de',es:'en-es-it-pt',it:'en-es-it-pt',pt:'en-es-it-pt'})[code]||code;
+ const model=packFor(code);
  const asset=async name=>{const r=await fetch(name);if(!r.ok)throw Error(name);return r.arrayBuffer()};
  try{
  const [wasm,vad,buf,source]=await Promise.all(['tinyasr.wasm','silero_vad.onnx.pack',model+'.tzf.pack','engine.js'].map(asset));
@@ -129,13 +129,13 @@ function preferences(){
  $('helpTitle').textContent=t('چطور یه ویس رو به متن تبدیل کنم؟','How do I transcribe a voice message?');
  $('help').textContent=t('اول ویس رو روی گوشی ذخیره کن. زبان ویس رو انتخاب کن، بعد روی «فایل صوتی» بزن و ویس رو باز کن. برای فیلم هم همین کار رو با دکمهٔ «ویدیو» انجام بده.','Save the message to your phone. Choose the language you hear, tap Audio file and open the recording. For a movie, choose Video instead.');
  $('limitsTitle').textContent=t('چرا بعضی کلمه‌ها اشتباه نوشته می‌شن؟','Why are some words wrong?');
- $('limits').textContent=t('وقتی چند نفر هم‌زمان حرف می‌زنن یا صدای محیط بلنده، چُغُک ممکنه بعضی کلمه‌ها رو اشتباه بشنوه. اگه توی فایل به چند زبان حرف می‌زنن، زبانی رو انتخاب کن که بیشتر می‌شنوی. برای اصلاح متن هم روی همون کلمه بزن.','Background noise and overlapping voices can make words hard to catch. If you hear several languages, choose the one spoken most. Tap any word in the transcript to edit it.');
+ $('limits').textContent=t('وقتی چند نفر هم‌زمان حرف می‌زنن یا صدای محیط بلنده، چُغُک ممکنه بعضی کلمه‌ها رو اشتباه بشنوه. اگه توی فایل به چند زبان حرف می‌زنن، زبانی رو انتخاب کن که بیشتر می‌شنوی.','Background noise and overlapping voices can make words hard to catch. If you hear several languages, choose the one spoken most.');
  $('privacyTitle').textContent=t('متنم کجا ذخیره می‌شه؟','Where is my transcript saved?');
- $('privacy').textContent=t('متن فقط همین‌جا می‌مونه. قبل از بستن برنامه یا شروع کار بعدی، روی آیکون PDF، ورد یا اکسل زیر متن بزن تا ذخیره‌اش کنی، یا با «ارسال» بفرستش به برنامهٔ یادداشت‌هات. چُغُک صدات رو از گوشی بیرون نمی‌فرسته.','The text stays on this screen. Before closing the app or starting again, tap a PDF, Word or Excel icon or tap Share to send it to your notes. Your audio stays on your phone.');
+ $('privacy').textContent=t('متن فقط همین‌جا می‌مونه. قبل از بستن برنامه یا شروع کار بعدی، روی آیکون PDF یا ورد زیر متن بزن تا ذخیره‌اش کنی، یا با «ارسال» بفرستش به برنامهٔ یادداشت‌هات. صدا روی گوشی می‌مونه. اینترنت فقط برای دانلود زبان‌هاست.','The text stays on this screen. Before closing the app or starting again, tap a PDF or Word icon or tap Share to send it to your notes. Audio stays on your phone. Only language downloads use the internet.');
  $('recordTitle').textContent=t('اگه از برنامه خارج بشم چی می‌شه؟','Can I switch apps?');
  $('recordHelp').textContent=t('اگه در حال ضبط باشی، ضبط متوقف می‌شه. برای تبدیل فایل‌های طولانی هم بهتره چُغُک رو باز بذاری تا متن کامل بشه.','Leaving the app stops recording. For long files, keep Choghok open until the transcript is ready.');
  $('aboutTitle').textContent=t('دربارهٔ چُغُک','About Choghok');
- $('about').textContent=t('چُغُک ۰٫۱','Choghok 0.1')+'\nTinyASR · GPL-3.0-or-later\nVazirmatn · OFL 1.1\ngithub.com/ohmydevops/choghok';
+ $('about').textContent=t('چُغُک ۱٫۰','Choghok 1.0')+'\nTinyASR · GPL-3.0-or-later\nVazirmatn · OFL 1.1\ngithub.com/ohmydevops/choghok';
  $('done').textContent=t('انجام شد','Done');
  $('timing').checked=App.setting('timing')!=='false';$('metric').hidden=!$('timing').checked;
  $('motion').checked=App.setting('motion')!=='false';
@@ -146,14 +146,75 @@ function openPrefs(){preferences();$('prefs').showModal()}
 $('prefs').onclick=e=>{if(e.target===$('prefs')&&e.clientY<$('prefs').getBoundingClientRect().top)$('prefs').close()};
 $('interface').onchange=toggle;
 for(const key of ['motion','timing'])$(key).onchange=()=>{save(key,$(key).checked);preferences()};
-lang.onchange=()=>{save('speech',lang.value)};
-lang.value=App.setting('speech');if(!lang.value){lang.value='fa';save('speech','fa')}
+const packs={fa:['fa',35.8],en:['en-ru-uk',33.4],tr:['tr-az',31.3],ar:['ar',31.3],de:['fr-de',32.3],fr:['fr-de',32.3],ru:['en-ru-uk',33.4],es:['en-es-it-pt',32.2],it:['en-es-it-pt',32.2],pt:['en-es-it-pt',32.2],az:['tr-az',31.3],uk:['en-ru-uk',33.4]};
+const packFor=code=>packs[code][0];
+let target='',loading=false;
+function selectLanguage(code){
+ lang.value=code;save('speech',code);
+ $('choose').textContent=lang.selectedOptions[0].textContent;
+}
+function openLanguages(){
+ $('languageTitle').textContent=t('زبان گفتار','Speech language');
+ $('langClose').ariaLabel=t('بستن','Close');
+ $('abort').textContent=t('لغو دانلود','Cancel');
+ if(!loading)transfer('idle',0);
+ $('languages').showModal();
+}
+function paintLanguages(){
+ const list=$('packs');
+ list.replaceChildren();
+ for(const opt of lang.options){
+  const code=opt.value,installed=Models.installed(packFor(code));
+  const button=document.createElement('button'),badge=document.createElement('span');
+  button.textContent=opt.textContent;
+  if(!installed)badge.textContent=t('دانلود '+packs[code][1].toLocaleString('fa')+' مگ','Download '+packs[code][1]+' MB');
+  if(!installed)button.append(badge);
+  button.setAttribute('aria-pressed',String(lang.value===code));
+  button.disabled=loading;
+  button.onclick=()=>{
+   if(installed){selectLanguage(code);$('languages').close();return}
+   target=code;transfer('checking',0);Models.download(packFor(code));
+  };
+  list.append(button);
+ }
+}
+function transfer(state,value){
+ const states={
+  idle:'',
+  checking:value?t('در حال بررسی لینک دوم…','Checking the second link…'):t('در حال بررسی دسترسی به فایل…','Checking file availability…'),
+  offline:t('اتصال اینترنت قطع شده. بعد از اتصال دوباره امتحان کن.','You’re offline. Reconnect and try again.'),
+  network:t('به لینک دانلود دسترسی نداریم. شبکه رو عوض کن یا با VPN امتحان کن.','Download unavailable. Try a different network or VPN.'),
+  storage:t('فضای خالی گوشی کافی نیست.','Not enough space on this device.'),
+  server:t('سرور پاسخ مناسبی نداد. کمی بعد دوباره امتحان کن.','Server unavailable. Try again later.'),
+  invalid:t('فایل کامل نیست یا با این زبان مطابقت نداره.','The file is incomplete or does not match the language.'),
+  cancelled:t('دانلود لغو شد.','Download cancelled.'),
+  transfer:t('در حال دریافت مدل','Getting model')+' · '+value+'%',
+  done:'',
+  busy:t('دانلود قبلی هنوز تموم نشده.','Another download is in progress.')
+ };
+ const previous=loading;
+ loading=['checking','transfer','busy'].includes(state);
+ $('langStatus').textContent=states[state]??states.network;
+ $('downloadBar').hidden=state!=='transfer';$('downloadBar').value=value;
+ $('abort').hidden=!loading;
+ $('importBtn').hidden=!target||!['network','offline','server','invalid'].includes(state);
+ $('importBtn').textContent=t('انتخاب فایل از گوشی','Import from device')+' · '+(target?packFor(target)+'.tzf.gz':'');
+ if(state==='done'&&target){
+  if(!busy)selectLanguage(target);
+  if($('languages').open)$('languages').close();
+  if(!busy)statusText(states.done+' '+$('choose').textContent);
+ }
+ if(state==='idle'||previous!==loading)paintLanguages();
+}
+$('importBtn').onclick=()=>{transfer('checking',0);App.importModel(packFor(target))};
+const preferred=App.setting('speech');
+selectLanguage(Object.hasOwn(packs,preferred)&&Models.installed(packFor(preferred))?preferred:'fa');
 render();if(test)App.fixture();
 
 let format='pdf';
 function openExport(ext){
  format=ext;
- $('exportTitle').textContent=t('فایل ','Export ')+({pdf:'PDF',docx:'Word',xlsx:'Excel'})[format];
+ $('exportTitle').textContent=t('فایل ','Export ')+({pdf:'PDF',docx:'Word'})[format];
  $('fileLabel').textContent=t('نام فایل','File name');
  $('fileClose').ariaLabel=t('بستن','Close');
  $('saveFile').textContent=t('ذخیره','Save');

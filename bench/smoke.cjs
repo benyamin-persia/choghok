@@ -1,5 +1,5 @@
 const fs=require('node:fs'),z=require('node:zlib'),vm=require('node:vm');
-const asset=name=>fs.readFileSync('app/src/main/assets/'+name);
+const asset=name=>fs.readFileSync(['main','english','standard','extended'].map(dir=>'app/src/'+dir+'/assets/'+name).find(file=>fs.existsSync(file)));
 const wasm=asset('tinyasr.wasm'),vad=z.gunzipSync(asset('silero_vad.onnx.pack'));
 for(const [lang,name] of Object.entries({fa:'fa',tr:'tr-az',en:'en-ru-uk',ar:'ar',de:'fr-de',fr:'fr-de',ru:'en-ru-uk',es:'en-es-it-pt',it:'en-es-it-pt',pt:'en-es-it-pt',az:'tr-az',uk:'en-ru-uk'})){
  if(process.argv[2]&&!process.argv.slice(2).includes(lang))continue;

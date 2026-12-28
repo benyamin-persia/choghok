@@ -20,3 +20,4 @@ local.properties
 /*.cjs
 /emu.err
 /tmp/
+/dist/
