@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 380">
+<title>Ferdowsi and Shakespeare dictating poetry with Choghok</title>
+<defs>
+  <path id="star" d="M0-16Q2-2 15 0Q2 2 0 16Q-2 2-15 0Q-2-2 0-16"/>
+  <g id="voice" stroke-width="7" stroke-linecap="round" fill="none">
+    <path d="M0 0v1m14-12v22m14-36v50m14-41v32m14-23v14m14-41v68m14-56v44m14-33v22m14-16v10m14-5v1"/>
+  </g>
+  <g id="face" stroke="#102e60" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#ffbf87" d="M-44 34v52l63 1V57Q61 58 62 11L76 6Q78 2 71-5L59-18Q58-77-6-77Q-74-77-63-3Z"/>
+    <path d="M-38 3C-63-33-89 15-48 24" fill="#ffbf87"/>
+    <path d="M-58 6l6 4M25-24q8-10 19-5M29-6q7 8 15 0" fill="none"/>
+    <ellipse cx="18" cy="9" rx="12" ry="7" fill="#fa8b67" stroke="none"/>
+  </g>
+</defs>
+<rect width="1200" height="380" rx="30" fill="#eff5ff"/>
+<circle cx="189" cy="211" r="139" fill="#d5e6ff"/>
+<circle cx="1011" cy="211" r="139" fill="#d5e6ff"/>
+<g fill="#ffb840">
+  <use xlink:href="#star" x="340" y="87"/><use xlink:href="#star" x="870" y="300"/>
+  <use xlink:href="#star" x="1111" y="82"/>
+</g>
+<g fill="#36cbbf">
+  <use xlink:href="#star" x="76" y="130"/><use xlink:href="#star" x="843" y="106"/>
+  <use xlink:href="#star" x="366" y="291"/>
+</g>
+<use xlink:href="#voice" x="305" y="196" stroke="#235ac1"/>
+<use xlink:href="#voice" transform="translate(895 196) scale(-1 1)" stroke="#14b8ac"/>
+<!-- Ferdowsi -->
+<g transform="translate(198 165)" stroke="#102e60" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <path fill="#235ac1" d="M-122 163Q-117 94-56 76L-33 62L23 73Q80 87 92 163Z"/>
+  <path fill="#41d8c5" d="M-41 75L-13 66L40 163H12Z"/>
+  <use xlink:href="#face"/>
+  <path fill="white" d="M-63-32Q-28-26-28 10Q-28 32 1 25L54 16Q77 19 77 44Q92 102 34 138Q35 117 10 113Q-57 104-59 25Q-26 32-40 2Q-54-16-68-2Z"/>
+  <ellipse cx="54" cy="36" rx="9" ry="10" fill="#102e60"/>
+  <path fill="#fff" d="M48 14Q28 6 18 27L3 37Q33 46 47 29Q70 44 78 28Q68 27 62 16Z"/>
+  <path d="M-27 57Q-21 83 5 87M5 60Q9 71 20 73" stroke="#abc9ee" stroke-width="4" fill="none"/>
+  <path fill="#fff" d="M-72 2Q-116-23-90-68Q-91-118-19-120Q22-130 55-104Q90-82 74-49Q69-34 55-37L12-45Q-39-36-72 2Z"/>
+  <path fill="#dfedff" d="M-88-70Q-28-50 58-101Q88-88 76-62Q15-74-69-7Q-101-18-88-70Z"/>
+  <path fill="white" d="M-91-46Q-60-31-5-48Q37-61 74-83Q94-46 64-34Q18-54-60 2Q-95-3-91-46Z"/>
+  <path d="M-77-90Q-32-72 13-94" stroke="#abc9ee" fill="none"/>
+  <path fill="#ffbb44" d="M32-67l12 16-12 16-12-16Z"/>
+</g>
+<!-- Shakespeare -->
+<g transform="translate(1002 165) scale(-1 1)" stroke="#102e60" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <path fill="#102e60" d="M-57-64Q-94-56-88-16Q-115 14-91 39Q-100 67-73 70Q-59 85-22 63L-1-37Z"/>
+  <path fill="#235ac1" d="M-122 163Q-115 91-49 81L16 74Q84 86 92 163Z"/>
+  <path stroke="#41d8c5" d="M26 130v33M-84 135l-9 28"/>
+  <circle fill="#ffbb44" cx="9" cy="146" r="5" stroke="none"/>
+  <path fill="#ffbf87" stroke="none" d="M16 45H48V80H16Z"/>
+  <use xlink:href="#face"/>
+  <path fill="#102e60" d="M-39-4Q-33-44-17-50Q-37-76 10-77Q-11-94-45-79Q-80-87-87-56Q-107-43-85-21Q-62-20-39-4Z"/>
+  <path fill="none" stroke="#3867a4" stroke-width="4" d="M-73-49Q-71-66-55-62M-91 6Q-79-8-74 6M-75 42Q-61 54-59 41"/>
+  <circle cx="-51" cy="26" r="8" stroke="#ffbb44" fill="none"/>
+  <ellipse cx="54" cy="33" rx="8" ry="9" fill="#102e60"/>
+  <path fill="#102e60" d="M48 14Q30 12 23 23Q13 29 6 21Q12 42 46 24Q77 30 73 13Q66 22 57 14Z"/>
+  <path fill="#102e60" d="M31 46Q47 52 58 44Q58 65 37 73Q41 57 31 46Z"/>
+  <path fill="white" d="M-67 58Q-54 78 29 76Q68 68 67 93Q82 111 60 116Q49 139 31 125Q14 140-2 125Q-30 136-37 115Q-63 124-68 99Q-106 94-87 72Q-91 55-67 58Z"/>
+  <path d="M-57 76l-9 20M-33 86l-5 26M-5 91l3 30M24 90l6 30M48 86l10 26" stroke="#abc9ee" stroke-width="4"/>
+</g>
+<!-- Two transcripts -->
+<rect x="469" y="31" width="268" height="330" rx="36" fill="#c4dafb"/>
+<rect x="466" y="22" width="268" height="330" rx="36" fill="#102e60"/>
+<rect x="474" y="30" width="252" height="314" rx="29" fill="white"/>
+<g transform="translate(491 47) scale(.49) translate(-14 -14)"><rect x="14" y="14" width="80" height="80" rx="23" fill="#235AC1"/><path fill="#0C399D" d="M26,51 Q28,82 54,84 C71,84 80,74 80,53 L66,40 L41,60 Z"/><path fill="#FFBC55" d="M74,39 L87,45 Q88,46 86,47 L74,51 Z"/><path fill="#F8FDFF" d="M22,45 Q31,52 43,49 C46,46 46,29 61,28 C72,27 79,35 79,46 L79,54 C79,71 68,80 51,80 L33,84 L38,74 Q24,66 22,45Z"/><path fill="#0D2866" d="M67,38a3.6,3.6 0,1 0,0.01 0"/><path fill="#41D8C5" d="M21,43 Q37,54 51,49 Q64,45 68,56 Q64,74 45,72 Q25,69 21,43Z"/><path stroke="#103780" stroke-width="3.6" stroke-linecap="round" fill="#00000000" d="M37,57v3 M44,54v10 M51,52v14 M58,55v6"/><path fill="#FFCC72" d="M35,25 Q36,33 44,34 Q36,35 35,43 Q34,35 26,34 Q34,33 35,25Z"/></g>
+<g text-anchor="middle" fill="#102e60">
+  <text x="609" y="76" font-family="Arial,sans-serif" font-size="26" font-weight="bold">Choghok</text>
+  <rect x="484" y="101" width="232" height="84" rx="15" fill="#e9f1ff"/>
+  <text x="600" y="135" font-family="Vazirmatn,Tahoma,sans-serif" font-size="19" font-weight="bold">به نام خداوند جان و خرد</text>
+  <text x="600" y="164" font-family="Vazirmatn,Tahoma,sans-serif" font-size="19" font-weight="bold">کزین برتر اندیشه برنگذرد</text>
+  <rect x="484" y="193" width="232" height="84" rx="15" fill="#d9f9f4"/>
+  <text x="600" y="227" font-family="Georgia,serif" font-size="21" font-style="italic">Shall I compare thee</text>
+  <text x="600" y="255" font-family="Georgia,serif" font-size="21" font-style="italic">to a summer’s day?</text>
+</g>
+<circle cx="600" cy="310" r="24" fill="#235ac1"/>
+<g stroke="white" fill="none" stroke-width="3" stroke-linecap="round"><rect x="596" y="297" width="8" height="15" rx="4"/><path d="M591 307a9 9 0 0 0 18 0M600 316v6m-5 0h10"/></g>
+</svg>
