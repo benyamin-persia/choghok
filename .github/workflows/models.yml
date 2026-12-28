@@ -1,0 +1,14 @@
+name: Check TinyASR packs
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: dkaraush/tinyasr
+          ref: 39021c5372df3d311c9968583c60331e03ab097b
+          persist-credentials: false
+      - run: sha256sum models/*.tzf.gz
