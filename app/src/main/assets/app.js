@@ -1,13 +1,14 @@
 const $=id=>document.getElementById(id), out=$('out'), lang=$('lang'), test=location.hash==='#test';
 // Migrate previous in-app preferences once, then rely on Android storage.
-for(const key of ['ui','speech','motion','timing']){
+for(const key of ['ui','speech']){
  const old=localStorage.getItem(key);
  if(old!==null && (App.setting(key)||App.save(key,old)))localStorage.removeItem(key);
 }
 function save(key,value){
  if(!App.save(key,String(value)))statusText(t('تنظیم ذخیره نشد','Could not save preference'));
 }
-let en=App.setting('ui')==='en', live=false, busy=false, worker=null, seq=0, total=0, start=0, text='', last=null, wasLive=false;
+const isEnglish=mode=>mode==='auto'?App.systemLanguage()!=='fa':mode==='en';
+let en=isEnglish(App.setting('ui')), live=false, busy=false, worker=null, seq=0, total=0, start=0, text='', last=null, wasLive=false;
 const t=(fa,eng)=>en?eng:fa;
 function statusText(s){$('state').textContent=s}
 function toggle(){en=!en;save('ui',en?'en':'fa');render()}
@@ -19,6 +20,7 @@ function showSource(name){
  $('origin').title=name;
 }
 function render(){
+ populateLanguages();
  showSource($('origin').textContent);
  document.documentElement.dir=t('rtl','ltr');document.documentElement.lang=t('fa','en');
  document.querySelector('h1').textContent=t('چُغُک','Choghok');
@@ -115,7 +117,6 @@ for(const wave of document.querySelectorAll('.wave')){
 }
 const bars=document.querySelectorAll('.wave i');
 function level(peak){
- if(!$('motion').checked)return;
  bars.forEach((bar,i)=>bar.style.height=live?(5+Math.min(1,peak/34)*heights[i%15]*(0.5+Math.random()))+'px':'');
 }
 
@@ -123,9 +124,11 @@ function preferences(){
  $('settings').ariaLabel=$('pt').textContent=t('تنظیمات و راهنما','Settings & help');
  $('close').ariaLabel=t('بستن','Close');
  $('pLang').textContent=t('زبان برنامه','App language');
- $('interface').value=en?'en':'fa';
- $('pMotion').textContent=t('حرکت موج صدا','Animate waveform');
- $('pTime').textContent=t('نمایش زمان تبدیل','Show processing time');
+ $('interface').options[0].text=t('خودکار','Auto');
+ $('interface').value=App.setting('ui')||'fa';
+ $('pTheme').textContent=t('ظاهر','Appearance');
+ [t('خودکار','Auto'),t('روشن','Light'),t('تیره','Dark')].forEach((label,i)=>$('theme').options[i].text=label);
+ $('theme').value=App.setting('theme')||'auto';
  $('helpTitle').textContent=t('چطور یه ویس رو به متن تبدیل کنم؟','How do I transcribe a voice message?');
  $('help').textContent=t('اول ویس رو روی گوشی ذخیره کن. زبان ویس رو انتخاب کن، بعد روی «فایل صوتی» بزن و ویس رو باز کن. برای فیلم هم همین کار رو با دکمهٔ «ویدیو» انجام بده.','Save the message to your phone. Choose the language you hear, tap Audio file and open the recording. For a movie, choose Video instead.');
  $('limitsTitle').textContent=t('چرا بعضی کلمه‌ها اشتباه نوشته می‌شن؟','Why are some words wrong?');
@@ -137,16 +140,31 @@ function preferences(){
  $('aboutTitle').textContent=t('دربارهٔ چُغُک','About Choghok');
  $('about').textContent=t('چُغُک ۱٫۰','Choghok 1.0')+'\nTinyASR · GPL-3.0-or-later\nVazirmatn · OFL 1.1\ngithub.com/ohmydevops/choghok';
  $('done').textContent=t('انجام شد','Done');
- $('timing').checked=App.setting('timing')!=='false';$('metric').hidden=!$('timing').checked;
- $('motion').checked=App.setting('motion')!=='false';
- bars.forEach(b=>{b.style.animationPlayState=$('motion').checked?'running':'paused';if(!$('motion').checked)b.style.height=''});
  $('interface').disabled=busy;
 }
 function openPrefs(){preferences();$('prefs').showModal()}
 $('prefs').onclick=e=>{if(e.target===$('prefs')&&e.clientY<$('prefs').getBoundingClientRect().top)$('prefs').close()};
-$('interface').onchange=toggle;
-for(const key of ['motion','timing'])$(key).onchange=()=>{save(key,$(key).checked);preferences()};
-const packs={fa:['fa',35.8],en:['en-ru-uk',33.4],tr:['tr-az',31.3],ar:['ar',31.3],de:['fr-de',32.3],fr:['fr-de',32.3],ru:['en-ru-uk',33.4],es:['en-es-it-pt',32.2],it:['en-es-it-pt',32.2],pt:['en-es-it-pt',32.2],az:['tr-az',31.3],uk:['en-ru-uk',33.4]};
+$('interface').onchange=e=>{save('ui',e.target.value);en=isEnglish(e.target.value);render()};
+$('theme').onchange=e=>save('theme',e.target.value);
+const packs={}, labels={}, priority=['fa','en','tr','ar','de','fr','ru','es','it','pt','az','uk'];
+for(const pack of JSON.parse(Models.languages())){
+ for(const {code,fa,en,native} of pack.languages){
+  packs[code]=[pack.key,Math.round(pack.size/100000)/10];
+  labels[code]=[fa,en,native];
+ }
+}
+function populateLanguages(){
+ const current=lang.value||'fa';
+ const codes=Object.keys(labels).sort((a,b)=>{
+  const rank=c=>priority.includes(c)?priority.indexOf(c):priority.length;
+  return rank(a)-rank(b)||t(...labels[a]).localeCompare(t(...labels[b]),t('fa','en'));
+ });
+ lang.replaceChildren(...codes.map(code=>new Option(t(...labels[code]),code)));
+ lang.value=current;
+ $('choose').textContent=lang.selectedOptions[0].textContent;
+}
+populateLanguages();
+$('findLang').oninput=paintLanguages;
 const packFor=code=>packs[code][0];
 let target='',loading=false;
 function selectLanguage(code){
@@ -157,14 +175,22 @@ function openLanguages(){
  $('languageTitle').textContent=t('زبان گفتار','Speech language');
  $('langClose').ariaLabel=t('بستن','Close');
  $('abort').textContent=t('لغو دانلود','Cancel');
- if(!loading)transfer('idle',0);
+ $('findLang').placeholder=t('جست‌وجوی زبان','Search languages');
+ $('findLang').value='';
+ $('packs').scrollTop=0;
+ if(!loading)transfer('idle',0);else paintLanguages();
  $('languages').showModal();
 }
 function paintLanguages(){
  const list=$('packs');
  list.replaceChildren();
+ const norm=s=>s.toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').trim();
+ const query=norm($('findLang').value);
+ const available={};
  for(const opt of lang.options){
-  const code=opt.value,installed=Models.installed(packFor(code));
+  const code=opt.value;
+  if(query&&!norm(labels[code].join(' ')).includes(query))continue;
+  const installed=available[packFor(code)]??=Models.installed(packFor(code));
   const button=document.createElement('button'),badge=document.createElement('span');
   button.textContent=opt.textContent;
   if(!installed)badge.textContent=t('دانلود '+packs[code][1].toLocaleString('fa')+' مگ','Download '+packs[code][1]+' MB');
@@ -177,6 +203,7 @@ function paintLanguages(){
   };
   list.append(button);
  }
+ if(!list.children.length)list.textContent=t("زبانی پیدا نشد","No languages found");
 }
 function transfer(state,value){
  const states={
@@ -202,7 +229,6 @@ function transfer(state,value){
  if(state==='done'&&target){
   if(!busy)selectLanguage(target);
   if($('languages').open)$('languages').close();
-  if(!busy)statusText(states.done+' '+$('choose').textContent);
  }
  if(state==='idle'||previous!==loading)paintLanguages();
 }

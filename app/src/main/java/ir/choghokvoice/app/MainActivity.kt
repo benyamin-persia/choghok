@@ -28,7 +28,11 @@ class MainActivity : Activity() {
     private val queue = ArrayBlockingQueue<String>(100)
     private val origin = "https://local.invalid/"
     @Volatile private var fixture = false
-    private fun dark() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+    private fun dark() = when(prefs.getString("theme","auto")){
+        "dark" -> true
+        "light" -> false
+        else -> resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+    }
 
     private fun themeColors() {
         val night = dark()
@@ -100,22 +104,25 @@ class MainActivity : Activity() {
     private var videoPicked=false
     private var pendingPdf:Export?=null
     private val prefs by lazy { getSharedPreferences("preferences", MODE_PRIVATE) }
-    private val validOptions = mapOf(
-        "ui" to setOf("fa", "en"),
-        "speech" to setOf("fa","en","tr","ar","de","fr","ru","es","it","pt","az","uk"),
-        "timing" to setOf("true", "false"),
-        "motion" to setOf("true", "false")
+    private val validOptions by lazy { mapOf(
+        "ui" to setOf("fa", "en", "auto"),
+        "speech" to store.codes,
+        "theme" to setOf("light","dark","auto")
     )
+    }
     inner class Bridge {
         @JavascriptInterface fun setting(key:String): String = prefs.getString(key,"").orEmpty()
         @JavascriptInterface fun save(key:String, value:String): Boolean {
             if(validOptions[key]?.contains(value)!=true)return false
-            return prefs.edit().putString(key,value).commit()
+            val saved=prefs.edit().putString(key,value).commit()
+            if(saved && key=="theme")runOnUiThread{themeColors()}
+            return saved
         }
         @JavascriptInterface fun importModel(key:String)=runOnUiThread{
             importKey=key
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),4)
         }
+        @JavascriptInterface fun systemLanguage()=resources.configuration.locales[0].language
         @JavascriptInterface fun night()=dark()
         @JavascriptInterface fun pick(video:Boolean)=runOnUiThread {
             videoPicked=video;fixture=false;startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)

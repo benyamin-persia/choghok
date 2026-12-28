@@ -13,14 +13,19 @@ import kotlin.concurrent.thread
 
 class ModelStore(private val ctx:Context,private val event:(String,Int)->Unit) {
     data class Pack(val size:Long,val hash:String)
-    private val packs=mapOf(
-        "en-ru-uk" to Pack(33400935L,"5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53"),
-        "en-es-it-pt" to Pack(32201841L,"7f2dcfcf16abd076769291aff538afa48ae08697c1ec69b90c7b9896f28b2e20"),
-        "fr-de" to Pack(32274593L,"bad824503ae2250abab9004e36e863746e540209e01200a2294314e185a6b226"),
-        "fa" to Pack(35815700L,"aaec798b1752cac92070a21f76ade1eb5773d118990345006f92891978a81514"),
-        "ar" to Pack(31288207L,"5fe1ead077de58c3ad899b9ca8f25bf64797872ca8f8a380d41a8ed927e8cbb4"),
-        "tr-az" to Pack(31313514L,"84120b4649fa4d0d44888ef149d03cac9e4cdfd895d3dd17739f07cc63c85f67")
-    )
+    private val catalogText=ctx.assets.open("languages.json").bufferedReader().use{it.readText()}
+    private val catalog=org.json.JSONArray(catalogText)
+    private val packs=mutableMapOf<String,Pack>()
+    val codes=mutableSetOf<String>()
+    init {
+        for(i in 0 until catalog.length()){
+            val entry=catalog.getJSONObject(i)
+            packs[entry.getString("key")]=Pack(entry.getLong("size"),entry.getString("hash"))
+            val languages=entry.getJSONArray("languages")
+            for(n in 0 until languages.length())codes.add(languages.getJSONObject(n).getString("code"))
+        }
+    }
+    @JavascriptInterface fun languages():String=catalogText
     private val folder=File(ctx.filesDir,"languages").apply{mkdirs()}
     private val bundled=ctx.assets.list("").orEmpty().toSet()
     private fun file(name:String)=File(folder,"$name.tzf.pack")
