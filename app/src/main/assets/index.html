@@ -82,7 +82,7 @@ dialog input{width:22px;height:22px;accent-color:#2963d1}
 details{border-top:1px solid var(--line);padding:13px 0}
 summary{cursor:pointer;font-weight:bold;color:var(--main)}
 details p{font-size:14px;line-height:1.9;margin:8px 0;color:var(--dim);white-space:pre-line}
-#reset{width:100%;margin:8px 0 0;padding:10px}
+#done{background:var(--main);color:var(--on);width:100%;margin:8px 0 0;padding:10px}
 @media(max-height:720px){#mic{height:21dvh;min-height:118px}#mic svg{width:54px;height:54px;padding:13px}#label{margin-top:2px;font-size:15px}#language{padding-bottom:8px}#audio,#video{min-height:46px;padding:8px 3px}#state{line-height:1.5}#mic{margin-bottom:9px}body{padding-block:16px 10px}section:nth-of-type(2){padding:12px;min-height:165px}}
 @media(max-height:565px){#mic{height:82px;min-height:82px;flex-direction:row}#mic svg{box-shadow:none;width:40px;height:40px;padding:8px}.wave{display:none}header{margin-bottom:6px}#state:empty{display:none}body{padding-top:10px}}
 @media(max-width:340px){header h1{font-size:20px}header{gap:5px}#ui{padding-inline:8px!important}}
@@ -92,6 +92,7 @@ summary::after{content:"+";font-size:20px;color:var(--main);line-height:1}
 details[open] summary::after{content:"−"}
 details[open] summary{color:var(--main)}
 #about{direction:ltr;text-align:center}
+textarea{font-size:17px}
 </style>
 <header><img src="bird.svg" width="43" height="43" alt=""><h1>چُغُک</h1><button id="ui" style="flex:none;padding:5px 14px;font-size:13px" onclick="toggle()">English</button><button id="settings" onclick="openPrefs()"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button></header>
 <section>
@@ -110,7 +111,6 @@ details[open] summary{color:var(--main)}
 <dialog id="prefs">
 <div class="row"><h2 id="pt"></h2><button id="close" onclick="$('prefs').close()">✕</button></div>
 <label><span id="pLang"></span><select id="interface"><option value="fa">فارسی</option><option value="en">English</option></select></label>
-<label><span id="pFont"></span><select id="font"><option value="15"></option><option value="17" selected></option><option value="20"></option></select></label>
 <label><span id="pTime"></span><input type="checkbox" id="timing" checked></label>
 <label><span id="pMotion"></span><input type="checkbox" id="motion" checked></label>
 <details><summary id="helpTitle"></summary><p id="help"></p></details>
@@ -118,5 +118,5 @@ details[open] summary{color:var(--main)}
 <details><summary id="privacyTitle"></summary><p id="privacy"></p></details>
 <details><summary id="recordTitle"></summary><p id="recordHelp"></p></details>
 <details><summary id="aboutTitle"></summary><p id="about"></p></details>
-<button id="reset" onclick="resetPrefs()"></button></dialog>
+<button id="done" onclick="$('prefs').close()"></button></dialog>
 <script src="app.js"></script></html>

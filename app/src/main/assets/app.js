@@ -1,8 +1,16 @@
 const $=id=>document.getElementById(id), out=$('out'), lang=$('lang'), test=location.hash==='#test';
-let en=localStorage.ui==='en', live=false, busy=false, worker=null, seq=0, total=0, start=0, text='', last=null, wasLive=false;
+// Migrate previous in-app preferences once, then rely on Android storage.
+for(const key of ['ui','speech','motion','timing']){
+ const old=localStorage.getItem(key);
+ if(old!==null && (App.setting(key)||App.save(key,old)))localStorage.removeItem(key);
+}
+function save(key,value){
+ if(!App.save(key,String(value)))statusText(t('تنظیم ذخیره نشد','Could not save preference'));
+}
+let en=App.setting('ui')==='en', live=false, busy=false, worker=null, seq=0, total=0, start=0, text='', last=null, wasLive=false;
 const t=(fa,eng)=>en?eng:fa;
 function statusText(s){$('state').textContent=s}
-function toggle(){en=!en;localStorage.ui=en?'en':'fa';render()}
+function toggle(){en=!en;save('ui',en?'en':'fa');render()}
 function render(){
  document.documentElement.dir=t('rtl','ltr');document.documentElement.lang=t('fa','en');
  document.querySelector('h1').textContent=t('چُغُک','Choghok');
@@ -104,8 +112,6 @@ function preferences(){
  $('close').ariaLabel=t('بستن','Close');
  $('pLang').textContent=t('زبان برنامه','App language');
  $('interface').value=en?'en':'fa';
- $('pFont').textContent=t('اندازهٔ متن','Text size');
- [...$('font').options].forEach((o,i)=>o.textContent=t(['کوچک','معمولی','بزرگ'][i],['Small','Medium','Large'][i]));
  $('pMotion').textContent=t('حرکت موج صدا','Animate waveform');
  $('pTime').textContent=t('نمایش زمان تبدیل','Show processing time');
  $('helpTitle').textContent=t('چطور یه ویس رو به متن تبدیل کنم؟','How do I transcribe a voice message?');
@@ -118,19 +124,16 @@ function preferences(){
  $('recordHelp').textContent=t('اگه در حال ضبط باشی، ضبط متوقف می‌شه. برای تبدیل فایل‌های طولانی هم بهتره چُغُک رو باز بذاری تا متن کامل بشه.','Leaving the app stops recording. For long files, keep Choghok open until the transcript is ready.');
  $('aboutTitle').textContent=t('دربارهٔ چُغُک','About Choghok');
  $('about').textContent=t('چُغُک ۰٫۱','Choghok 0.1')+'\nTinyASR · GPL-3.0-or-later\nVazirmatn · OFL 1.1\ngithub.com/ohmydevops/choghok';
- $('reset').textContent=t('بازگرداندن تنظیمات اولیه','Reset preferences');
- $('font').value=localStorage.size||'17';out.style.fontSize=$('font').value+'px';
- $('timing').checked=localStorage.timing!=='false';$('metric').hidden=!$('timing').checked;
- $('motion').checked=localStorage.motion!=='false';
+ $('done').textContent=t('انجام شد','Done');
+ $('timing').checked=App.setting('timing')!=='false';$('metric').hidden=!$('timing').checked;
+ $('motion').checked=App.setting('motion')!=='false';
  bars.forEach(b=>{b.style.animationPlayState=$('motion').checked?'running':'paused';if(!$('motion').checked)b.style.height=''});
- $('interface').disabled=busy;$('reset').disabled=busy;
+ $('interface').disabled=busy;
 }
 function openPrefs(){preferences();$('prefs').showModal()}
 $('prefs').onclick=e=>{if(e.target===$('prefs')&&e.clientY<$('prefs').getBoundingClientRect().top)$('prefs').close()};
 $('interface').onchange=toggle;
-$('font').onchange=()=>{localStorage.size=$('font').value;preferences()};
-for(const key of ['motion','timing'])$(key).onchange=()=>{localStorage[key]=$(key).checked;preferences()};
-function resetPrefs(){localStorage.clear();en=false;lang.value='fa';render()}
-lang.onchange=()=>{localStorage.speech=lang.value};
-lang.value=localStorage.speech||'fa';
+for(const key of ['motion','timing'])$(key).onchange=()=>{save(key,$(key).checked);preferences()};
+lang.onchange=()=>{save('speech',lang.value)};
+lang.value=App.setting('speech')||'fa';
 render();if(test)App.fixture();

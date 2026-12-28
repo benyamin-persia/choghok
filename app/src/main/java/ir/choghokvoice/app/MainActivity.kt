@@ -94,7 +94,19 @@ class MainActivity : Activity() {
     }
     private fun js(code:String) = runOnUiThread { if(!isDestroyed)web.evaluateJavascript(code,null) }
 
+    private val prefs by lazy { getSharedPreferences("preferences", MODE_PRIVATE) }
+    private val validOptions = mapOf(
+        "ui" to setOf("fa", "en"),
+        "speech" to setOf("fa", "tr", "ar", "en"),
+        "timing" to setOf("true", "false"),
+        "motion" to setOf("true", "false")
+    )
     inner class Bridge {
+        @JavascriptInterface fun setting(key:String): String = prefs.getString(key,"").orEmpty()
+        @JavascriptInterface fun save(key:String, value:String): Boolean {
+            if(validOptions[key]?.contains(value)!=true)return false
+            return prefs.edit().putString(key,value).commit()
+        }
         @JavascriptInterface fun night()=dark()
         @JavascriptInterface fun pick(video:Boolean)=runOnUiThread {
             fixture=false;startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
