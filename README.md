@@ -1,6 +1,6 @@
-<p align="center"><img width="100%" src="docs/poets.svg" alt="Ferdowsi and Shakespeare recite poetry in Persian and English as Choghok transcribes their words."></p>
+<p align="center"><img width="100%" src="docs/choghok.png" alt="You speak. Choghok writes. On-device speech to text for Android in 73 languages."></p>
 <h1 align="center">Choghok</h1>
-<p align="center">Turn speech, audio files and videos into text on your Android phone.<br>73 languages · On-device transcription · PDF and Word export</p>
+<p align="center">Record or open a file, then copy the transcript or save it as a PDF or Word document.</p>
 <p align="center">
   <a href="https://github.com/ohmydevops/choghok/releases/download/v1.0/Choghok-1.0.apk"><img alt="Download APK v1.0" src="https://img.shields.io/badge/Download_APK-v1.0-1859ce?style=for-the-badge&amp;logo=android&amp;logoColor=white"></a>
 </p>
