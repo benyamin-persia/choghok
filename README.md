@@ -1,4 +1,4 @@
-<h1 align="center">چُغُک · Choghok</h1>
+<h1 align="center">Choghok</h1>
 <p align="center">Offline speech to text for Android and Windows</p>
 
 <p align="center">
@@ -12,11 +12,9 @@
   · <a href="https://github.com/ohmydevops/choghok/releases">Releases and checksums</a>
 </p>
 
-<p align="center" dir="rtl">گفتار، فایل صوتی و ویدیو را روی دستگاهت به متن تبدیل کن. فارسی همراه برنامه است و زبان‌های دیگر فقط یک بار دانلود می‌شوند.</p>
-
 <p align="center"><img src="Android/docs/choghok.svg" width="100%" alt="You speak. Choghok writes. 73 speech languages."></p>
 
-Record a voice note, transcribe a meeting or follow a video with live captions. Copy the text or save a PDF or Word document. Audio is processed locally. Choghok keeps no transcript history, so save your text before closing.
+Record a voice note, transcribe a meeting or follow a video with live captions. Copy the text or save a PDF or Word document. Audio is processed locally. Persian is included. Download each additional language once. Choghok keeps no transcript history, so save your text before closing.
 
 | Platform | Download | Source and build instructions |
 | --- | --- | --- |
