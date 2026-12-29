@@ -4,7 +4,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ohmydevops/choghok/releases/download/v1.2/Choghok-1.2.apk"><img width="190" alt="Download for Android (APK, v1.2)" src="docs/android-button.svg"></a>
+  <a href="https://github.com/ohmydevops/choghok/releases/download/v1.2/Choghok-1.2.apk"><img width="112" height="30" alt="Download for Android (APK, v1.2)" src="docs/android-button.svg"></a>
 </p>
 
 <p align="center"><img width="100%" src="docs/choghok.svg" alt="You speak. Choghok writes. Transcribe speech, audio and video in 73 languages."></p>
