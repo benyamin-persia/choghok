@@ -182,7 +182,7 @@ function preferences(){
  $('recordTitle').textContent=t('اگه از برنامه خارج بشم چی می‌شه؟','Can I switch apps?');
  $('recordHelp').textContent=t('ضبط معمولی با خروج از چغک متوقف می‌شه. برای زیرنویس از «صدای گوشی» و برای نوشتن پیام از «تایپ شناور» استفاده کن. موقع تایپ، عوض کردن کادر ضبط رو متوقف می‌کنه.','Regular recording stops when you leave Choghok. Use Device audio for captions or Voice typing to dictate a message. Switching fields stops dictation.');
  $('aboutTitle').textContent=t('درباره چغک','About Choghok');
- $('about').textContent=t('چغک ۱٫۳','Choghok 1.3')+'\nTinyASR · GPL-3.0-or-later\nVazirmatn · OFL 1.1\ngithub.com/ohmydevops/choghok';
+ $('about').textContent=t('چغک ۱٫۴','Choghok 1.4')+'\nTinyASR · GPL-3.0-or-later\nVazirmatn · OFL 1.1\ngithub.com/ohmydevops/choghok';
  $('done').textContent=t('انجام شد','Done');
  $('interface').disabled=busy;
 }
@@ -280,6 +280,16 @@ $('importBtn').onclick=()=>{transfer('checking',0);App.importModel(packFor(targe
 const preferred=App.setting('speech');
 selectLanguage(Object.hasOwn(packs,preferred)&&Models.installed(packFor(preferred))?preferred:'fa');
 render();if(test)App.fixture();
+
+window.offerUpdate = version => {
+ if(test || busy || loading || out.value || document.hidden || document.querySelector('dialog[open]'))return;
+ $('updateTitle').textContent=t('چغک '+version+' آماده‌ست','Choghok '+version+' is available');
+ $('updateInfo').textContent=t('نسخهٔ جدید رو از گیت‌هاب دانلود می‌کنی؟','Download the new version from GitHub?');
+ $('updateDownload').textContent=t('دانلود','Download');
+ $('updateLater').textContent=t('بعداً','Later');
+ $('update').showModal();
+};
+if(!test)App.pageReady?.();
 
 function openExport(){
  $('exportTitle').textContent=t('ذخیره متن','Save transcript');

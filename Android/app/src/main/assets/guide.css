@@ -19,7 +19,7 @@ header #settings{background:transparent;border:0;width:38px}
 #floatGuide{color:var(--dim)}
 #scene{position:relative;max-width:420px;margin:14px auto;border-radius:16px;overflow:hidden;font:13px v;isolation:isolate;border:1px solid var(--line);user-select:none;pointer-events:none}
 #videoScene{color:#151515;background:white}
-.player{background:linear-gradient(transparent 65%,#0007),url(podcast.png) center 32%/cover;height:clamp(136px,22dvh,200px);position:relative}
+.player{background:linear-gradient(transparent 65%,#0007),url(podcast.webp) center 32%/cover;height:clamp(136px,22dvh,200px);position:relative}
 .player span{position:absolute;color:white;bottom:7px;left:10px;font:10px sans-serif}
 .player i{position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(to right,#f03 24%,#ffffff70 24%)}
 .player i:after{content:'';position:absolute;left:24%;top:-3px;border-radius:50%;width:9px;height:9px;background:#f03}

@@ -2,7 +2,14 @@
 
 [فارسی](CHANGELOG.fa.md)
 
-<details open><summary>Version 1.3</summary>
+<details open><summary>Version 1.4</summary>
+
+- At launch, Choghok checks GitHub for stable Android releases in the background. Choose **Download** to open the new APK in your browser or **Later** to dismiss. Installed languages work offline.
+- The smaller APK still includes Persian. The guide recommends opening the original recording for important meetings.
+
+</details>
+
+<details><summary>Version 1.3</summary>
 
 - **Voice typing (Android 13+)** replaces the floating Microphone tool. Choose a speech language, tap **Voice typing**, enable **Choghok voice typing** in Accessibility and allow the microphone. Tap a text field in another app, tap the Choghok logo and speak. Tap the red button to finish.
 - **Live feedback** shows the language code and a moving sound meter. Compatible fields update as you speak. Some insert text only when you finish. Password fields are excluded.

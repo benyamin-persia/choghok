@@ -21,6 +21,8 @@ import kotlin.concurrent.thread
 @Suppress("DEPRECATION")
 class MainActivity : Activity() {
     private val store by lazy { ModelStore(this){code,value->js("transfer('$code',$value)")} }
+    private val releases by lazy { ReleaseCheck(applicationContext) }
+    private var pageReady = false
     private var importKey=""
     private lateinit var web: WebView
     private lateinit var root: FrameLayout
@@ -131,8 +133,30 @@ class MainActivity : Activity() {
     override fun onResume(){
         super.onResume()
         js("window.refreshTyping?.()")
+        checkRelease()
+    }
+    private fun checkRelease() {
+        if (!pageReady || fixture || isDestroyed) return
+        releases.start { version ->
+            runOnUiThread {
+                if (!isDestroyed && !isFinishing && !recording && !FloatingService.active)
+                    js("window.offerUpdate?.('$version')")
+            }
+        }
     }
     inner class Bridge {
+        @JavascriptInterface fun pageReady() = runOnUiThread {
+            pageReady = true
+            checkRelease()
+        }
+        @JavascriptInterface fun downloadRelease() = runOnUiThread {
+            val url = releases.download ?: return@runOnUiThread
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
+            } catch (_: ActivityNotFoundException) {
+                js("statusText(t('مرورگری پیدا نشد','No browser found'))")
+            }
+        }
         @JavascriptInterface fun website()=runOnUiThread{
             try{
                 startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://choghok.fun/")))

@@ -19,6 +19,7 @@ internal fun localAssets(store:ModelStore):WebViewClient = object: WebViewClient
                 "ttf" -> "font/ttf"
                 "css" -> "text/css"
                 "png" -> "image/png"
+                "webp" -> "image/webp"
                 "svg" -> "image/svg+xml"
                 else -> "application/octet-stream"
             }
