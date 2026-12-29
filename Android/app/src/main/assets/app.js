@@ -18,20 +18,46 @@ function showSource(name){
  $('origin').textContent=name;
  $('origin').title=name;
 }
-let deviceMode=false;
-function openFloat(device){
- deviceMode=device;
- showExample(device);
+function openFloat(){
+ showExample();
  $('floatStart').textContent=t('ادامه','Continue');
  $('floatCancel').textContent=t('لغو','Cancel');
  $('floatHelp').showModal();
 }
+function refreshTyping(){
+ if(!App.typingSupported?.())return;
+ const on=App.typingEnabled();
+ $('voiceType').hidden=false;
+ $('voiceType').setAttribute('aria-pressed',String(on));
+ $('typeLabel').textContent=t('تایپ شناور','Voice typing');
+ $('typeHint').textContent=on?t('روشن • برای توقف بزن','On • Tap to stop'):t('تایپ در برنامه‌ها','Type in other apps');
+}
+function startTyping(){
+ App.typeSpeech(en,lang.value,packFor(lang.value));
+}
+function toggleTyping(){
+ if(App.typingEnabled()){
+  App.stopTyping();
+  statusText(t('تایپ شناور خاموش شد','Floating typing off'));
+  return setTimeout(refreshTyping,250);
+ }
+ if(App.typingConnected())return startTyping();
+ $('typeTitle').textContent=t('تایپ شناور','Voice typing');
+ $('typeSteps').textContent=t('روی کادر پیام بزن تا لوگوی چغک ظاهر بشه.','Tap a message field to see the Choghok logo.');
+ $('typeSpeak').textContent=t('روی لوگو بزن و حرف بزن.','Tap the logo and speak.');
+ $('typeFinish').textContent=t('برای پایان، دکمهٔ قرمز رو بزن.','Tap the red button to finish.');
+ $('typeResult').textContent=t('سلام، کی می‌رسی؟','Hi, when will you arrive?');
+ $('typeSetup').textContent=t('«تایپ صوتی چغک» رو در دسترس‌پذیری روشن کن و برگرد.','Enable Choghok voice typing in Accessibility and return.');
+ $('typePrivacy').textContent=t('چغک با این دسترسی، گفتارت رو در کادر فعال تایپ و اصلاح می‌کنه. صدا روی گوشی پردازش می‌شه.','Choghok uses this access to type and revise dictation in the active field. Audio stays on your phone.');
+ $('acceptType').textContent=t('موافقم، ادامه','Agree and continue');
+ $('cancelType').textContent=t('لغو','Cancel');
+ $('typeHelp').showModal();
+}
 function render(){
+ refreshTyping();
  $('floatHeading').textContent=t('متن زنده روی برنامه‌های دیگر','Live text over other apps');
  $('deviceLabel').textContent=t('صدای گوشی','Device audio');
  $('deviceHint').textContent=t('ویدیو، پادکست و ویس','Videos & podcasts');
- $('micLabel').textContent=t('میکروفون','Microphone');
- $('micHint').textContent=t('حرف بزن و متن را کپی کن','Speak and copy text');
  populateLanguages();
  showSource($('origin').textContent);
  document.documentElement.dir=t('rtl','ltr');document.documentElement.lang=t('fa','en');

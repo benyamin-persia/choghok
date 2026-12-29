@@ -65,6 +65,10 @@ onmessage=({data:m})=>{
     M=models[m.lang];
     if(m.live) S=newSession(m.lang);
     else fileHandle=create((l,e,n)=>x.tinyasr_file_new(M,l,BEAM,e,n),m.lang);
+  }else if(m.restart){
+    if(S)throw Error("Session still running");
+    S=newSession(m.restart);
+    computeMs=0;
   }else if(m.end){
     if(S)stop();
     else { x.tinyasr_file_finish(fileHandle);drain();x.tinyasr_file_free(fileHandle); }

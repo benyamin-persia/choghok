@@ -156,6 +156,20 @@ button{user-select:none;-webkit-user-select:none}
 #mic{height:clamp(125px,20dvh,185px)}
 @media(max-height:700px){#floatOptions button{font-size:13px}#mic{height:17dvh;min-height:105px}#floatOptions small{font-size:11px}}
 @media(max-height:565px){#mic{height:78px;min-height:78px}}
+#floatOptions #voiceType[aria-pressed=true],#acceptType{background:var(--main);color:var(--on)}
+#voiceType[aria-pressed=true] small{color:inherit}
+#voiceType[hidden]{display:none!important}
+#typeHelp p{font-size:13px;line-height:1.85;margin:10px 0}
+#typeHelp .row{margin:14px 0 0}
+#typeDemo{background:var(--bg);border-radius:16px;margin:14px 0;padding:12px;font-size:14px}
+#typeDemo>div{display:flex;gap:12px;align-items:center;min-height:52px}
+#typeDemo img,#typeDemo b{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center}
+#typeDemo b{background:#da3449;color:white}
+#typeDemo b svg{margin:0;stroke-width:3}
+#typeDemo .typeMessage{background:var(--paper);border:1px solid var(--line);border-radius:20px;min-height:40px;padding:6px 12px;gap:2px;margin-top:6px}
+.typeMessage:after{content:"";height:18px;border-inline-start:2px solid var(--main)}
+#typePrivacy{color:var(--dim)}
+#typeHelp #acceptType{flex:1.6}
 #floatHelp p{line-height:1.9}
 #floatStart{background:var(--main);color:var(--on)}
 #typing{flex:1;min-height:48px;overflow:auto;line-height:1.9;font-size:17px;padding:9px 0}
@@ -172,8 +186,8 @@ button{user-select:none;-webkit-user-select:none}
 <button id="video" onclick="App.pick(true)"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-4v12l-6-4z"/></svg> ویدیو</button>
 <button id="cancel" hidden onclick="fail(t('تبدیل لغو شد','Cancelled'))">لغو</button></div>
 <div id="floatOptions"><div id="floatHeading"></div><div class="row">
-<button id="captions" onclick="openFloat(true)"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M6 12h4m4 0h4M6 16h12"/></svg><span id="deviceLabel"></span><small id="deviceHint"></small></button>
-<button id="dictate" onclick="openFloat(false)"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3M9 22h6"/></svg><span id="micLabel"></span><small id="micHint"></small></button></div>
+<button id="captions" onclick="openFloat()"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M6 12h4m4 0h4M6 16h12"/></svg><span id="deviceLabel"></span><small id="deviceHint"></small></button>
+<button id="voiceType" hidden onclick="toggleTyping()"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m4-15v18m4-14v10m4-7v4"/></svg><span id="typeLabel"></span><small id="typeHint"></small></button></div>
 </div>
 <div id="state"></div><button id="learn" onclick="openGuide()"></button>
 </section>
@@ -211,6 +225,17 @@ button{user-select:none;-webkit-user-select:none}
 <dialog id="guide" aria-labelledby="guideTitle">
 <div class="row"><h2 id="guideTitle"></h2><button id="guideClose" onclick="$('guide').close()">×</button></div>
 <div id="topics"></div></dialog>
+<dialog id="typeHelp" aria-labelledby="typeTitle">
+<h2 id="typeTitle"></h2><p id="typeSteps"></p>
+<div id="typeDemo">
+<div><img src="bird.svg" alt=""><span id="typeSpeak"></span></div>
+<div><b aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M3 11v4m5-9v14m5-17v20m5-15v10m5-7v4"/></svg></b><span id="typeFinish"></span></div>
+<div class="typeMessage" id="typeResult"></div>
+</div>
+<p id="typeSetup"></p><p id="typePrivacy"></p>
+<div class="row"><button id="acceptType" onclick="$('typeHelp').close();startTyping()"></button>
+<button id="cancelType" onclick="$('typeHelp').close()"></button></div>
+</dialog>
 <dialog id="floatHelp" aria-labelledby="floatTitle">
 <h2 id="floatTitle"></h2>
 <div id="scene" aria-hidden="true">
@@ -218,15 +243,9 @@ button{user-select:none;-webkit-user-select:none}
   <div class="player"><span dir="ltr">04:21 / 18:07</span><i></i></div>
   <div class="videoName"><span class="playMark">▶</span><strong id="episode"></strong><span>⋮</span></div>
  </div>
- <div id="chatScene">
-  <div class="chatHead"><span>‹</span><i></i><strong id="contact"></strong><svg width="20" height="20" viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3Z"/></svg><span>⋮</span></div>
-  <div class="bubble"><span id="question"></span> <time>10:17</time></div>
-  <div class="bubble sent"><span id="reply"></span> <time>10:18</time> <em>✓✓</em></div>
-  <div class="compose"><span id="draft"></span><i>➤</i></div>
- </div>
  <div class="exampleBar"><span>×</span><svg width="17" height="20" viewBox="0 0 20 20"><path d="M2 8v4m4-8v12m4-15v18m4-13v8m4-6v4"/></svg><span id="sampleText"></span><span id="exampleCopy"></span><i></i></div>
 </div><p id="floatInfo"></p><p id="floatGuide"></p>
-<div class="row"><button id="floatStart" onclick="$('floatHelp').close();App.overlay(deviceMode,en,$('lang').value,packFor($('lang').value))"></button>
+<div class="row"><button id="floatStart" onclick="$('floatHelp').close();App.overlay(en,$('lang').value,packFor($('lang').value))"></button>
 <button id="floatCancel" onclick="$('floatHelp').close()"></button></div>
 </dialog>
 <script src="guide.js"></script><script src="live.js"></script><script src="app.js"></script></html>

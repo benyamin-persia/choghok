@@ -1,0 +1,5 @@
+<resources>
+    <bool name="typing_supported">false</bool>
+    <string name="typing_label">Choghok voice typing</string>
+    <string name="typing_description">Shows the floating Choghok logo in compatible text fields and types and revises your words as you speak. Turn on voice typing in Choghok to start.</string>
+</resources>

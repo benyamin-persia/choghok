@@ -77,6 +77,8 @@ class MainActivity : Activity() {
         fixture=applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0 && intent.getBooleanExtra("fixture",false)
         web.loadUrl(origin+"index.html"+if(fixture)"#test" else "")
     }
+    // API 33+ uses the OnBackInvokedDispatcher registered in onCreate.
+    @android.annotation.SuppressLint("GestureBackNavigation")
     override fun onBackPressed(){closePanel()}
     private fun closePanel(){
         web.evaluateJavascript("(()=>{const d=document.querySelector('dialog[open]');if(!d?.open)return false;d.close();return true})()"){
@@ -108,7 +110,9 @@ class MainActivity : Activity() {
         val request=floating?:return
         try{
             when{
-                !Settings.canDrawOverlays(this)->startActivityForResult(
+                request.getBooleanExtra("typing",false) && android.os.Build.VERSION.SDK_INT>=33 &&
+                    TypingService.connected==null->startActivityForResult(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),8)
+                !request.getBooleanExtra("typing",false) && !Settings.canDrawOverlays(this)->startActivityForResult(
                     Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:$packageName")),5)
                 checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED->
                     requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO),6)
@@ -117,20 +121,40 @@ class MainActivity : Activity() {
                 else->{
                     startForegroundService(request)
                     floating=null
-                    js("statusText(t('برای نمایش متن کامل، نوار را لمس کنید','Tap the bar to view the full text'))")
+                    if(request.getBooleanExtra("typing",false))js("statusText(t('تایپ شناور فعال شد','Floating typing enabled'))")
+                    else js("statusText(t('برای نمایش متن کامل، نوار را لمس کنید','Tap the bar to view the full text'))")
                 }
             }
         }catch(_:RuntimeException){denied()}
     }
 
+    override fun onResume(){
+        super.onResume()
+        js("window.refreshTyping?.()")
+    }
     inner class Bridge {
-        @JavascriptInterface fun overlay(device:Boolean,english:Boolean,code:String,model:String)=runOnUiThread{
-            if(device && android.os.Build.VERSION.SDK_INT<29){
+        @JavascriptInterface fun typingSupported()=android.os.Build.VERSION.SDK_INT>=33
+        @JavascriptInterface fun typingConnected()=typingSupported() && TypingService.connected!=null
+        @JavascriptInterface fun typingEnabled()=typingSupported() && TypingService.connected?.enabled==true
+        @JavascriptInterface fun stopTyping()=runOnUiThread{
+            if(typingEnabled())stopService(Intent(this@MainActivity,FloatingService::class.java))
+        }
+        @JavascriptInterface fun typeSpeech(english:Boolean,code:String,model:String)=runOnUiThread{
+            if(!typingSupported() || FloatingService.active || recording || code !in store.codes || !store.installed(model)){
+                js("statusText(t('ابتدا ضبط یا پنجرهٔ شناور قبلی را ببندید','Close the current recording or floating window first'))")
+            }else{
+                floating=Intent(this@MainActivity,FloatingService::class.java).putExtra("typing",true)
+                    .putExtra("english",english).putExtra("code",code).putExtra("model",model)
+                advanceFloat()
+            }
+        }
+        @JavascriptInterface fun overlay(english:Boolean,code:String,model:String)=runOnUiThread{
+            if(android.os.Build.VERSION.SDK_INT<29){
                 js("statusText(t('صدای گوشی به اندروید ۱۰ یا بالاتر نیاز دارد','Device audio requires Android 10 or later'))")
             }else if(FloatingService.active || recording){
                 js("statusText(t('اول پنجره یا ضبط قبلی را ببندید','Close the current window or recording first'))")
             }else if(code in store.codes && store.installed(model)){
-                floating=Intent(this@MainActivity,FloatingService::class.java).putExtra("device",device)
+                floating=Intent(this@MainActivity,FloatingService::class.java).putExtra("device",true)
                     .putExtra("english",english).putExtra("code",code).putExtra("model",model)
                 advanceFloat()
             }
@@ -216,6 +240,10 @@ class MainActivity : Activity() {
     }
     override fun onActivityResult(code:Int,result:Int,data:Intent?){
         super.onActivityResult(code,result,data)
+        if(code==8){
+            if(android.os.Build.VERSION.SDK_INT>=33 && TypingService.connected!=null)advanceFloat() else denied()
+            return
+        }
         if(code==5){
             if(Settings.canDrawOverlays(this))advanceFloat() else denied()
             return
@@ -297,6 +325,8 @@ class MainActivity : Activity() {
         val mono=AudioFormat.CHANNEL_IN_MONO
         val format=AudioFormat.ENCODING_PCM_16BIT
         val size=maxOf(32000,AudioRecord.getMinBufferSize(16000,mono,format)*2)
+        if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)
+            throw SecurityException("Microphone access revoked")
         val rec=AudioRecord(MediaRecorder.AudioSource.MIC,16000,mono,format,size)
         try{
             rec.startRecording()

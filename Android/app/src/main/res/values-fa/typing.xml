@@ -1,0 +1,4 @@
+<resources>
+    <string name="typing_label">تایپ صوتی چغک</string>
+    <string name="typing_description">در کادرهای متنی سازگار، لوگوی شناور چغک را نشان می‌دهد و هنگام صحبت، متن را به‌صورت آفلاین تایپ و اصلاح می‌کند. برای شروع، تایپ شناور را در چغک فعال کنید.</string>
+</resources>

@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><script src="live.js"></script>
+<script>
+const params=new URLSearchParams(location.search),lang=params.get('code');
+let worker,state,last,loaded=false,finished=null;
+function beginDictation(){
+ state=new Transcript();
+ last='';
+ next();
+}
+function next(){
+ const chunk=Panel.next();
+ if(!chunk)return setTimeout(next,0);
+ if(chunk==='end')return worker.postMessage({end:true});
+ const pcm=Uint8Array.from(atob(chunk),c=>c.charCodeAt(0)).buffer;
+ worker.postMessage({pcm},[pcm]);
+}
+async function prepare(){
+ const [wasm,vad,model,source]=await recognitionAssets(params.get('model'));
+ worker=makeWorker(source);
+ worker.onerror=()=>Panel.error();
+ worker.onmessage=({data:m})=>{
+  if(m.error)return Panel.error();
+  if(m.ev?.length){
+   const text=state.update(m.ev);
+   if(text && text!==last){
+    Panel.preview(text);
+    last=text;
+   }
+  }
+  if(m.done){
+   finished=(state.committed+state.draft).trim();
+   state=null;
+   last='';
+   worker.postMessage({restart:lang});
+  }
+  if(m.next){
+   if(!loaded){loaded=true;Panel.loaded()}
+   else if(finished!==null){Panel.insert(finished);finished=null}
+   else if(state)next();
+  }
+ };
+ worker.postMessage({wasm,vad,model,lang,live:true},[wasm,vad,model]);
+}
+prepare().catch(()=>Panel.error());
+</script>

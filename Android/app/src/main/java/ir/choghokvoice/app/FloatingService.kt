@@ -26,13 +26,28 @@ class FloatingService : Service() {
     private val wm by lazy { getSystemService(WindowManager::class.java) }
     // Buffer up to 30 seconds while WebAssembly initializes on slower devices.
     private val queue=ArrayBlockingQueue<String>(300)
+    private var disconnectedChecks=0
     private val checkWindow=object:Runnable {
         override fun run(){
-            if(!Settings.canDrawOverlays(this@FloatingService)){
+            if(typing && Build.VERSION.SDK_INT>=33){
+                // Permission changes can briefly rebind accessibility on Samsung devices.
+                val service=TypingService.connected
+                if(service==null){
+                    cancelTyping()
+                    if(++disconnectedChecks>=3){finishWindow();return}
+                }else{
+                    disconnectedChecks=0
+                    if(!service.enabled){
+                        service.attach(this@FloatingService)
+                        updateButton()
+                    }else service.refresh()
+                }
+                if(running && !getSystemService(PowerManager::class.java).isInteractive)cancelTyping()
+            }else if(!Settings.canDrawOverlays(this@FloatingService)){
                 finishWindow()
                 return
             }
-            if(running && !getSystemService(PowerManager::class.java).isInteractive)stopListening()
+            if(!typing && running && !getSystemService(PowerManager::class.java).isInteractive)stopListening()
             main.postDelayed(this,1500)
         }
     }
@@ -72,7 +87,8 @@ class FloatingService : Service() {
         device=intent.getBooleanExtra("device",false)
         english=intent.getBooleanExtra("english",false)
         try {
-            check(Settings.canDrawOverlays(this))
+            typing=intent.getBooleanExtra("typing",false)
+            check(typing || Settings.canDrawOverlays(this))
             val channel="live"
             getSystemService(NotificationManager::class.java).createNotificationChannel(
                 NotificationChannel(channel,t("شنیدن زنده","Live audio"),NotificationManager.IMPORTANCE_LOW))
@@ -80,7 +96,7 @@ class FloatingService : Service() {
                 PendingIntent.FLAG_IMMUTABLE)
             val note=Notification.Builder(this,channel).setSmallIcon(android.R.drawable.ic_btn_speak_now)
                 .setContentTitle(if(device)t("صدای گوشی","Device audio") else t("میکروفون","Microphone"))
-                .setContentText(t("چغک در حال شنیدن است","Choghok is listening"))
+                .setContentText(if(typing)t("تایپ شناور فعال است","Floating typing enabled") else t("چغک در حال شنیدن است","Choghok is listening"))
                 .setOngoing(true).addAction(android.R.drawable.ic_delete,t("بستن","Close"),close).build()
             if(Build.VERSION.SDK_INT>=29)startForeground(11,note,when{
                 device->ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
@@ -94,6 +110,15 @@ class FloatingService : Service() {
                 projection!!.registerCallback(object:MediaProjection.Callback(){
                     override fun onStop(){ if(running)stopListening() }
                 },main)
+            }
+            if(typing && Build.VERSION.SDK_INT>=33){
+                speechCode=intent.getStringExtra("code").orEmpty()
+                showWindow(intent)
+                TypingService.connected?.attach(this)
+                updateButton()
+                main.postDelayed(checkWindow,1500)
+                sendBroadcast(Intent(READY).setPackage(packageName))
+                return START_NOT_STICKY
             }
             showWindow(intent)
             running=true
@@ -137,6 +162,12 @@ class FloatingService : Service() {
         view.settings.apply { javaScriptEnabled=true; allowFileAccess=false; allowContentAccess=false }
         view.webViewClient=localAssets(ModelStore(this){_,_->})
         view.addJavascriptInterface(Controls(),"Panel")
+        if(typing){
+            val url=android.net.Uri.parse(origin+"typing.html").buildUpon()
+            for(key in listOf("code","model"))url.appendQueryParameter(key,intent.getStringExtra(key))
+            view.loadUrl(url.build().toString())
+            return
+        }
         var dx=0f
         var dy=0f
         var dragging=false
@@ -174,6 +205,28 @@ class FloatingService : Service() {
         view.loadUrl(url.build().toString())
     }
 
+    // Measure five consecutive slices of the same signed PCM16 buffer sent to ASR.
+    private class LevelMeter {
+        private var floor=-72.0
+        fun levels(bytes:ByteArray,count:Int):FloatArray {
+            val samples=count/2
+            return FloatArray(5){bar->
+                val from=samples*bar/5
+                val end=samples*(bar+1)/5
+                var power=0.0
+                for(i in from until end){
+                    val sample=(bytes[2*i].toInt() and 255) or (bytes[2*i+1].toInt() shl 8)
+                    power+=sample.toDouble()*sample
+                }
+                val mean=power/(end-from).coerceAtLeast(1)
+                // Follow quiet rooms quickly, steady background noise slowly.
+                val db=10*kotlin.math.log10(mean.coerceAtLeast(1.0)/(32768.0*32768.0))
+                val baseline=(db+5).coerceIn(-72.0,-48.0)
+                floor+=(baseline-floor)*(if(baseline<floor).18 else .012)
+                ((db-floor)/(-25-floor)).toFloat().coerceIn(0f,1f)
+            }
+        }
+    }
     private fun capture(){
         try{
             val format=AudioFormat.Builder().setSampleRate(16000).setChannelMask(AudioFormat.CHANNEL_IN_MONO)
@@ -188,23 +241,97 @@ class FloatingService : Service() {
                 check(!device)
                 builder.setAudioSource(MediaRecorder.AudioSource.MIC)
             }
+            if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
+                throw SecurityException("Microphone access revoked")
             val rec=builder.build()
             try{
                 if(!running)return
                 rec.startRecording()
                 check(rec.recordingState==AudioRecord.RECORDSTATE_RECORDING)
                 main.post{audioReady=true;announce()}
+                val meter=if(typing)LevelMeter() else null
                 val bytes=ByteArray(3200)
                 while(running){
                     val n=rec.read(bytes,0,bytes.size)
                     check(n>0)
+                    if(meter!=null && Build.VERSION.SDK_INT>=33){
+                        val levels=meter.levels(bytes,n)
+                        main.post { if(running)TypingService.connected?.showLevels(this,levels) }
+                    }
                     queue.put(Base64.encodeToString(bytes,0,n,Base64.NO_WRAP))
                 }
             }finally{rec.release()}
         }catch(_:Exception){if(running)main.post{failure()}}
     }
+    private var typing=false
+    private var dictating=false
+    private var modelReady=false
+    private var cancelled=false
+    private var speechCode=""
+    private val typingLanguage by lazy {
+        speechCode.substringBefore('-').substringBefore('_').uppercase()
+    }
+    private fun updateButton(){
+        if(Build.VERSION.SDK_INT>=33)TypingService.connected?.showState(running,dictating,typingLanguage,when{
+            running->t("پایان تایپ صوتی","Finish voice typing")
+            dictating->t("پردازش","Processing")
+            else->t("تایپ صوتی","Voice typing")
+        })
+    }
+    fun toggleTyping(){
+        if(!typing)return
+        if(running){
+            running=false
+        }else if(!dictating){
+            cancelled=false
+            queue.clear()
+            try{
+                if(Build.VERSION.SDK_INT>=33)checkNotNull(TypingService.connected).beginTyping()
+                dictating=true
+                running=true
+                reader=thread(name="TypingAudio"){ capture() }
+                if(modelReady)web?.evaluateJavascript("beginDictation()",null)
+            }catch(_:Exception){failure();return}
+        }
+        updateButton()
+    }
+    fun cancelTyping(){
+        if(!dictating)return
+        cancelled=true
+        running=false
+        updateButton()
+    }
+    private fun writeTyping(text:String,final:Boolean){
+        if(!dictating || web==null || cancelled || Build.VERSION.SDK_INT<33)return
+        if(TypingService.connected?.writeSpeech(text,final)!=true){
+            cancelTyping()
+            Toast.makeText(this,t("کادر یا محل تایپ تغییر کرد. ضبط متوقف شد.",
+                "The field or cursor changed. Recording stopped."),Toast.LENGTH_SHORT).show()
+        }else if(final && text.isBlank()){
+            Toast.makeText(this,t("گفتاری شنیده نشد","No speech detected"),Toast.LENGTH_SHORT).show()
+        }
+    }
+    private fun completeTyping(text:String){
+        if(!typing || web==null)return
+        writeTyping(text,true)
+        if(Build.VERSION.SDK_INT>=33)TypingService.connected?.endTyping()
+        dictating=false
+        updateButton()
+    }
     inner class Controls {
-        @JavascriptInterface fun next()=queue.poll()?:if(running || reader?.isAlive==true)"" else "end"
+        @JavascriptInterface fun loaded(){main.post{
+            if(typing && !modelReady){
+                modelReady=true
+                if(dictating)web?.evaluateJavascript("beginDictation()",null)
+            }
+        }}
+        @JavascriptInterface fun preview(text:String){main.post{writeTyping(text,false)}}
+        @JavascriptInterface fun insert(text:String){main.post{completeTyping(text)}}
+        @JavascriptInterface fun next():String {
+            val reading=running || reader?.isAlive==true
+            val chunk=if(typing && reading)queue.poll(110,java.util.concurrent.TimeUnit.MILLISECONDS) else queue.poll()
+            return chunk ?: if(reading)"" else "end"
+        }
         @JavascriptInterface fun stop(){main.post{stopListening()}}
         @JavascriptInterface fun close(){main.post{finishWindow()}}
         @JavascriptInterface fun error(){main.post{failure()}}
@@ -218,7 +345,9 @@ class FloatingService : Service() {
         }.isSuccess
     }
     private fun failure(){
-        Toast.makeText(this,t("شروع ناموفق بود. مجوز صدا و نمایش شناور را بررسی کنید.",
+        if(typing)Toast.makeText(this,t("تایپ متوقف شد. دسترسی میکروفون و دسترس‌پذیری را بررسی کن.",
+            "Typing stopped. Check microphone and accessibility access."),Toast.LENGTH_LONG).show()
+        else Toast.makeText(this,t("شروع ناموفق بود. مجوز صدا و نمایش شناور را بررسی کنید.",
             "Could not start. Check audio and overlay access."),Toast.LENGTH_LONG).show()
         finishWindow()
     }
@@ -234,7 +363,8 @@ class FloatingService : Service() {
         stopSelf()
     }
     override fun onDestroy(){
-        main.removeCallbacks(checkWindow)
+        if(typing && Build.VERSION.SDK_INT>=33)TypingService.connected?.attach(null)
+        main.removeCallbacksAndMessages(null)
         stopListening()
         web?.let{if(it.isAttachedToWindow)wm.removeViewImmediate(it);it.destroy()}
         web=null
