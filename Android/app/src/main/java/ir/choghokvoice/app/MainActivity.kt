@@ -133,6 +133,13 @@ class MainActivity : Activity() {
         js("window.refreshTyping?.()")
     }
     inner class Bridge {
+        @JavascriptInterface fun website()=runOnUiThread{
+            try{
+                startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://choghok.fun/")))
+            }catch(_:ActivityNotFoundException){
+                js("statusText(t('مرورگری پیدا نشد','No browser found'))")
+            }
+        }
         @JavascriptInterface fun typingSupported()=android.os.Build.VERSION.SDK_INT>=33
         @JavascriptInterface fun typingConnected()=typingSupported() && TypingService.connected!=null
         @JavascriptInterface fun typingEnabled()=typingSupported() && TypingService.connected?.enabled==true

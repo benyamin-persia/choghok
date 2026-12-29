@@ -194,6 +194,9 @@ partial class Choghok:Form {
             }else panel.Activate();break;
         case "resize":if(floating){int bottom=Bottom;Height=Px(a[1]=="2"?338:78);Top=Math.Max(Screen.FromControl(this).WorkingArea.Top,bottom-Height);}break;
         case "close":if(floating)Close();break;
+        case "website":
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://choghok.fun/"){UseShellExecute=true});
+            break;
         case "copy":Clipboard.SetText(a[1]);break;
         case "insert":await Insert(a[1],a[2]);break;
         case "share":try{await Share(a[1],null);}catch{Send("shareFallback",a[1]);}break;

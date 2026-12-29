@@ -14,9 +14,9 @@ Open **Settings → App language** to switch to English. Choose one speech langu
 <details>
 <summary>Screenshots</summary>
 
-<img width="30%" src="docs/en.png" alt="en">
-<img width="30%" src="docs/settings.png" alt="settings">
-<img width="30%" src="docs/lang.png" alt="lang">
+<img width="30%" src="https://choghok.fun/android/en.png" alt="en">
+<img width="30%" src="https://choghok.fun/android/settings.png" alt="settings">
+<img width="30%" src="https://choghok.fun/android/lang.png" alt="lang">
 
 </details>
 

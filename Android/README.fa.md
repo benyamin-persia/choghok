@@ -14,9 +14,9 @@
 <details>
 <summary>تصاویر و آموزش</summary>
 
-<img width="30%" src="docs/1.2/home.png" alt="1.2/home">
-<img width="30%" src="docs/1.2/video.png" alt="1.2/video">
-<img width="30%" src="docs/1.2/chat.png" alt="1.2/chat">
+<img width="30%" src="https://choghok.fun/android/1.2/home.png" alt="1.2/home">
+<img width="30%" src="https://choghok.fun/android/1.2/video.png" alt="1.2/video">
+<img width="30%" src="https://choghok.fun/android/1.2/chat.png" alt="1.2/chat">
 
 [راهنمای تصویری](docs/1.2/guide.png) · [ذخیره](docs/1.2/save.png)
 
