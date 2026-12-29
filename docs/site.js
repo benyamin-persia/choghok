@@ -34,7 +34,7 @@ const wave=document.querySelector('.wave');
  bar.style.setProperty('--delay',(-index*.24)+'s');
  wave.append(bar);
 });
-// Pre-timed NASA Apollo 8 broadcast excerpt, December 24, 1968.
+// Pre-timed excerpts from Apollo 8 (1968) and Kennedy's Rice University address (1962).
 // No microphone, speech model or transcription service is used on the landing page.
 function setupSample(){
  const box=$('sample'),clip=$('clip'),play=$('playDemo'),sound=$('soundDemo'),sing=$('sing');
@@ -45,14 +45,43 @@ function setupSample(){
    tr:['Örneği oynat','Duraklat','Tekrar oynat','Sesi aç','Sesi kapat'],
    ru:['Воспроизвести пример','Пауза','Повторить','Включить звук','Выключить звук']
  })[document.documentElement.lang]||['Play sample','Pause','Replay','Turn sound on','Mute'];
- const phrases=[
+ const credit=box.querySelector('.sampleText a');
+ const tracks=[
+ {src:clip.src,source:credit.href,caption:credit.textContent,duration:10.35,cues:[
    [0,'We close with good night,',[.14,.42,.86,1.05,1.36]],
    [2.4,'good luck,',[2.45,2.73]],
    [3.7,'a merry Christmas,',[3.77,3.98,4.27]],
    [5.1,'and God bless all of you,',[5.15,5.43,5.72,6.03,6.34,6.64]],
    [7.4,'all of you on the good Earth.',[7.54,7.77,7.97,8.29,8.49,8.75,9.13]]
- ].map(([start,line,times])=>({start,line,times,words:line.split(' ')}));
- const duration=10.35;
+ ]},
+ {src:'kennedy.mp3',source:'https://commons.wikimedia.org/wiki/File:Jfk_rice_university_we_choose_to_go_to_the_moon.ogg',
+  caption:'John F. Kennedy · Rice, 1962 ↗',duration:26.35,cues:[
+   [0,'We choose to go to the Moon',[0,.36,.83,.97,1.19,1.29,1.41]],
+   [1.84,'in this decade',[1.84,2,2.24]],
+   [2.77,'and do the other things,',[2.77,2.96,3.11,3.23,3.49]],
+   [4.23,'not because they are easy,',[4.23,4.52,4.92,5.1,5.25]],
+   [5.92,'but because they are hard,',[5.92,6.12,6.54,6.71,6.88]],
+   [8,'because that goal',[8,8.52,8.9]],
+   [9.58,'will serve to organize',[9.58,9.79,10.18,10.37]],
+   [11.11,'and measure the best',[11.11,11.37,11.75,11.95]],
+   [12.93,'of our energies and skills,',[12.93,13.07,13.3,13.8,14.06]],
+   [15.17,'because that challenge',[15.17,15.58,15.86]],
+   [16.38,'is one that we’re',[16.38,16.57,16.88,17.05]],
+   [17.31,'willing to accept,',[17.31,17.71,17.88]],
+   [19.25,'one we are unwilling',[19.25,19.5,19.68,19.89]],
+   [20.53,'to postpone,',[20.53,20.78]],
+   [22.12,'and one we intend to win,',[22.12,22.37,22.65,22.86,23.35,23.55]],
+   [24.36,'and the others, too.',[24.36,24.53,24.7,25.09]]
+ ]}
+ ];
+ let track=tracks[0];
+ function select(next){
+   track=next;
+   credit.href=track.source;
+   credit.textContent=track.caption;
+   clip.src=track.src;
+   draw(0);
+ }
  let frame,attempt=0;
  let pausedByUser=false;
  try{pausedByUser=localStorage.getItem('demo-paused')==='1'}catch{}
@@ -67,14 +96,14 @@ function setupSample(){
    sing.classList.toggle('active',playing);
  }
  function draw(t){
-   const phrase=phrases.filter(p=>p.start<=t).pop()||phrases[0];
-   const count=phrase.times.filter(at=>at<=t).length;
-   const text=reduce.matches?phrase.line:phrase.words.slice(0,Math.max(1,count)).join(' ');
+   const [,line,times]=track.cues.findLast(([at])=>at<=t);
+   const count=times.filter(at=>at<=t).length;
+   const text=reduce.matches?line:line.split(' ').slice(0,Math.max(1,count)).join(' ');
    if(speech.textContent!==text)speech.textContent=text;
-   progress.style.transform='scaleX('+Math.min(1,t/duration)+')';
+   progress.style.transform='scaleX('+Math.min(1,t/track.duration)+')';
  }
  function tick(){
-   draw(clip.ended?duration:clip.currentTime);
+   draw(clip.ended?track.duration:clip.currentTime);
    if(!clip.paused&&!clip.ended)frame=requestAnimationFrame(tick);
  }
  function sync(){
@@ -94,11 +123,20 @@ function setupSample(){
  play.onclick=sing.onclick=()=>{
    pausedByUser=!clip.paused&&!clip.ended;
    try{localStorage.setItem('demo-paused',pausedByUser?'1':'0')}catch{}
-   if(pausedByUser){attempt++;clip.pause()}else start();
+   if(pausedByUser){attempt++;clip.pause();return}
+   if(clip.ended)select(tracks[0]);
+   start();
  };
  sound.onclick=()=>{clip.muted=!clip.muted};
  clip.onvolumechange=controls;
- clip.onplay=clip.onpause=clip.onended=sync;
+ clip.onplay=clip.onpause=sync;
+ clip.onended=()=>{
+   if(track===tracks[0]&&!pausedByUser){
+     // Keep the same media element and mute state. Load the second clip only now.
+     select(tracks[1]);
+     start();
+   }else sync();
+ };
  // Background tabs can suspend animation frames. The audio remains the clock.
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!clip.paused)sync()});
  clip.muted=false;
