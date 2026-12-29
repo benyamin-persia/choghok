@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>تحويل الكلام إلى نص مباشر في المتصفح | Choghok</title>
 <meta name="description" content="حوّل الكلام المباشر والملفات الصوتية إلى نص مع Choghok في متصفحك. يبقى الصوت على جهازك.">
-<meta name="theme-color" content="#081326">
+<meta name="theme-color" content="#f8f6ed">
 <link rel="icon" href="../bird.svg">
 <link rel="canonical" href="https://choghok.fun/webapp/ar.html">
 <link rel="alternate" hreflang="en" href="https://choghok.fun/webapp/">
@@ -14,17 +14,18 @@
 <link rel="alternate" hreflang="tr" href="https://choghok.fun/webapp/tr.html">
 <link rel="alternate" hreflang="ru" href="https://choghok.fun/webapp/ru.html">
 <link rel="alternate" hreflang="x-default" href="https://choghok.fun/webapp/">
-<meta property="og:type" content="website">
 <meta property="og:site_name" content="Choghok">
+<meta property="og:type" content="website">
 <meta property="og:title" content="تحويل الكلام إلى نص مباشر في المتصفح | Choghok">
 <meta property="og:description" content="حوّل الكلام المباشر والملفات الصوتية إلى نص مع Choghok في متصفحك. يبقى الصوت على جهازك.">
 <meta property="og:url" content="https://choghok.fun/webapp/ar.html">
 <meta property="og:locale" content="ar_SA">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="fa_IR">
-<meta property="og:locale:alternate" content="tr_TR">
 <meta property="og:locale:alternate" content="ru_RU">
-<meta property="og:image" content="https://choghok.fun/share-web-ar.png?v=2">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta property="og:image" content="https://choghok.fun/share-web-ar.png?v=a13c3528ee">
+<meta property="og:image:secure_url" content="https://choghok.fun/share-web-ar.png?v=a13c3528ee">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -32,14 +33,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="تحويل الكلام إلى نص مباشر في المتصفح | Choghok">
 <meta name="twitter:description" content="حوّل الكلام المباشر والملفات الصوتية إلى نص مع Choghok في متصفحك. يبقى الصوت على جهازك.">
-<meta name="twitter:image" content="https://choghok.fun/share-web-ar.png?v=2">
-<meta name="twitter:image:alt" content="مثال على تحويل الكلام إلى نص في Choghok لنظام ويندوز">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Choghok تطبيق الويب","url":"https://choghok.fun/webapp/ar.html","inLanguage":"ar","description":"حوّل الكلام المباشر والملفات الصوتية إلى نص مع Choghok في متصفحك. يبقى الصوت على جهازك.","applicationCategory":"ProductivityApplication","operatingSystem":"Any","browserRequirements":"JavaScript, WebAssembly, Web Audio API","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://github.com/ohmydevops/choghok/blob/main/LICENSE","image":"https://choghok.fun/share-web-ar.png?v=2"}</script>
-<link rel="stylesheet" href="app.css?v=3">
+<meta name="twitter:image" content="https://choghok.fun/share-web-ar.png?v=a13c3528ee">
+<meta name="twitter:image:alt" content="تحويل الكلام إلى نص مباشر في المتصفح | Choghok">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Choghok تطبيق الويب","url":"https://choghok.fun/webapp/ar.html","inLanguage":"ar","description":"حوّل الكلام المباشر والملفات الصوتية إلى نص مع Choghok في متصفحك. يبقى الصوت على جهازك.","applicationCategory":"ProductivityApplication","operatingSystem":"Any","browserRequirements":"JavaScript, WebAssembly, Web Audio API","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://github.com/ohmydevops/choghok/blob/main/LICENSE","image":"https://choghok.fun/share-web-ar.png?v=a13c3528ee"}</script>
+<link rel="stylesheet" href="app.css?v=4">
 <script defer src="../locale.js?v=1"></script>
 <script defer src="messages.js?v=3"></script>
 <script defer src="app.js?v=4"></script>
-<link rel="stylesheet" href="pickers.css?v=3">
+<link rel="stylesheet" href="pickers.css?v=4">
 <script defer src="pickers.js?v=2"></script>
 </head>
 <body>
@@ -54,9 +55,12 @@
 </select>
 </header>
 <main>
-<section>
+<div class="intro">
 <h1 id="title">تحويل الكلام إلى نص مباشر</h1>
-<p id="privacy">استخدم الميكروفون للكتابة المباشرة. للتسجيلات المهمة، اختر ملف الصوت الأصلي للحصول على دقة أفضل. تتم معالجة الصوت داخل متصفحك.</p>
+<div id="privacy"><p>تحدّث عبر الميكروفون أو اختر الملف الصوتي الأصلي للحصول على نص أدق.</p><span>صوتك يبقى في المتصفح</span></div>
+</div>
+<section class="console" aria-labelledby="title">
+<div class="signal" aria-hidden="true"><i></i><i></i></div>
 <noscript>فعّل JavaScript لتحويل الصوت إلى نص.</noscript>
 <label for="speech" id="label">لغة الكلام</label>
 <select id="speech" disabled></select>
@@ -67,10 +71,12 @@
 <input type="file" id="file" accept="audio/*" hidden>
 <p id="status" role="status"></p>
 </section>
-<section>
+<section class="sheet">
 <div class="row"><label for="text" id="result">النص</label><button id="copy" disabled>نسخ</button></div>
+<div class="editor">
 <textarea id="text" dir="auto" placeholder="سيظهر النص هنا."></textarea>
-<p id="hint">انسخ النص قبل إغلاق الصفحة. تُضاف النصوص الجديدة إلى نهاية النص الحالي.</p>
+</div>
+<p id="hint">انسخ النص قبل إغلاق الصفحة. يُضاف النص الجديد إلى نهاية النص الحالي.</p>
 </section>
 </main>
 <footer><a href="https://github.com/ohmydevops/choghok/tree/main/docs/webapp">GitHub · GPL-3.0</a><a href="https://github.com/dkaraush/tinyasr">TinyASR ↗</a></footer>

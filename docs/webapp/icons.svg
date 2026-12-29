@@ -1,0 +1,10 @@
+<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+ <style>path{display:none}path:target{display:block}</style><g fill="none" stroke="black" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85">
+  <path id="privacy" d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM9 12l2 2 4-5"/>
+  <path id="result" d="M13 2H5q-1 0-1 2v16q0 2 2 2h12q2 0 2-2V9zm0 0v7h7M8 13h8m-8 4h5"/>
+  <path id="hint" d="M12 3a9 9 0 1 1-.01 0M12 11v5m0-8v.1"/>
+  <path id="copy" d="M10 9h9q2 0 2 2v8q0 2-2 2h-9q-2 0-2-2v-8q0-2 2-2M5 15q-2 0-2-2V5q0-2 2-2h8q2 0 2 2v1"/>
+  <path id="pick" d="M3 10v4m4-8v12m5-16v20m5-15v10m4-7v4"/>
+  <path id="record" d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0m-7 7v4m-3 0h6"/>
+ <path id="download" d="M12 2v13m-5-5 5 5 5-5M3 16v3q0 2 2 2h14q2 0 2-2v-3"/></g>
+</svg>

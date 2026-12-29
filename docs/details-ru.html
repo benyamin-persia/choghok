@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fbf7eb">
+<title>Снимки экрана и инструкции | Choghok</title>
+<meta name="description" content="Посмотрите, как работают субтитры, голосовой ввод и расшифровка файлов в Choghok для Android и Windows.">
+<link rel="canonical" href="https://choghok.fun/details-ru.html">
+<link rel="alternate" hreflang="en" href="https://choghok.fun/details.html">
+<link rel="alternate" hreflang="fa" href="https://choghok.fun/details-fa.html">
+<link rel="alternate" hreflang="ar" href="https://choghok.fun/details-ar.html">
+<link rel="alternate" hreflang="ru" href="https://choghok.fun/details-ru.html">
+<link rel="alternate" hreflang="tr" href="https://choghok.fun/details-tr.html">
+<link rel="alternate" hreflang="x-default" href="https://choghok.fun/details.html">
+<meta property="og:site_name" content="Choghok">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Снимки экрана и инструкции | Choghok">
+<meta property="og:description" content="Посмотрите, как работают субтитры, голосовой ввод и расшифровка файлов в Choghok для Android и Windows.">
+<meta property="og:url" content="https://choghok.fun/details-ru.html">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="fa_IR">
+<meta property="og:locale:alternate" content="ar_SA">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta property="og:image" content="https://choghok.fun/share-ru.png?v=98a85c5a9f">
+<meta property="og:image:secure_url" content="https://choghok.fun/share-ru.png?v=98a85c5a9f">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Чогхок слушает речь в наушниках и печатает на зелёной пишущей машинке.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Снимки экрана и инструкции | Choghok">
+<meta name="twitter:description" content="Посмотрите, как работают субтитры, голосовой ввод и расшифровка файлов в Choghok для Android и Windows.">
+<meta name="twitter:image" content="https://choghok.fun/share-ru.png?v=98a85c5a9f">
+<meta name="twitter:image:alt" content="Чогхок слушает речь в наушниках и печатает на зелёной пишущей машинке.">
+<link rel="icon" href="./bird.svg">
+<link rel="stylesheet" href="./vendor/photoswipe-5.4.4/photoswipe.css">
+<link rel="stylesheet" href="details.css?v=1">
+<script defer src="./vendor/photoswipe-5.4.4/photoswipe.umd.min.js"></script>
+<script defer src="details.js?v=2"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="left" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+ <symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+ <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><ellipse cx="12" cy="12" rx="4.2" ry="9.6"/><path d="M2.5 12h19"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></symbol>
+ <symbol id="phone" viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="3"/><path d="M11 18.5h2"/></symbol>
+ <symbol id="computer" viewBox="0 0 24 24"><rect x="2" y="3.5" width="20" height="14" rx="2"/><path d="M8 21h8m-4 0v-3.5"/></symbol>
+</svg>
+<header>
+ <a href="./?lang=en" class="brand home"><img src="./bird.svg" width="38" height="38" alt=""><span>Choghok</span></a>
+ <nav>
+  <a href="#guides" id="guideLink"></a>
+  <label class="language"><svg aria-hidden="true"><use href="#globe"/></svg>
+   <select id="language" aria-label="Language">
+    <option value="en" lang="en">English</option>
+    <option value="fa" lang="fa">فارسی</option>
+    <option value="ar" lang="ar">العربية</option>
+    <option value="tr" lang="tr">Türkçe</option>
+    <option value="ru" lang="ru">Русский</option>
+   </select>
+  </label>
+  <a href="./?lang=en" class="back home"><svg aria-hidden="true"><use href="#left"/></svg><span>Home</span></a>
+ </nav>
+</header>
+<main>
+ <div id="status" role="status"><span class="loading"></span></div>
+ <section id="preview" hidden aria-labelledby="title">
+  <div class="heading">
+   <h1 id="title"></h1>
+   <div class="platforms" role="group">
+    <button type="button" aria-controls="android-shots"><svg aria-hidden="true"><use href="#phone"/></svg><span>Android</span></button>
+    <button type="button" aria-controls="windows-shots"><svg aria-hidden="true"><use href="#computer"/></svg><span>Windows</span></button>
+   </div>
+  </div>
+  <div class="shots" id="android-shots" hidden></div>
+  <div class="shots" id="windows-shots" hidden></div>
+  <div class="actions">
+   <a id="get" class="get"><svg aria-hidden="true"><use href="#download"/></svg><span></span><bdi></bdi></a>
+   <a id="zip" href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.5/Choghok-Portable-x64.zip" hidden>Portable ZIP</a>
+   <a id="web" href="webapp/"><span>Open web app</span><svg aria-hidden="true"><use href="#up"/></svg></a>
+  </div>
+ </section>
+ <section id="guides" hidden aria-labelledby="guideTitle">
+  <div class="intro">
+   <svg class="signal" viewBox="0 0 52 28" aria-hidden="true"><path d="M2 12v4m8-9v14m8-17v20m8-13v6m8-15v24m8-19v14m8-10v6"/></svg>
+   <h2 id="guideTitle"></h2>
+   <div class="support"><span></span> <a href="mailto:hello@choghok.fun" dir="ltr">hello@choghok.fun</a></div>
+  </div>
+  <div class="questions"></div>
+ </section>
+</main>
+<footer>
+ <a class="home back" href="./?lang=en"><svg aria-hidden="true"><use href="#left"/></svg><span>Home</span></a>
+ <div><a href="https://github.com/ohmydevops/choghok">GitHub</a><a href="https://github.com/ohmydevops/choghok/blob/main/LICENSE">GPL-3.0</a></div>
+</footer>
+</body>
+</html>

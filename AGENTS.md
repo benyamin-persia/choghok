@@ -33,12 +33,25 @@ and installation. Report each of those outcomes separately.
   systems, dimensions and cache query strings.
   Bump CSS/JS query strings when their contents change.
 - Keep Studio within a single viewport. Check playback, the timed paper text,
-  drag rotation, gentle zoom, reset, reduced motion and the no-WebGL fallback.
+  drag rotation, gentle zoom, reset after 3 seconds of inactivity, reduced motion
+  and the no-WebGL fallback.
   Refresh the fallback images when the model or preview text changes. Keep
   source credits with speech samples and use plain ه for Persian ezafe.
 - Test both gallery tabs at phone and desktop widths in all five locales.
   Check image loading, swipe, zoom, keyboard navigation, closing and focus
   return. Confirm that the README image links resolve in the same commit.
+
+## Link previews
+
+- After Studio artwork or copy changes, serve `docs/` on localhost with the
+  same Playwright setup as above and run `node tools/social.cjs`. Set
+  `STUDIO_URL` for a port other than 4318. Inspect the five pairs of 1200×630
+  cards at mobile width. Regenerate previews after home or web app copy edits
+  and whenever the details layout changes.
+- Edit the shared details layout in `docs/details.html`. Run
+  `node tools/metadata.cjs` to regenerate the four localized details pages
+  and the static social tags for all pages. Check the canonical links, image
+  URLs and locale tags in the delivered HTML without JavaScript.
 
 ## Release sequence
 

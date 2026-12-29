@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Распознавание речи в реальном времени в браузере | Choghok</title>
 <meta name="description" content="Диктуйте или выберите аудиофайл. Choghok превращает речь в текст прямо в браузере без отправки звука на сервер.">
-<meta name="theme-color" content="#081326">
+<meta name="theme-color" content="#f8f6ed">
 <link rel="icon" href="../bird.svg">
 <link rel="canonical" href="https://choghok.fun/webapp/ru.html">
 <link rel="alternate" hreflang="en" href="https://choghok.fun/webapp/">
@@ -14,8 +14,8 @@
 <link rel="alternate" hreflang="tr" href="https://choghok.fun/webapp/tr.html">
 <link rel="alternate" hreflang="ru" href="https://choghok.fun/webapp/ru.html">
 <link rel="alternate" hreflang="x-default" href="https://choghok.fun/webapp/">
-<meta property="og:type" content="website">
 <meta property="og:site_name" content="Choghok">
+<meta property="og:type" content="website">
 <meta property="og:title" content="Распознавание речи в реальном времени в браузере | Choghok">
 <meta property="og:description" content="Диктуйте или выберите аудиофайл. Choghok превращает речь в текст прямо в браузере без отправки звука на сервер.">
 <meta property="og:url" content="https://choghok.fun/webapp/ru.html">
@@ -24,7 +24,8 @@
 <meta property="og:locale:alternate" content="fa_IR">
 <meta property="og:locale:alternate" content="ar_SA">
 <meta property="og:locale:alternate" content="tr_TR">
-<meta property="og:image" content="https://choghok.fun/share-web-ru.png?v=2">
+<meta property="og:image" content="https://choghok.fun/share-web-ru.png?v=b8f9a01fba">
+<meta property="og:image:secure_url" content="https://choghok.fun/share-web-ru.png?v=b8f9a01fba">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -32,14 +33,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Распознавание речи в реальном времени в браузере | Choghok">
 <meta name="twitter:description" content="Диктуйте или выберите аудиофайл. Choghok превращает речь в текст прямо в браузере без отправки звука на сервер.">
-<meta name="twitter:image" content="https://choghok.fun/share-web-ru.png?v=2">
-<meta name="twitter:image:alt" content="Пример расшифровки в Choghok для Windows">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Choghok Веб-приложение","url":"https://choghok.fun/webapp/ru.html","inLanguage":"ru","description":"Диктуйте или выберите аудиофайл. Choghok превращает речь в текст прямо в браузере без отправки звука на сервер.","applicationCategory":"ProductivityApplication","operatingSystem":"Any","browserRequirements":"JavaScript, WebAssembly, Web Audio API","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://github.com/ohmydevops/choghok/blob/main/LICENSE","image":"https://choghok.fun/share-web-ru.png?v=2"}</script>
-<link rel="stylesheet" href="app.css?v=3">
+<meta name="twitter:image" content="https://choghok.fun/share-web-ru.png?v=b8f9a01fba">
+<meta name="twitter:image:alt" content="Распознавание речи в реальном времени в браузере | Choghok">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Choghok Веб-приложение","url":"https://choghok.fun/webapp/ru.html","inLanguage":"ru","description":"Диктуйте или выберите аудиофайл. Choghok превращает речь в текст прямо в браузере без отправки звука на сервер.","applicationCategory":"ProductivityApplication","operatingSystem":"Any","browserRequirements":"JavaScript, WebAssembly, Web Audio API","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://github.com/ohmydevops/choghok/blob/main/LICENSE","image":"https://choghok.fun/share-web-ru.png?v=b8f9a01fba"}</script>
+<link rel="stylesheet" href="app.css?v=4">
 <script defer src="../locale.js?v=1"></script>
 <script defer src="messages.js?v=3"></script>
 <script defer src="app.js?v=4"></script>
-<link rel="stylesheet" href="pickers.css?v=3">
+<link rel="stylesheet" href="pickers.css?v=4">
 <script defer src="pickers.js?v=2"></script>
 </head>
 <body>
@@ -54,9 +55,12 @@
 </select>
 </header>
 <main>
-<section>
+<div class="intro">
 <h1 id="title">Голосовой ввод</h1>
-<p id="privacy">Для диктовки используйте микрофон. Если важна точность, выберите исходный аудиофайл. Звук обрабатывается в браузере.</p>
+<div id="privacy"><p>Говорите в микрофон или выберите исходный аудиофайл для более точной расшифровки.</p><span>Аудио остаётся в браузере</span></div>
+</div>
+<section class="console" aria-labelledby="title">
+<div class="signal" aria-hidden="true"><i></i><i></i></div>
 <noscript>Включите JavaScript для распознавания речи.</noscript>
 <label for="speech" id="label">Язык речи</label>
 <select id="speech" disabled></select>
@@ -67,9 +71,11 @@
 <input type="file" id="file" accept="audio/*" hidden>
 <p id="status" role="status"></p>
 </section>
-<section>
+<section class="sheet">
 <div class="row"><label for="text" id="result">Текст</label><button id="copy" disabled>Копировать</button></div>
+<div class="editor">
 <textarea id="text" dir="auto" placeholder="Здесь появится текст."></textarea>
+</div>
 <p id="hint">Скопируйте текст перед закрытием вкладки. Новые расшифровки добавляются в конец текста.</p>
 </section>
 </main>

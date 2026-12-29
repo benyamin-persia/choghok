@@ -7,7 +7,12 @@
     tr: ['Ana sayfa','Kılavuz','Dil','İndir','Taşınabilir ZIP','Web uygulaması','İletişim','Kapat','Önceki','Sonraki','Yakınlaştır','Görsel yüklenemedi','Tekrar dene']
   };
   const requested = new URLSearchParams(location.search).get('lang');
-  const lang = Object.hasOwn(translations, requested) ? requested : 'en';
+  const lang = document.documentElement.lang;
+  const detailsURL = code => (code==='en'?'details.html':'details-'+code+'.html') + location.hash;
+  if (Object.hasOwn(translations,requested) && requested!==lang) {
+    location.replace(detailsURL(requested));
+    return;
+  }
   const [home, guides, language, download, zip, web, contact, closeTitle, arrowPrevTitle, arrowNextTitle, zoomTitle, errorMsg, retry] = translations[lang];
   const root = document.documentElement;
   const embedded = window.top !== window;
@@ -29,7 +34,7 @@
   $('#guideLink').textContent = guides;
   $('#language').ariaLabel = language;
   $('#language').value = lang;
-  $('#language').onchange = event => { location.search = '?lang=' + event.target.value; };
+  $('#language').onchange = event => { location.href = detailsURL(event.target.value); };
   $('#web').href = 'webapp/' + (lang === 'en' ? '' : file);
   $('#web span').textContent = web;
   $('#zip').textContent = zip;
@@ -178,7 +183,6 @@
     const preview = template.content.querySelector('#preview');
     const title = preview.querySelector('h2').textContent;
     $('#title').textContent = title;
-    document.title = title;
     $('.platforms').setAttribute('aria-label',title);
     for(const button of document.querySelectorAll('.platforms button')){
       const target = button.getAttribute('aria-controls');

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Live speech to text in your browser | Choghok</title>
 <meta name="description" content="Turn speech and audio files into text in your browser. Try live transcription with Choghok without uploading audio.">
-<meta name="theme-color" content="#081326">
+<meta name="theme-color" content="#f8f6ed">
 <link rel="icon" href="../bird.svg">
 <link rel="canonical" href="https://choghok.fun/webapp/">
 <link rel="alternate" hreflang="en" href="https://choghok.fun/webapp/">
@@ -14,17 +14,18 @@
 <link rel="alternate" hreflang="tr" href="https://choghok.fun/webapp/tr.html">
 <link rel="alternate" hreflang="ru" href="https://choghok.fun/webapp/ru.html">
 <link rel="alternate" hreflang="x-default" href="https://choghok.fun/webapp/">
-<meta property="og:type" content="website">
 <meta property="og:site_name" content="Choghok">
+<meta property="og:type" content="website">
 <meta property="og:title" content="Live speech to text in your browser | Choghok">
 <meta property="og:description" content="Turn speech and audio files into text in your browser. Try live transcription with Choghok without uploading audio.">
 <meta property="og:url" content="https://choghok.fun/webapp/">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="fa_IR">
 <meta property="og:locale:alternate" content="ar_SA">
-<meta property="og:locale:alternate" content="tr_TR">
 <meta property="og:locale:alternate" content="ru_RU">
-<meta property="og:image" content="https://choghok.fun/share-web-en.png?v=2">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta property="og:image" content="https://choghok.fun/share-web-en.png?v=b161248d88">
+<meta property="og:image:secure_url" content="https://choghok.fun/share-web-en.png?v=b161248d88">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -32,14 +33,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Live speech to text in your browser | Choghok">
 <meta name="twitter:description" content="Turn speech and audio files into text in your browser. Try live transcription with Choghok without uploading audio.">
-<meta name="twitter:image" content="https://choghok.fun/share-web-en.png?v=2">
-<meta name="twitter:image:alt" content="Sample transcript in Choghok for Windows">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Choghok Web App","url":"https://choghok.fun/webapp/","inLanguage":"en","description":"Turn speech and audio files into text in your browser. Try live transcription with Choghok without uploading audio.","applicationCategory":"ProductivityApplication","operatingSystem":"Any","browserRequirements":"JavaScript, WebAssembly, Web Audio API","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://github.com/ohmydevops/choghok/blob/main/LICENSE","image":"https://choghok.fun/share-web-en.png?v=2"}</script>
-<link rel="stylesheet" href="app.css?v=3">
+<meta name="twitter:image" content="https://choghok.fun/share-web-en.png?v=b161248d88">
+<meta name="twitter:image:alt" content="Live speech to text in your browser | Choghok">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Choghok Web App","url":"https://choghok.fun/webapp/","inLanguage":"en","description":"Turn speech and audio files into text in your browser. Try live transcription with Choghok without uploading audio.","applicationCategory":"ProductivityApplication","operatingSystem":"Any","browserRequirements":"JavaScript, WebAssembly, Web Audio API","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://github.com/ohmydevops/choghok/blob/main/LICENSE","image":"https://choghok.fun/share-web-en.png?v=b161248d88"}</script>
+<link rel="stylesheet" href="app.css?v=4">
 <script defer src="../locale.js?v=1"></script>
 <script defer src="messages.js?v=3"></script>
 <script defer src="app.js?v=4"></script>
-<link rel="stylesheet" href="pickers.css?v=3">
+<link rel="stylesheet" href="pickers.css?v=4">
 <script defer src="pickers.js?v=2"></script>
 </head>
 <body>
@@ -54,9 +55,12 @@
 </select>
 </header>
 <main>
-<section>
+<div class="intro">
 <h1 id="title">Live speech to text</h1>
-<p id="privacy">Use the mic for live text. For important recordings, choose the original audio file. You may get a more accurate transcript. Your audio stays in this browser.</p>
+<div id="privacy"><p>Speak into your mic or choose the original audio file for a more accurate transcript.</p><span>Audio stays in your browser</span></div>
+</div>
+<section class="console" aria-labelledby="title">
+<div class="signal" aria-hidden="true"><i></i><i></i></div>
 <noscript>Enable JavaScript to transcribe audio.</noscript>
 <label for="speech" id="label">Spoken language</label>
 <select id="speech" disabled></select>
@@ -67,9 +71,11 @@
 <input type="file" id="file" accept="audio/*" hidden>
 <p id="status" role="status"></p>
 </section>
-<section>
+<section class="sheet">
 <div class="row"><label for="text" id="result">Transcript</label><button id="copy" disabled>Copy</button></div>
+<div class="editor">
 <textarea id="text" dir="auto" placeholder="Your text will appear here."></textarea>
+</div>
 <p id="hint">Copy your text before closing this tab. New transcripts appear below the existing text.</p>
 </section>
 </main>

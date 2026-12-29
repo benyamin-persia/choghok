@@ -16,7 +16,7 @@
   <a href="docs/android-app.png"><img src="docs/android-app.png" width="23.35%" alt="Recording and voice typing on Android"></a>
 </p>
 
-<p align="center"><a href="https://choghok.fun/details.html?lang=en">View gallery and guides</a></p>
+<p align="center"><a href="https://choghok.fun/details.html">View gallery and guides</a></p>
 
 <details>
 <summary>More screenshots</summary>
