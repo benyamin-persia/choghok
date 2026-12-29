@@ -1,9 +1,9 @@
 // AudioContext resamples the microphone to TinyASR's 16 kHz mono input.
-// Send 100 ms at a time and flush the last short block before ending a session.
+// Feed one 40 ms recognition frame at a time. Always flush the tail on stop.
 class Microphone extends AudioWorkletProcessor {
   constructor() {
     super();
-    this.block = new Float32Array(1600);
+    this.block = new Float32Array(640);
     this.used = 0;
     this.port.onmessage = () => {
       if (this.used) this.port.postMessage(this.block.slice(0,this.used).buffer);

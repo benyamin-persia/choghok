@@ -201,8 +201,7 @@ async function recognize(blob) {
   try {
     if (live) {
       context = new AudioContext({sampleRate:16000});
-      await context.resume();
-      await context.audioWorklet.addModule('microphone.js');
+      await Promise.all([context.resume(),context.audioWorklet.addModule('microphone.js?v=2')]);
     } else {
       statusMessage(t.read);
       const decoder = new OfflineAudioContext(1,1,16000);
@@ -221,9 +220,9 @@ async function recognize(blob) {
     ]);
     error = t.failed;
     if (abandoned) return;
-    worker = new Worker('engine.js');
+    worker = new Worker('engine.js?v=2');
     const before = output.value.trimEnd();
-    let committed = '', draft = '', offset = 0, started = false;
+    let committed = '', draft = '', offset = 0;
     await new Promise((resolve,reject) => {
       rejectSession = reject;
       worker.onerror = reject;
@@ -272,16 +271,15 @@ async function recognize(blob) {
           if (event.type === 'replace') { committed = words(event.words); draft = ''; }
         }
         if (data.ev?.length) {
-          output.value = [before,(committed+draft).trim()].filter(Boolean).join('\n\n');
-          output.scrollTop = output.scrollHeight;
-          $('copy').disabled = !output.value.trim();
+          const next = [before,(committed+draft).trim()].filter(Boolean).join('\n\n');
+          if (output.value !== next) {
+            output.value = next;
+            output.scrollTop = output.scrollHeight;
+            $('copy').disabled = !next;
+          }
         }
         if (data.done) return resolve();
-        if (!data.next) return;
-        if (live) {
-          if (!started) { started = true; listen().catch(reject); }
-          return;
-        }
+        if (live || !data.next) return;
         if (offset >= samples.length) return worker.postMessage({end:true});
         statusMessage(t.working+' · '+Math.floor(100*offset/samples.length)+'%');
         const pcm = samples.slice(offset,offset+32000).buffer;
@@ -289,6 +287,9 @@ async function recognize(blob) {
         worker.postMessage({pcm},[pcm]);
       };
       worker.postMessage({lang:speech.value,live,model:data,wasm,vad},[data,wasm,vad]);
+      // Worker messages are ordered. Capture while the model initializes,
+      // so even the first syllable queues behind initialization.
+      if (live) listen().catch(reject);
     });
     statusMessage((committed+draft).trim() ? t.done : t.silent);
   } catch (e) { console.error(e); statusMessage(error); }

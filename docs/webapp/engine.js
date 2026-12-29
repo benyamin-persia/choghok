@@ -71,11 +71,14 @@ onmessage=({data:m})=>{
     postMessage({done:true,compute:computeMs+performance.now()-start});return;
   }else{
     const a=new Float32Array(m.pcm);
-    if(S)postMessage({ev:JSON.parse(str(withPcm(a,p=>x.tinyasr_session_push(S,p,a.length))))});
+    if(S){
+      const ev=JSON.parse(str(withPcm(a,p=>x.tinyasr_session_push(S,p,a.length))));
+      if(ev.length)postMessage({ev});
+    }
     else {withPcm(a,p=>x.tinyasr_file_push(fileHandle,p,a.length));drain();}
     computeMs+=performance.now()-start;
   }
-  postMessage({next:true});
+  if(m.lang || !S)postMessage({next:true});
  }catch(e){postMessage({error:String(e)})}
 };
 
