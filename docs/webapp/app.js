@@ -1,160 +1,334 @@
 const $ = id => document.getElementById(id);
-const fa = new URLSearchParams(location.search).get('lang') === 'fa';
-const t = (en, persian) => fa ? persian : en;
-if (fa) {
-  document.documentElement.lang = 'fa';
-  document.documentElement.dir = 'rtl';
-  document.title = 'وب‌اپ چُغُک – تبدیل گفتار به متن در مرورگر';
-  $('home').href = '../fa.html';
-  $('language').href = './';
-  $('text').placeholder = 'متن اینجا نمایش داده می‌شود.';
-  const strings = {
-    language:'English', title:'تبدیل گفتار به متن', label:'زبان گفتار',
-    privacy:'صدایت را ضبط کن یا یک فایل صوتی انتخاب کن. صدا در همین مرورگر پردازش می‌شود.',
-    action:'ضبط صدا', pick:'انتخاب فایل صوتی', result:'متن', copy:'کپی',
-    hint:'قبل از بستن صفحه، متن را کپی کن. متن‌های بعدی به انتهای این متن اضافه می‌شوند.'
-  };
-  for (const [id, value] of Object.entries(strings)) $(id).textContent = value;
-}
 const speech = $('speech'), output = $('text'), record = $('record');
 const packs = new Map();
+const params = new URLSearchParams(location.search);
+const uiPath = code => code === 'en' ? './' : code+'.html';
+let locale = document.documentElement.lang;
+const legacy = params.get('lang') || params.get('speech');
+if (locale === 'en' && legacy !== locale && Object.hasOwn(messages,legacy)) {
+  location.replace(uiPath(legacy));
+}
+let t = messages[locale], startLabel = $('action').textContent;
+let busy = false, stopLive = null;
 const statusMessage = message => $('status').textContent = message;
-let recorder, busy = false;
 function setBusy(value) {
   busy = value;
-  speech.disabled = $('pick').disabled = output.readOnly = busy;
-  record.disabled = busy || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder;
+  $('language').disabled = speech.disabled = output.readOnly = busy;
+  $('pick').disabled = busy || !prepared;
+  record.disabled = busy || !prepared || !navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode;
   record.classList.remove('active');
-  $('action').textContent = t('Record','ضبط صدا');
+  $('action').textContent = startLabel;
   $('copy').disabled = !output.value.trim();
 }
+const downloadLabels = {
+ en:['Download model','Downloading','remaining','Verifying model…','Model ready','Cancel','Checking model…'],
+ fa:['دانلود مدل','در حال دانلود','باقی‌مانده','در حال بررسی مدل…','مدل آماده است','لغو','بررسی مدل…'],
+ ru:['Скачать модель','Загрузка','осталось','Проверка модели…','Модель готова','Отмена','Проверка модели…'],
+ ar:['تنزيل النموذج','جارٍ التنزيل','متبقٍ','جارٍ التحقق من النموذج…','النموذج جاهز','إلغاء','جارٍ فحص النموذج…'],
+ tr:['Modeli indir','İndiriliyor','kaldı','Model doğrulanıyor…','Model hazır','İptal','Model kontrol ediliyor…']
+};
+let prepared, transfer;
+const selectedPack = () => packs.get(speech.value);
+const modelKey = pack => new URL('models/'+pack.hash, location.href).href;
+const cacheStore = async () => {
+  try { return await caches.open('choghok-models-v1'); } catch { return null; }
+};
+const megabytes = bytes => (bytes/1e6).toFixed(1)+' MB';
+async function valid(pack,data) {
+  if (data.byteLength !== pack.size) return false;
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',data));
+  return Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('') === pack.hash;
+}
+async function showSize() {
+  const pack = selectedPack();
+  const labels = downloadLabels[locale];
+  setBusy(true);
+  $('download').hidden = true;
+  statusMessage(labels[6]);
+  if (prepared?.hash !== pack.hash) {
+    prepared = null;
+    try {
+      const cache = await cacheStore();
+      const cached = await cache?.match(modelKey(pack));
+      if (cached) {
+        const bytes = await cached.arrayBuffer();
+        if (await valid(pack,bytes)) prepared = {hash:pack.hash,bytes};
+        else await cache.delete(modelKey(pack));
+      }
+    } catch (e) { console.warn(e.message); }
+  }
+  $('download').textContent = labels[0]+' · \u2066'+megabytes(pack.size)+'\u2069';
+  $('download').hidden = !!prepared;
+  statusMessage(prepared ? '✓ '+labels[4] : t.size);
+  setBusy(false);
+}
+async function downloadModel(pack,signal) {
+  const sources = pack.key === 'fa' ? ['fa.tzf.pack'] : [
+    'https://raw.githubusercontent.com/dkaraush/tinyasr/39021c5372df3d311c9968583c60331e03ab097b/models/'+pack.key+'.tzf.gz',
+    'https://dkaraush.github.io/tinyasr/models/'+pack.key+'.tzf.gz'
+  ];
+  const labels = downloadLabels[locale];
+  for (const url of sources) {
+    try {
+      const bytes = new Uint8Array(pack.size);
+      let received = 0;
+      function progress() {
+        const percent = Math.floor(100*received/pack.size);
+        $('progress').value = percent;
+        statusMessage(labels[1]+' · \u2066'+percent+'%\u2069');
+        $('amount').textContent = megabytes(received)+' / '+megabytes(pack.size)+' · '+megabytes(pack.size-received)+' '+labels[2];
+      }
+      progress();
+      const res = await fetch(url,{signal});
+      if (!res.ok) throw Error(res.status);
+      const reader = res.body.getReader();
+      while (true) {
+        const {done,value} = await reader.read();
+        if (done) break;
+        bytes.set(value,received);
+        received += value.length;
+        progress();
+      }
+      statusMessage(labels[3]);
+      if (received !== pack.size || !await valid(pack,bytes.buffer)) throw Error('Invalid model');
+      signal.throwIfAborted();
+      return bytes.buffer;
+    } catch (e) {
+      if (signal.aborted) throw e;
+      console.warn(e.message);
+    }
+  }
+  throw Error('Model unavailable');
+}
+$('download').onclick = async () => {
+  if (transfer) return transfer.abort();
+  if (busy) return;
+  const pack = selectedPack();
+  transfer = new AbortController();
+  setBusy(true);
+  $('download').textContent = downloadLabels[locale][5];
+  $('meter').hidden = false;
+  let failure = false;
+  try {
+    const bytes = await downloadModel(pack,transfer.signal);
+    prepared = {hash:pack.hash,bytes};
+    $('download').hidden = true;
+    const cache = await cacheStore();
+    try { await cache?.put(modelKey(pack),new Response(bytes)); }
+    catch (e) { console.warn(e.message); }
+  } catch (e) { failure = !transfer.signal.aborted; }
+  finally {
+    transfer = null;
+    $('meter').hidden = true;
+    await showSize();
+    if (failure) statusMessage(t.model);
+  }
+};
+function localizeLanguages() {
+  const names = new Intl.DisplayNames([locale], {type:'language'});
+  for (const option of speech.options) {
+    const lang = packs.get(option.value).languages.find(l=>l.code===option.value);
+    const basic = lang.code.split(/[-_]/)[0];
+    const label = names.of(basic);
+    option.textContent = lang[locale] || (basic === lang.code ? label : label+' · '+lang.native);
+  }
+}
+// Switch the UI in place so private transcripts never need persistent storage.
+$('language').onchange = async () => {
+  const code = $('language').value;
+  setBusy(true);
+  try {
+    const response = await fetch(uiPath(code));
+    if (!response.ok) throw Error(response.status);
+    const doc = new DOMParser().parseFromString(await response.text(),'text/html');
+    if (doc.documentElement.lang !== code) throw Error(code);
+    for (const id of ['home','title','privacy','label','action','pick','result','copy','hint']) {
+      $(id).replaceWith(doc.getElementById(id));
+    }
+    output.placeholder = doc.getElementById('text').placeholder;
+    $('language').setAttribute('aria-label',doc.getElementById('language').getAttribute('aria-label'));
+    document.documentElement.lang = locale = code;
+    document.documentElement.dir = doc.documentElement.dir || 'ltr';
+    document.title = doc.title;
+    const metadata = 'meta[name=description],meta[property],meta[name^=twitter],link[rel=canonical],script[type="application/ld+json"]';
+    document.head.querySelectorAll(metadata).forEach(el=>el.remove());
+    document.head.append(...doc.head.querySelectorAll(metadata));
+    t = messages[locale];
+    startLabel = $('action').textContent;
+    history.replaceState(null,'',uiPath(code));
+    localizeLanguages();
+    bindButtons();
+    await showSize();
+  } catch {
+    $('language').value = locale;
+    statusMessage(t.reload);
+  } finally { setBusy(false); }
+};
 async function read(url) {
   const response = await fetch(url);
   if (!response.ok) throw Error(response.status);
   return response.arrayBuffer();
 }
-async function model(pack) {
-  const sources = pack.key === 'fa' ? ['fa.tzf.pack'] : [
-    'https://raw.githubusercontent.com/dkaraush/tinyasr/39021c5372df3d311c9968583c60331e03ab097b/models/'+pack.key+'.tzf.gz',
-    'https://dkaraush.github.io/tinyasr/models/'+pack.key+'.tzf.gz'
-  ];
-  for (const url of sources) {
-    try {
-      const data = await read(url);
-      const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',data));
-      if (Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('') === pack.hash) return data;
-    } catch (e) { console.warn(e.message); }
-  }
-  throw Error('Model unavailable');
-}
 function inflate(buffer) {
   return new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
-function transcribe(samples, wasm, vad, model) {
-  const worker = new Worker('engine.js');
-  let offset = 0;
-  const before = output.value.trimEnd();
-  let text = '';
-  return new Promise((resolve,reject) => {
-    worker.onerror = reject;
-    worker.onmessage = ({data}) => {
-      if (data.error) return reject(Error(data.error));
-      for (const event of data.ev || []) {
-        if (event.type !== 'commit') continue;
-        text += event.words.map(w=>(w.join?'':' ')+w.text).join('');
-        output.value = [before,text.trim()].filter(Boolean).join('\n\n');
-        output.scrollTop = output.scrollHeight;
-      }
-      if (data.done) return resolve(text.trim());
-      if (!data.next) return;
-      if (offset >= samples.length) return worker.postMessage({end:true});
-      statusMessage(t('Transcribing','در حال تبدیل')+' · '+Math.floor(100*offset/samples.length)+'%');
-      const pcm = samples.slice(offset,offset+32000).buffer;
-      offset += 32000;
-      worker.postMessage({pcm},[pcm]);
-    };
-    worker.postMessage({lang:speech.value,model,wasm,vad},[model,wasm,vad]);
-  }).finally(()=>worker.terminate());
-}
-async function processAudio(blob) {
-  setBusy(true);
-  let error = t('Cannot read this audio. Try a short WAV or MP3 file.','صدا خوانده نشد. یک فایل کوتاه WAV یا MP3 امتحان کن.');
-  try {
-    statusMessage(t('Reading audio…','در حال خواندن صدا…'));
-    const context = new OfflineAudioContext(1,1,16000);
-    const audio = await context.decodeAudioData(await blob.arrayBuffer());
-    const samples = audio.getChannelData(0);
-    if (audio.numberOfChannels > 1) {
-      const right = audio.getChannelData(1);
-      for (let i=0;i<samples.length;i++) samples[i]=(samples[i]+right[i])/2;
-    }
-    error = t('Could not load the model. Check your connection and retry in a recent browser.','مدل بارگیری نشد. اینترنت را بررسی کن و با مرورگر به‌روز دوباره امتحان کن.');
-    statusMessage(t('Loading speech model…','در حال بارگیری مدل گفتار…'));
-    const assets = await Promise.all([read('tinyasr.wasm'),read('silero_vad.onnx.pack').then(inflate),model(packs.get(speech.value)).then(inflate)]);
-    error = t('Transcription failed. Try a shorter clip.','تبدیل ناموفق بود. صدای کوتاه‌تری امتحان کن.');
-    const text = await transcribe(samples,...assets);
-    statusMessage(text ? t('Done. You can edit the text.','تمام شد. می‌توانی متن را ویرایش کنی.') : t('No speech detected.','گفتاری تشخیص داده نشد.'));
-  } catch (e) { console.error(e); statusMessage(error); }
-  finally { setBusy(false); }
-}
-record.onclick = async () => {
-  if (recorder?.state === 'recording') {
-    record.disabled = true;
-    recorder.stop();
-    return;
-  }
-  if (busy) return;
-  setBusy(true);
-  let stream;
-  try {
-    statusMessage(t('Allow microphone access to record.','برای ضبط، اجازهٔ دسترسی به میکروفون بده.'));
-    stream = await navigator.mediaDevices.getUserMedia({audio:true});
-    recorder = new MediaRecorder(stream);
-    const chunks = [];
-    recorder.ondataavailable = e => chunks.push(e.data);
-    recorder.onstop = () => {
-      stream.getTracks().forEach(track=>track.stop());
-      processAudio(new Blob(chunks,{type:recorder.mimeType}));
-    };
-    recorder.start();
-    record.disabled = false;
-    record.classList.add('active');
-    $('action').textContent = t('Stop and transcribe','توقف و تبدیل به متن');
-    statusMessage(t('Recording…','در حال ضبط…'));
-  } catch {
+
+const words = list => (list || []).map(w=>(w.join?'':' ')+w.text).join('');
+async function recognize(blob) {
+  const live = !blob;
+  let context, source, node, stream, worker, samples, timer;
+  let error = live ? t.denied : t.invalid;
+  const release = () => {
     stream?.getTracks().forEach(track=>track.stop());
-    statusMessage(t('Microphone unavailable. Check permissions or choose a file.','میکروفون در دسترس نیست. مجوز را بررسی کن یا فایل انتخاب کن.'));
+    node?.disconnect();
+    source?.disconnect();
+    if (context && context.state !== 'closed') context.close();
+    context = null;
+  };
+  let abandoned = false, rejectSession;
+  const cancel = () => {
+    abandoned = true;
+    release();
+    worker?.terminate();
+    rejectSession?.(Error('Page closed'));
+  };
+  window.addEventListener('pagehide',cancel);
+  setBusy(true);
+  try {
+    if (live) {
+      context = new AudioContext({sampleRate:16000});
+      await context.resume();
+      await context.audioWorklet.addModule('microphone.js');
+    } else {
+      statusMessage(t.read);
+      const decoder = new OfflineAudioContext(1,1,16000);
+      const audio = await decoder.decodeAudioData(await blob.arrayBuffer());
+      samples = audio.getChannelData(0);
+      if (audio.numberOfChannels > 1) {
+        const right = audio.getChannelData(1);
+        for (let i=0;i<samples.length;i++) samples[i]=(samples[i]+right[i])/2;
+      }
+    }
+    error = t.model;
+    statusMessage(t.loading);
+    const [wasm,vad,data] = await Promise.all([
+      read('tinyasr.wasm'), read('silero_vad.onnx.pack').then(inflate),
+      inflate(prepared.bytes)
+    ]);
+    error = t.failed;
+    if (abandoned) return;
+    worker = new Worker('engine.js');
+    const before = output.value.trimEnd();
+    let committed = '', draft = '', offset = 0, started = false;
+    await new Promise((resolve,reject) => {
+      rejectSession = reject;
+      worker.onerror = reject;
+      async function listen() {
+        error = t.denied;
+        statusMessage(t.mic);
+        stream = await navigator.mediaDevices.getUserMedia({audio:true});
+        if (!context) { release(); return reject(Error('Inactive page')); }
+        source = context.createMediaStreamSource(stream);
+        node = new AudioWorkletNode(context,'microphone',{channelCount:1,channelCountMode:'explicit'});
+        node.onprocessorerror = reject;
+        let ended = false;
+        function finish() {
+          if (ended) return;
+          ended = true;
+          release();
+          worker.postMessage({end:true});
+        }
+        node.port.onmessage = ({data:pcm}) => {
+          if (ended) return;
+          if (pcm === null) return finish();
+          worker.postMessage({pcm},[pcm]);
+        };
+        stopLive = () => {
+          stopLive = null;
+          record.disabled = true;
+          record.classList.remove('active');
+          statusMessage(t.finish);
+          node.port.postMessage('flush');
+          stream.getTracks().forEach(track=>track.stop());
+          timer = setTimeout(finish,500);
+        };
+        stream.getAudioTracks()[0].onended = () => stopLive?.();
+        source.connect(node).connect(context.destination);
+        error = t.failed;
+        record.disabled = false;
+        record.classList.add('active');
+        $('action').textContent = t.stop;
+        statusMessage(t.live);
+      }
+      worker.onmessage = ({data}) => {
+        if (data.error) return reject(Error(data.error));
+        for (const event of data.ev || []) {
+          if (event.type === 'partial') draft = words(event.open)+words(event.tail);
+          if (event.type === 'commit') { committed += words(event.words); draft = ''; }
+          if (event.type === 'replace') { committed = words(event.words); draft = ''; }
+        }
+        if (data.ev?.length) {
+          output.value = [before,(committed+draft).trim()].filter(Boolean).join('\n\n');
+          output.scrollTop = output.scrollHeight;
+          $('copy').disabled = !output.value.trim();
+        }
+        if (data.done) return resolve();
+        if (!data.next) return;
+        if (live) {
+          if (!started) { started = true; listen().catch(reject); }
+          return;
+        }
+        if (offset >= samples.length) return worker.postMessage({end:true});
+        statusMessage(t.working+' · '+Math.floor(100*offset/samples.length)+'%');
+        const pcm = samples.slice(offset,offset+32000).buffer;
+        offset += 32000;
+        worker.postMessage({pcm},[pcm]);
+      };
+      worker.postMessage({lang:speech.value,live,model:data,wasm,vad},[data,wasm,vad]);
+    });
+    statusMessage((committed+draft).trim() ? t.done : t.silent);
+  } catch (e) { console.error(e); statusMessage(error); }
+  finally {
+    clearTimeout(timer);
+    window.removeEventListener('pagehide',cancel);
+    stopLive = null;
+    release();
+    worker?.terminate();
     setBusy(false);
   }
+}
+record.onclick = () => {
+  if (stopLive) stopLive();
+  else if (!busy && prepared) recognize();
 };
-$('pick').onclick = ()=>$('file').click();
 $('file').onchange = e=>{
   const audio = e.target.files[0];
   e.target.value = '';
-  if (audio && !busy) processAudio(audio);
+  if (audio && !busy && prepared) recognize(audio);
 };
 output.oninput = ()=>$('copy').disabled=!output.value.trim();
-$('copy').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(output.value);
-    statusMessage(t('Copied','کپی شد'));
-  } catch {
-    output.select();
-    statusMessage(t('Use your device’s Copy command.','گزینهٔ کپی دستگاه را بزن.'));
-  }
-};
-speech.onchange = () => {
-  const size = Math.ceil(packs.get(speech.value).size/1e6);
-  statusMessage(t('First use downloads a speech model','در اولین استفاده مدل گفتار دانلود می‌شود')+' · '+size+' MB');
-};
+function bindButtons() {
+  $('pick').onclick = ()=>$('file').click();
+  $('copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(output.value);
+      statusMessage(t.copied);
+    } catch {
+      output.select();
+      statusMessage(t.manual);
+    }
+  };
+}
+bindButtons();
+speech.onchange = showSize;
+$('language').disabled = true;
 fetch('languages.json').then(r=>r.json()).then(list=>{
   for (const pack of list) for (const lang of pack.languages) {
     packs.set(lang.code,pack);
-    speech.add(new Option(lang[fa?'fa':'en'],lang.code));
+    speech.add(new Option(lang.en,lang.code));
   }
-  const requested = new URLSearchParams(location.search).get('speech');
-  speech.value = packs.has(requested) ? requested : (fa?'fa':'en');
-  speech.onchange();
-  setBusy(false);
-}).catch(()=>statusMessage(t('Reload to fetch languages.','برای دریافت زبان‌ها صفحه را دوباره باز کن.')));
-
+  localizeLanguages();
+  const requested = params.get('speech');
+  speech.value = packs.has(requested) ? requested : locale;
+  return showSize();
+}).catch(()=>statusMessage(t.reload));

@@ -1,23 +1,66 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Choghok Web App – Speech to text in your browser</title>
-<meta name="description" content="Turn voice recordings and audio files into text with TinyASR. Your audio stays in your browser.">
+<title>Live speech to text in your browser | Choghok</title>
+<meta name="description" content="Watch your words appear as you speak or turn an audio file into text. Choghok processes audio in your browser without uploading it.">
+<meta name="theme-color" content="#cdeeff">
 <link rel="icon" href="../bird.svg">
-<link rel="stylesheet" href="app.css">
-<script defer src="app.js"></script>
+<link rel="canonical" href="https://ohmydevops.github.io/choghok/webapp/">
+<link rel="alternate" hreflang="en" href="https://ohmydevops.github.io/choghok/webapp/">
+<link rel="alternate" hreflang="fa" href="https://ohmydevops.github.io/choghok/webapp/fa.html">
+<link rel="alternate" hreflang="ar" href="https://ohmydevops.github.io/choghok/webapp/ar.html">
+<link rel="alternate" hreflang="tr" href="https://ohmydevops.github.io/choghok/webapp/tr.html">
+<link rel="alternate" hreflang="ru" href="https://ohmydevops.github.io/choghok/webapp/ru.html">
+<link rel="alternate" hreflang="x-default" href="https://ohmydevops.github.io/choghok/webapp/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Choghok">
+<meta property="og:title" content="Live speech to text in your browser | Choghok">
+<meta property="og:description" content="Watch your words appear as you speak or turn an audio file into text. Choghok processes audio in your browser without uploading it.">
+<meta property="og:url" content="https://ohmydevops.github.io/choghok/webapp/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="fa_IR">
+<meta property="og:locale:alternate" content="ar_SA">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:image" content="https://ohmydevops.github.io/choghok/share-web-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Live speech to text in your browser | Choghok">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Live speech to text in your browser | Choghok">
+<meta name="twitter:description" content="Watch your words appear as you speak or turn an audio file into text. Choghok processes audio in your browser without uploading it.">
+<meta name="twitter:image" content="https://ohmydevops.github.io/choghok/share-web-en.png">
+<meta name="twitter:image:alt" content="Sample transcript in Choghok for Windows">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Choghok Web App","url":"https://ohmydevops.github.io/choghok/webapp/","inLanguage":"en","description":"Watch your words appear as you speak or turn an audio file into text. Choghok processes audio in your browser without uploading it.","applicationCategory":"ProductivityApplication","operatingSystem":"Any","browserRequirements":"JavaScript, WebAssembly, Web Audio API","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://github.com/ohmydevops/choghok/blob/main/LICENSE","image":"https://ohmydevops.github.io/choghok/share-web-en.png"}</script>
+<link rel="stylesheet" href="app.css?v=2">
+<script defer src="messages.js?v=2"></script>
+<script defer src="app.js?v=2"></script>
+<link rel="stylesheet" href="pickers.css?v=2">
+<script defer src="pickers.js?v=2"></script>
 </head>
 <body>
-<header><a id="home" href="../"><img src="../bird.svg" width="38" height="38" alt="">Choghok <small>Web App</small></a><a id="language" href="?lang=fa">فارسی</a></header>
+<header>
+<a id="home" href="../"><img src="../bird.svg" width="38" height="38" alt="">Choghok <small>Web App</small></a>
+<select id="language" aria-label="Interface language">
+  <option value="en" lang="en" dir="ltr" selected>English</option>
+  <option value="fa" lang="fa" dir="rtl">فارسی</option>
+  <option value="ar" lang="ar" dir="rtl">العربية</option>
+  <option value="tr" lang="tr" dir="ltr">Türkçe</option>
+  <option value="ru" lang="ru" dir="ltr">Русский</option>
+</select>
+</header>
 <main>
 <section>
-<h1 id="title">Speech to text</h1>
-<p id="privacy">Record a voice note or choose an audio file. Your audio stays in this browser.</p>
+<h1 id="title">Live speech to text</h1>
+<p id="privacy">Speak into your microphone to see your words as you talk, or choose an audio file. Your audio stays in this browser.</p>
+<noscript>Enable JavaScript to transcribe audio.</noscript>
 <label for="speech" id="label">Spoken language</label>
 <select id="speech" disabled></select>
-<button id="record" disabled><i></i><span id="action">Record</span></button>
+<button id="download" hidden></button>
+<div id="meter" hidden><progress id="progress" max="100" value="0" aria-labelledby="status"></progress><div id="amount"></div></div>
+<button id="record" disabled><i></i><span id="action">Start live transcription</span></button>
 <button id="pick" disabled>Choose audio file</button>
 <input type="file" id="file" accept="audio/*" hidden>
 <p id="status" role="status"></p>
@@ -25,7 +68,7 @@
 <section>
 <div class="row"><label for="text" id="result">Transcript</label><button id="copy" disabled>Copy</button></div>
 <textarea id="text" dir="auto" placeholder="Your text will appear here."></textarea>
-<p id="hint">Copy your text before closing this tab. New transcripts are added below it.</p>
+<p id="hint">Copy your text before closing this tab. New transcripts appear below the existing text.</p>
 </section>
 </main>
 <footer><a href="https://github.com/ohmydevops/choghok/tree/main/docs/webapp">GitHub · GPL-3.0</a><a href="https://github.com/dkaraush/tinyasr">TinyASR ↗</a></footer>

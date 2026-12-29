@@ -1,5 +1,4 @@
 const $ = id => document.getElementById(id);
-const pauseLabel = $('motion').title;
 const menu = document.querySelector('.languages');
 document.addEventListener('click', e => {
   if (!menu.contains(e.target)) menu.open = false;
@@ -11,16 +10,6 @@ document.addEventListener('keydown', e => {
   }
 });
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-function motion(paused) {
-  document.body.classList.toggle('paused', paused);
-  const label = paused ? $('motion').dataset.play : pauseLabel;
-  $('motion').title = label;
-  $('motion').setAttribute('aria-label',label);
-}
-motion(reduce.matches);
-reduce.onchange = () => motion(reduce.matches);
-$('motion').onclick = () => motion(!document.body.classList.contains('paused'));
-
 // Keep a static image if the SVG cannot be loaded inline.
 fetch('perch.svg').then(r=>r.text()).then(text=>{
   const svg=new DOMParser().parseFromString(text,'image/svg+xml').documentElement;
@@ -40,7 +29,7 @@ $('sing').onclick=()=>{
  const speech=$('speech');
  if(!speech.hidden){speech.hidden=true;return}
  speech.hidden=false;
- let i=document.body.classList.contains('paused')?phrase.length:1;
+ let i=reduce.matches?phrase.length:1;
  function step(){
    speech.textContent=phrase.slice(0,i).join(' ');
    if(i++<phrase.length)timer=setTimeout(step,280);

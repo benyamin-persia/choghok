@@ -52,10 +52,6 @@ h1 em{font-style:normal;color:#047c7a;white-space:nowrap}
 .wave{display:flex;position:absolute;top:41%;transform:translateY(-50%);left:0;width:17%;height:15%;align-items:center;justify-content:space-between}
 .wave i{display:block;width:4.5%;height:var(--bar);background:#098684;border-radius:15px;animation:talk 1.15s ease-in-out infinite alternate;animation-delay:var(--delay)}
 #speech{position:absolute;left:4%;top:9%;max-width:46%;background:white;border-radius:18px 18px 2px 18px;padding:12px 18px;font-size:15px;box-shadow:0 6px 22px #19477022;font-weight:700}
-#motion{position:absolute;bottom:22px;right:4%;border-radius:50%;width:38px;height:38px;background:#ffffffdf;display:grid;place-items:center}
-#motion i{width:10px;height:13px;border-inline:3px solid}
-.paused #motion i{width:0;height:0;border:7px solid transparent;border-left:11px solid;margin-left:10px}
-.paused *,.paused *:before,.paused *:after{animation-play-state:paused!important}
 @keyframes talk{0%,100%{transform:scaleY(.32)}40%{transform:scaleY(1)}70%{transform:scaleY(.58)}}
 @keyframes breathe{50%{transform:scale(1.012,.969) rotate(-1.4deg)}}
 @keyframes blink{0%,50%,54%,100%{transform:scaleY(1)}52%{transform:scaleY(.06)}}
@@ -94,18 +90,29 @@ footer{border-top:1px solid #d6e2ec;padding:24px 0;max-width:1000px;justify-cont
  [dir=rtl] .art{transform:translateX(-12%) scaleX(-1)}
  .hills{width:175%;left:-45%;height:22%}.sun{left:30%;top:auto;bottom:6%;width:62vw;max-width:300px}
  .c1{left:-20%;top:53%}.c2{top:66%;right:-29%}.c3{display:none}
- #motion{bottom:12px;left:4%;width:32px;height:32px}#speech{left:-7%;font-size:12px;padding:8px 10px}
+ #speech{left:-7%;font-size:12px;padding:8px 10px}
  .gallery{padding:40px 0 20px}h2{margin-bottom:22px}.pair{margin-bottom:22px}.pair img,.extras img{border-radius:7px}
  .extras{grid-template-columns:1fr;gap:12px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.get{transition:none}}
+@media(prefers-reduced-motion:reduce){.sky *,.sky *:before,.sky *:after{animation:none!important}html{scroll-behavior:auto}.get{transition:none}}
 :lang(ar){font-family:Vazir,Tahoma,sans-serif}
 .languages{position:relative;z-index:5;border:0;padding:0}
-.languages summary{padding:10px 0;gap:6px}
-.languages summary::after,.languages[open] summary::after{content:'⌄';font-size:16px}
-.languages div{position:absolute;top:100%;left:50%;transform:translateX(-50%);background:white;padding:6px;border-radius:16px;box-shadow:0 8px 28px #18335733;min-width:132px}
-.languages a{display:block;padding:10px 14px;border-radius:10px}
-.languages a:hover,.languages a[aria-current]{background:#dcf6f4;color:#02635d}
+
+.languages summary{gap:8px;background:#ffffff91;padding:10px 15px;border:1px solid #33687c36;border-radius:22px}
+.languages summary::after,.languages[open] summary::after{content:'';width:6px;height:6px;border:solid #316574;border-width:0 1.7px 1.7px 0;transform:translateY(-2px) rotate(45deg)}
+.languages[open] summary::after{transform:translateY(1px) rotate(225deg)}
+.languages div{position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);background:white;padding:6px;border:1px solid #d5e6ea;border-radius:17px;box-shadow:0 14px 42px #122e4726;min-width:166px}
+.languages a{display:flex;direction:inherit;justify-content:space-between;align-items:center;padding:8px 12px;min-height:40px;border-radius:10px;font-size:14px;font-weight:600}
+.languages a:hover{background:#f0f6fa;color:#123a52}
+.languages a[aria-current]{background:#dcf6f4;color:#02635d}
+.languages a[aria-current]::after{content:'';width:6px;height:11px;border:solid #007670;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.origin{position:absolute;top:96%;left:36%;transform:translateX(-50%);width:max-content;max-width:84%;font-size:12px;line-height:1.5;text-align:center;color:#183e50;background:#ffffffec;padding:5px 12px;border-radius:14px;box-shadow:0 2px 10px #12365114}
+[dir=rtl] .origin{direction:rtl;transform:translateX(-50%) scaleX(-1)}
+@media(max-width:740px){
+ .origin{top:auto;bottom:5%;left:38%;font-size:11px;max-width:96%}
+ .languages summary{padding:9px 10px}
+}
+@media(max-width:370px){.languages summary{padding:8px;gap:5px}.languages summary svg{display:none}}
 .other{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .web{color:#005b5a;font-size:14px;font-weight:800;border-bottom:2px solid #1e9d96;padding:5px 0}
 .web:hover{color:#112d48}

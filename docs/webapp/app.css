@@ -32,3 +32,22 @@ i{display:inline-block;width:11px;height:11px;background:#59e6c8;border-radius:5
 textarea{resize:vertical;flex:1;min-height:210px;line-height:1.8;margin:0;font-size:18px}
 footer{font-size:13px;padding:24px 0;color:#385973}
 @media(max-width:740px){main{display:block}header{padding:20px 0}#status{min-height:0}#record{margin-top:14px}p{margin:8px 0 14px}}
+#language{width:auto;margin:0;padding:9px 12px;font-size:15px}
+@media(max-width:520px){#home small{display:none}#home{font-size:18px}#language{max-width:43%}}
+@media(max-width:740px){main:has(.active) :is(#privacy,#pick,#label,#speech){display:none}main:has(.active) textarea{min-height:32vh}}
+#download{background:#007771;color:white;border:0;font-weight:750}
+#meter{margin-top:12px;font-size:13px;text-align:center;color:#114960}
+progress{display:block;width:100%;height:9px;margin-bottom:8px;accent-color:#00857d}
+#amount{unicode-bidi:plaintext}
+#download:not([hidden])~:is(#record,#pick){display:none}
+#status{min-height:1.7em;color:#126965}
+textarea:placeholder-shown{direction:inherit}
+#record{box-shadow:0 4px 10px #0d34471a}
+#record.active{box-shadow:0 0 0 4px #b92b4817}
+body{width:min(1060px,92%)}
+h1{font-size:clamp(23px,2.6vw,29px);text-wrap:balance}
+#download:has(+ #meter:not([hidden])){color:#96374b;background:#fff0f2}
+#meter progress{height:8px;appearance:none;border:none;border-radius:8px;overflow:hidden;background:#d5e8ed}
+progress::-webkit-progress-bar{background:#d5e8ed}
+progress::-webkit-progress-value{background:#00867e}
+@media(max-width:740px){main:has(.active) #speech-trigger{display:none}}

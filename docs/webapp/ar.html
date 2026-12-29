@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تحويل الكلام إلى نص مباشر في المتصفح | Choghok</title>
+<meta name="description" content="شاهد كلماتك تظهر على الشاشة أثناء الحديث أو حوّل ملفًا صوتيًا إلى نص. يعالج Choghok الصوت داخل متصفحك دون رفعه إلى خادم.">
+<meta name="theme-color" content="#cdeeff">
+<link rel="icon" href="../bird.svg">
+<link rel="canonical" href="https://ohmydevops.github.io/choghok/webapp/ar.html">
+<link rel="alternate" hreflang="en" href="https://ohmydevops.github.io/choghok/webapp/">
+<link rel="alternate" hreflang="fa" href="https://ohmydevops.github.io/choghok/webapp/fa.html">
+<link rel="alternate" hreflang="ar" href="https://ohmydevops.github.io/choghok/webapp/ar.html">
+<link rel="alternate" hreflang="tr" href="https://ohmydevops.github.io/choghok/webapp/tr.html">
+<link rel="alternate" hreflang="ru" href="https://ohmydevops.github.io/choghok/webapp/ru.html">
+<link rel="alternate" hreflang="x-default" href="https://ohmydevops.github.io/choghok/webapp/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Choghok">
+<meta property="og:title" content="تحويل الكلام إلى نص مباشر في المتصفح | Choghok">
+<meta property="og:description" content="شاهد كلماتك تظهر على الشاشة أثناء الحديث أو حوّل ملفًا صوتيًا إلى نص. يعالج Choghok الصوت داخل متصفحك دون رفعه إلى خادم.">
+<meta property="og:url" content="https://ohmydevops.github.io/choghok/webapp/ar.html">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="fa_IR">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:image" content="https://ohmydevops.github.io/choghok/share-web-ar.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="تحويل الكلام إلى نص مباشر في المتصفح | Choghok">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="تحويل الكلام إلى نص مباشر في المتصفح | Choghok">
+<meta name="twitter:description" content="شاهد كلماتك تظهر على الشاشة أثناء الحديث أو حوّل ملفًا صوتيًا إلى نص. يعالج Choghok الصوت داخل متصفحك دون رفعه إلى خادم.">
+<meta name="twitter:image" content="https://ohmydevops.github.io/choghok/share-web-ar.png">
+<meta name="twitter:image:alt" content="مثال على تحويل الكلام إلى نص في Choghok لنظام ويندوز">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Choghok تطبيق الويب","url":"https://ohmydevops.github.io/choghok/webapp/ar.html","inLanguage":"ar","description":"شاهد كلماتك تظهر على الشاشة أثناء الحديث أو حوّل ملفًا صوتيًا إلى نص. يعالج Choghok الصوت داخل متصفحك دون رفعه إلى خادم.","applicationCategory":"ProductivityApplication","operatingSystem":"Any","browserRequirements":"JavaScript, WebAssembly, Web Audio API","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://github.com/ohmydevops/choghok/blob/main/LICENSE","image":"https://ohmydevops.github.io/choghok/share-web-ar.png"}</script>
+<link rel="stylesheet" href="app.css?v=2">
+<script defer src="messages.js?v=2"></script>
+<script defer src="app.js?v=2"></script>
+<link rel="stylesheet" href="pickers.css?v=2">
+<script defer src="pickers.js?v=2"></script>
+</head>
+<body>
+<header>
+<a id="home" href="../ar.html"><img src="../bird.svg" width="38" height="38" alt="">Choghok <small>تطبيق الويب</small></a>
+<select id="language" aria-label="لغة الواجهة">
+  <option value="en" lang="en" dir="ltr">English</option>
+  <option value="fa" lang="fa" dir="rtl">فارسی</option>
+  <option value="ar" lang="ar" dir="rtl" selected>العربية</option>
+  <option value="tr" lang="tr" dir="ltr">Türkçe</option>
+  <option value="ru" lang="ru" dir="ltr">Русский</option>
+</select>
+</header>
+<main>
+<section>
+<h1 id="title">تحويل الكلام إلى نص مباشر</h1>
+<p id="privacy">تحدّث عبر الميكروفون لترى النص أثناء الكلام، أو اختر ملفًا صوتيًا. تتم معالجة الصوت داخل متصفحك.</p>
+<noscript>فعّل JavaScript لتحويل الصوت إلى نص.</noscript>
+<label for="speech" id="label">لغة الكلام</label>
+<select id="speech" disabled></select>
+<button id="download" hidden></button>
+<div id="meter" hidden><progress id="progress" max="100" value="0" aria-labelledby="status"></progress><div id="amount"></div></div>
+<button id="record" disabled><i></i><span id="action">بدء النسخ المباشر</span></button>
+<button id="pick" disabled>اختيار ملف صوتي</button>
+<input type="file" id="file" accept="audio/*" hidden>
+<p id="status" role="status"></p>
+</section>
+<section>
+<div class="row"><label for="text" id="result">النص</label><button id="copy" disabled>نسخ</button></div>
+<textarea id="text" dir="auto" placeholder="سيظهر النص هنا."></textarea>
+<p id="hint">انسخ النص قبل إغلاق الصفحة. تُضاف النصوص الجديدة إلى نهاية النص الحالي.</p>
+</section>
+</main>
+<footer><a href="https://github.com/ohmydevops/choghok/tree/main/docs/webapp">GitHub · GPL-3.0</a><a href="https://github.com/dkaraush/tinyasr">TinyASR ↗</a></footer>
+</body>
+</html>
