@@ -1,0 +1,69 @@
+<!doctype html><html dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:v;src:url(vazir.ttf)}
+*{box-sizing:border-box}
+html{background:transparent}
+body{margin:0;background:#101e36f5;color:white;font:14px v;border-radius:20px;overflow:hidden;border:1px solid #879eb955;height:100vh;height:100dvh;display:flex;flex-direction:column}
+header,footer{display:flex;align-items:center;text-align:center;gap:6px}
+header{height:46px;color:#99f2df}
+strong{flex:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{user-select:none;-webkit-user-select:none;color:white;background:transparent;font:inherit;border:0;height:44px;min-width:44px}
+header button{font:23px sans-serif}
+#caption{flex:1;min-height:0;overflow:auto;line-height:1.75;font-size:18px;padding:0 15px;overflow-wrap:anywhere}
+#caption span{color:#bcfff1}
+footer{padding:5px 10px 9px}
+footer button{height:40px;border-radius:12px;background:#293f5d;flex:1}
+#copy{background:#88ecd7;color:#10243f;font-weight:bold}
+#stop{color:#ffb5bd}
+button:disabled{opacity:.5}
+body{background:#101b30fa;border-color:#516279}
+#bar{display:none}
+body.mini{border-radius:26px}
+body.mini header,body.mini footer,body.mini #caption{display:none}
+body.mini #bar{display:flex;align-items:center;height:100%;padding:0}
+#expand{flex:1;display:flex;align-items:center;gap:6px;min-width:0;height:100%;padding:0 1px}
+#preview{font-size:14px;line-height:24px;text-align:start;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1}
+body.lines #preview{height:48px;white-space:normal;overflow-wrap:anywhere;font-size:15px}
+#signal{display:grid;place-items:center;gap:2px;color:#90f4df}
+#code{font:600 13px/15px sans-serif;letter-spacing:.5px}
+#pulse{display:flex;align-items:center;justify-content:center;gap:2px;min-width:30px;height:19px}
+#pulse i{width:3px;height:7px;border-radius:3px;background:#84efd9}
+#pulse i:nth-child(2){height:16px;animation-delay:-.35s}
+#pulse i:nth-child(3){height:11px;animation-delay:-.55s}
+.listening #pulse i{animation:wave .7s ease-in-out infinite alternate}
+@keyframes wave{to{transform:scaleY(.45)}}
+#quickClose{display:grid;place-items:center;width:46px;height:46px;padding:0;color:#e3edf8}
+#quickClose svg{pointer-events:none}
+#quickStop{display:grid;place-items:center;width:46px;height:46px;padding:0}
+#quickStop:before{content:'';border-radius:3px;width:11px;height:11px;background:#ff8494;box-shadow:0 0 0 9px #492c40}
+#quickStop:disabled:before{background:#91a7be;box-shadow:none}
+.typing #preview:after,.typing #caption:after{content:'';display:inline-block;width:2px;height:1.04em;margin-inline-start:3px;vertical-align:middle;border-radius:2px;background:#80f5d6;animation:caret .95s steps(2) infinite}
+@keyframes caret{50%{opacity:.15}}
+@media(prefers-reduced-motion:reduce){.typing #preview:after,.typing #caption:after,.listening #pulse i{animation:none}}
+#quickCopy{display:none}
+body.lines.typing #quickCopy{display:block;width:68px;min-width:68px;background:#244845;color:#a6fbe8;font-size:12px;font-weight:bold;line-height:17px;border-radius:13px;padding:2px}
+#summary{display:flex;justify-content:space-between;align-items:center;margin:0 12px 4px;color:#b1c7de;font-size:12px}
+#latest{height:34px;color:#88ecd7;font-size:12px}
+body.mini #summary{display:none}
+#copy{flex:1.55}
+#caption{overflow-anchor:none}
+</style>
+<body class="mini">
+<div id="bar"><button id="quickClose" onclick="Panel.close()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M6 6l12 12M6 18L18 6"/></svg></button><button id="expand" onclick="expand()"><span id="signal"><span id="pulse"><i></i><i></i><i></i></span><b id="code" dir="ltr"></b></span><span id="preview" dir="auto"></span></button><button id="quickCopy"></button><button id="quickStop"></button></div>
+<header><button id="size">−</button><strong id="title"></strong><button id="close" onclick="Panel.close()">×</button></header>
+<div id="caption" dir="auto"></div>
+<div id="summary"><span id="words"></span><button id="latest"></button></div>
+<footer><button id="copy" disabled></button><button id="stop"></button></footer>
+<style>#signal,#title{app-region:drag;-webkit-app-region:drag;cursor:move}button{cursor:pointer}#signal{padding:8px}body{background:linear-gradient(120deg,#132642,#0c192e);border-color:#61748f}
+#bar{padding:0 6px!important;gap:6px}
+#preview{font-size:16px;padding-inline:6px}
+#signal{border-radius:13px;background:#203750;min-width:45px}
+#quickClose,#quickStop{border-radius:50%}
+#quickClose:hover,#close:hover,#size:hover,#quickStop:hover{background:#ffffff20}
+#quickCopy:hover,#copy:hover,#latest:hover,#stop:hover{filter:brightness(1.35)}
+#quickCopy{margin-inline:4px}
+#caption{padding:4px 20px}
+footer{padding:8px 14px 14px}
+#copy{color:#a6fbe8;background:#1d474b}
+#stop{background:#492c40}
+</style><script src="desktop.js"></script><script src="live.js"></script><script src="panel.js"></script></html>

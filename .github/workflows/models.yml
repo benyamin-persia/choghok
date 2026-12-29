@@ -13,6 +13,7 @@ jobs:
         with:
           repository: dkaraush/tinyasr
           ref: 39021c5372df3d311c9968583c60331e03ab097b
-          path: upstream
+          path: Android/upstream
           persist-credentials: false
       - run: node bench/smoke.cjs
+        working-directory: Android
