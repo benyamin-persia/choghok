@@ -1,4 +1,4 @@
-import {sample} from './sample.js?v=2';
+import {sample} from './sample.js?v=3';
 const lang=document.documentElement.lang, fa=lang==='fa';
 const clip=sample(fa?'shahnameh':'kennedy');
 const labels={en:['Play sample','Pause'],fa:['پخش نمونه','مکث'],ar:['تشغيل المثال','إيقاف مؤقت'],ru:['Слушать пример','Пауза'],tr:['Örneği dinle','Duraklat']}[lang];
@@ -23,12 +23,11 @@ function updateText(){
  if(state.playing!==wasPlaying)updatePlay();
  $('transcript').textContent=state.text||((state.time||state.playing)?state.full.split(' ').slice(-4).join(' '):'');
  $('transcript').lang=fa?'fa':'en'; $('transcript').dir=fa?'rtl':'ltr';
- $('timer').textContent='0:'+String(Math.floor(state.duration-state.time)).padStart(2,'0');
+ $('timer').textContent='0:'+String(Math.max(0,Math.ceil(state.duration-state.time))).padStart(2,'0');
  bars.forEach((el,i)=>el.classList.toggle('played',i<state.progress*bars.length));
 }
 const caption=document.querySelector('.caption strong');
 const initialCaption=caption.textContent;
-clip.audio.addEventListener('loadexcerpt',()=>{caption.textContent='در حال دریافت…'});
 clip.audio.addEventListener('playing',()=>{caption.textContent=initialCaption});
 clip.audio.addEventListener('sampleerror',()=>{
  caption.textContent={en:'Try again',fa:'تلاش دوباره',ar:'حاول مجددًا',tr:'Yeniden dene',ru:'Повторить'}[lang];
@@ -53,7 +52,7 @@ redirectGallery();
 function fallback(){
  document.body.classList.add('still');
 }
-import('./scene.js?v=2').then(async ({studio})=>{
+import('./scene.js?v=3').then(async ({studio})=>{
  if(fa)await document.fonts.load('700 66px V');
  studio($('art'),clip,reduced);
 }).catch(fallback);
