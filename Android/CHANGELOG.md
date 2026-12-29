@@ -2,9 +2,9 @@
 
 [فارسی](CHANGELOG.fa.md)
 
-<details open><summary>Version 1.4</summary>
+<details open><summary>Version 1.4.1</summary>
 
-- At launch, Choghok checks GitHub for stable Android releases in the background. Choose **Download** to open the new APK in your browser or **Later** to dismiss. Installed languages work offline.
+- At launch, Choghok checks choghok.fun for stable Android releases in the background. Choose **Download** to open the new APK in your browser or **Later** to dismiss. Installed languages work offline.
 - The smaller APK still includes Persian. The guide recommends opening the original recording for important meetings.
 
 </details>

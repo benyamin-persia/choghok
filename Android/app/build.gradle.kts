@@ -6,8 +6,8 @@ android {
         applicationId = "ir.choghokvoice.app"
         minSdk = 28
         targetSdk = 37
-        versionCode = 9
-        versionName = "1.4"
+        versionCode = 10
+        versionName = "1.4.1"
     }
     val bundle = providers.gradleProperty("bundleLanguages").orNull ?: "fa"
     if (bundle in listOf("bilingual","standard","extended")) sourceSets.getByName("main").assets.srcDir("src/english/assets")
