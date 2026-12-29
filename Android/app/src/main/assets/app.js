@@ -182,7 +182,33 @@ function preferences(){
  $('recordTitle').textContent=t('اگه از برنامه خارج بشم چی می‌شه؟','Can I switch apps?');
  $('recordHelp').textContent=t('ضبط معمولی با خروج از چغک متوقف می‌شه. برای زیرنویس از «صدای گوشی» و برای نوشتن پیام از «تایپ شناور» استفاده کن. موقع تایپ، عوض کردن کادر ضبط رو متوقف می‌کنه.','Regular recording stops when you leave Choghok. Use Device audio for captions or Voice typing to dictate a message. Switching fields stops dictation.');
  $('aboutTitle').textContent=t('درباره چغک','About Choghok');
- $('about').textContent=t('چغک ۱٫۴','Choghok 1.4')+'\nTinyASR · GPL-3.0-or-later\nVazirmatn · OFL 1.1\ngithub.com/ohmydevops/choghok';
+ $('accessTitle').textContent=t('چغک چه مجوزهایی می‌خواد و چرا؟','Which permissions does Choghok need and why?');
+ const access=t([
+  ['میکروفون','برای ضبط و تایپ صوتی. اندروید برای صدای گوشی هم این مجوز رو می‌خواد.'],
+  ['اشتراک صفحه','برای زیرنویس، فقط صدای ویدیو گرفته می‌شه. تصویر ضبط نمی‌شه.'],
+  ['نمایش روی برنامه‌ها','برای دیدن نوار زیرنویس روی ویدیو.'],
+  ['دسترس‌پذیری','برای تایپ شناور در کادر فعال. توی کادر رمز عبور کار نمی‌کنه.'],
+  ['سرویس پیش‌زمینه','برای ادامهٔ زیرنویس و تایپ در برنامه‌های دیگه.'],
+  ['فایل‌ها','برای تبدیل، فقط فایلی رو که انتخاب می‌کنی باز می‌کنه.'],
+  ['اینترنت و وضعیت اتصال','برای بررسی نسخهٔ جدید و دانلود زبان‌ها. صدا و متن برای تبدیل از گوشی خارج نمی‌شن.']
+ ],[
+  ['Microphone','For recording and voice typing. Android also requires this permission to capture playback audio.'],
+  ['Screen sharing','For live captions, Choghok captures playback audio only. It does not record screen images.'],
+  ['Display over other apps','Shows the caption bar over your video.'],
+  ['Accessibility','Only for voice typing. It shows the Choghok button and inserts speech into the active field. Password fields are excluded.'],
+  ['Foreground service','Keeps captions or voice typing running while you use another app.'],
+  ['Files','Choghok opens only the file you select for transcription.'],
+  ['Internet and network status','For update checks and language downloads. Transcription keeps audio and text on your device.']
+ ]);
+ $('accessList').replaceChildren(...access.map(([name,reason])=>{
+  const p=document.createElement('p'),label=document.createElement('strong');
+  label.textContent=name;p.append(label,' ',reason);return p;
+ }));
+ $('sourceNote').textContent=t('چغک متن‌بازه. برای اطمینان می‌تونی کد همین نسخه رو بخونی.','Choghok is open source. You can check how this version uses each permission.');
+ $('sourceCode').textContent=t('دیدن کد اندروید در گیت‌هاب ↗','View Android source on GitHub ↗');
+ $('permissions').ontoggle=e=>{if(e.target.open)e.target.scrollIntoView({block:'start'})};
+ const version=App.versionName();
+ $('about').textContent=t('چغک '+version.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]).replaceAll('.','٫'),'Choghok '+version)+'\nTinyASR · GPL-3.0-or-later\nVazirmatn · OFL 1.1\ngithub.com/ohmydevops/choghok';
  $('done').textContent=t('انجام شد','Done');
  $('interface').disabled=busy;
 }

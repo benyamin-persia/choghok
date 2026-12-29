@@ -149,19 +149,15 @@ class MainActivity : Activity() {
             pageReady = true
             checkRelease()
         }
-        @JavascriptInterface fun downloadRelease() = runOnUiThread {
-            val url = releases.download ?: return@runOnUiThread
+        @JavascriptInterface fun versionName() = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+        @JavascriptInterface fun sourceCode() = browse("https://github.com/ohmydevops/choghok/tree/v${versionName()}/Android")
+        @JavascriptInterface fun website() = browse("https://choghok.fun/")
+        @JavascriptInterface fun downloadRelease() { releases.download?.let { browse(it) } }
+        private fun browse(url: String) = runOnUiThread {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
             } catch (_: ActivityNotFoundException) {
-                js("statusText(t('مرورگری پیدا نشد','No browser found'))")
-            }
-        }
-        @JavascriptInterface fun website()=runOnUiThread{
-            try{
-                startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://choghok.fun/")))
-            }catch(_:ActivityNotFoundException){
-                js("statusText(t('مرورگری پیدا نشد','No browser found'))")
+                android.widget.Toast.makeText(this@MainActivity, "مرورگری پیدا نشد · No browser found", android.widget.Toast.LENGTH_SHORT).show()
             }
         }
         @JavascriptInterface fun typingSupported()=android.os.Build.VERSION.SDK_INT>=33

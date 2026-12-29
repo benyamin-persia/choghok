@@ -92,6 +92,9 @@ summary::after{content:"+";font-size:20px;color:var(--main);line-height:1}
 details[open] summary::after{content:"−"}
 details[open] summary{color:var(--main)}
 #about{direction:ltr;text-align:center}
+#accessList p,#sourceNote{line-height:1.75;padding-bottom:10px}
+#accessList strong{color:var(--ink);margin-inline-end:.3em}
+#sourceCode{display:block;margin:0 14px 14px;padding:11px 14px;min-height:44px;font-size:14px}
 textarea{font-size:17px}
 
 button,summary,select,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -210,6 +213,9 @@ button{user-select:none;-webkit-user-select:none}
 <details><summary id="helpTitle"></summary><p id="help"></p></details>
 <details><summary id="limitsTitle"></summary><p id="limits"></p></details>
 <details><summary id="privacyTitle"></summary><p id="privacy"></p></details>
+<details id="permissions"><summary id="accessTitle"></summary>
+<p id="sourceNote"></p>
+<button type="button" id="sourceCode" onclick="App.sourceCode()"></button><div id="accessList"></div></details>
 <details><summary id="recordTitle"></summary><p id="recordHelp"></p></details>
 <details><summary id="aboutTitle"></summary><p id="about"></p>
 <button type="button" dir="ltr" onclick="App.website()" style="display:block;margin:8px auto;padding:10px 18px">choghok.fun ↗</button></details>
