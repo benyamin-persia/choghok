@@ -1,27 +1,13 @@
 <h1 align="center">Choghok</h1>
-<p align="center">Record or open a file, then copy the transcript or save it as a PDF or Word document.</p>
 <p align="center">
-  <a href="https://github.com/ohmydevops/choghok/releases/download/v1.2/Choghok-1.2.apk"><img alt="Download APK v1.2" src="https://img.shields.io/badge/Download_APK-v1.2-1859ce?style=for-the-badge&amp;logo=android&amp;logoColor=white"></a>
-</p>
-<p align="center">Android 9+ · 44.0 MiB · <a href="https://github.com/ohmydevops/choghok/releases/latest">Release notes</a></p>
-
-<p align="center"><img width="100%" src="docs/choghok.svg" alt="You speak. Choghok writes. On-device speech to text for Android in 73 languages."></p>
-
-<details>
-<summary>View Android screenshots from 1.0</summary>
-
-<p align="center">
-  <img width="30%" src="docs/en.png" alt="Record speech or open an audio or video file">
-  &nbsp;
-  <img width="30%" src="docs/settings.png" alt="Language and appearance settings">
-  &nbsp;
-  <img width="30%" src="docs/lang.png" alt="Search and download speech languages">
+  Offline transcription · PDF and Word export &nbsp;·&nbsp; Android&nbsp;9+ &nbsp;·&nbsp; 44&nbsp;MiB &nbsp;·&nbsp; <a href="https://github.com/ohmydevops/choghok/releases/latest">Release&nbsp;notes</a> &nbsp;
+  <a href="https://github.com/ohmydevops/choghok/releases/download/v1.2/Choghok-1.2.apk"><img align="middle" alt="Download APK v1.2" src="https://img.shields.io/badge/Download_APK-v1.2-1859ce?style=flat&amp;logo=android&amp;logoColor=white"></a>
 </p>
 
-</details>
+<p align="center"><img width="100%" src="docs/choghok.svg" alt="You speak. Choghok writes. Transcribe speech, audio and video in 73 languages."></p>
 
 <details>
-<summary>View Choghok 1.2 screenshots</summary>
+<summary>Screenshots</summary>
 
 <p align="center">
   <img width="30%" src="docs/1.2/home.png" alt="Choghok home screen in Persian">
