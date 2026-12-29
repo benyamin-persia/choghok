@@ -9,7 +9,10 @@
 </p>
 <p align="center"><a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.2.0/Choghok-Portable-x64.zip">ویندوز پرتابل</a> · <a href="https://github.com/ohmydevops/choghok/releases">همهٔ نسخه‌ها</a></p>
 
-<p align="center"><img alt="متن پیاده‌شده در ویندوز" src="docs/sample-fa.png" width="74%"> <img alt="صفحهٔ ضبط صدا در اندروید" src="docs/android-fa.png" width="24%"></p>
+<table align="center">
+  <tr><td align="center"><a href="https://ohmydevops.github.io/choghok/sample-fa.png"><img alt="متن پیاده‌شده در ویندوز" src="docs/sample-fa.png" width="73%"></a> <a href="https://ohmydevops.github.io/choghok/android-fa.png"><img alt="صفحهٔ ضبط صدا در اندروید" src="docs/android-fa.png" width="23.7%"></a></td></tr>
+  <tr><th align="center">نمایش در اندازهٔ اصلی · <a href="https://ohmydevops.github.io/choghok/sample-fa.png">ویندوز</a> &nbsp; · &nbsp; <a href="https://ohmydevops.github.io/choghok/android-fa.png">اندروید</a></th></tr>
+</table>
 
 <details dir="rtl">
 <summary>اسکرین‌شات‌های بیشتر</summary>

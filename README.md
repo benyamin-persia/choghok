@@ -9,7 +9,10 @@
 </p>
 <p align="center"><a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.2.0/Choghok-Portable-x64.zip">Portable Windows ZIP</a> · <a href="https://github.com/ohmydevops/choghok/releases">All releases</a></p>
 
-<p align="center"><img alt="Transcribed recording on Windows" src="docs/sample-en.png" width="74%"> <img alt="Voice recorder on Android" src="docs/android-app.png" width="24%"></p>
+<table align="center">
+  <tr><td align="center"><a href="https://ohmydevops.github.io/choghok/sample-en.png"><img alt="Transcribed recording on Windows" src="docs/sample-en.png" width="73%"></a> <a href="https://ohmydevops.github.io/choghok/android-app.png"><img alt="Voice recorder on Android" src="docs/android-app.png" width="23.7%"></a></td></tr>
+  <tr><th align="center">View full size · <a href="https://ohmydevops.github.io/choghok/sample-en.png">Windows</a> &nbsp; · &nbsp; <a href="https://ohmydevops.github.io/choghok/android-app.png">Android</a></th></tr>
+</table>
 
 <details>
 <summary>More screenshots</summary>

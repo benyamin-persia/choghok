@@ -10,10 +10,22 @@ document.addEventListener('keydown', e => {
   }
 });
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+// Only cover pending artwork. Cached images and text are visible immediately.
+for (const img of document.querySelectorAll('#perch, .gallery img')) {
+  if (img.complete) continue;
+  const frame = img.parentElement;
+  const reveal = () => frame.classList.remove('loading-art');
+  frame.classList.add('loading-art');
+  img.addEventListener('load', reveal, {once:true});
+  img.addEventListener('error', reveal, {once:true});
+}
 // Keep a static image if the SVG cannot be loaded inline.
 fetch($('perch').src).then(r=>r.text()).then(text=>{
   const svg=new DOMParser().parseFromString(text,'image/svg+xml').documentElement;
-  if(svg.localName==='svg')$('perch').replaceWith(document.importNode(svg,true));
+  if(svg.localName==='svg'){
+    $('perch').replaceWith(document.importNode(svg,true));
+    $('sing').classList.remove('loading-art');
+  }
 }).catch(()=>{});
 const wave=document.querySelector('.wave');
 [10,25,45,28,62,94,53,30,70,40,15].forEach((height,index)=>{
