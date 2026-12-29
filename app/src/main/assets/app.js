@@ -11,7 +11,6 @@ const isEnglish=mode=>mode==='auto'?App.systemLanguage()!=='fa':mode==='en';
 let en=isEnglish(App.setting('ui')), live=false, busy=false, worker=null, seq=0, total=0, start=0, text='', last=null, wasLive=false;
 const t=(fa,eng)=>en?eng:fa;
 function statusText(s){$('state').textContent=s}
-function toggle(){en=!en;save('ui',en?'en':'fa');render()}
 let originKind='';
 function showSource(name){
  $('source').hidden=!originKind;
@@ -19,20 +18,34 @@ function showSource(name){
  $('origin').textContent=name;
  $('origin').title=name;
 }
+let deviceMode=false;
+function openFloat(device){
+ deviceMode=device;
+ showExample(device);
+ $('floatStart').textContent=t('ادامه','Continue');
+ $('floatCancel').textContent=t('لغو','Cancel');
+ $('floatHelp').showModal();
+}
 function render(){
+ $('floatHeading').textContent=t('متن زنده روی برنامه‌های دیگر','Live text over other apps');
+ $('deviceLabel').textContent=t('صدای گوشی','Device audio');
+ $('deviceHint').textContent=t('ویدیو، پادکست و ویس','Videos & podcasts');
+ $('micLabel').textContent=t('میکروفون','Microphone');
+ $('micHint').textContent=t('حرف بزن و متن را کپی کن','Speak and copy text');
  populateLanguages();
  showSource($('origin').textContent);
  document.documentElement.dir=t('rtl','ltr');document.documentElement.lang=t('fa','en');
- document.querySelector('h1').textContent=t('چُغُک','Choghok');
- $('ui').textContent=t('English','فارسی');
- const titles=document.querySelectorAll('b');
- lang.setAttribute('aria-label',t('زبان گفتار','Speech language'));titles[0].textContent=t('زبان گفتار','Speech language');titles[1].textContent=t('متن گفتار','Transcript');
+ document.querySelector('h1').textContent=t('چغک','Choghok');
+ $('learn').textContent=t('آموزش استفاده از چغک','How to use Choghok');
+ $('choose').ariaLabel=t('انتخاب زبان گفتار','Select speech language');
+ $('transcriptTitle').textContent=t('متن گفتار','Transcript');
  $('audio').lastChild.textContent=t(' فایل صوتی',' Audio file');
  $('video').lastChild.textContent=t(' ویدیو',' Video');
+ $('saveText').textContent=t('ذخیره','Save');
  $('share').textContent=t('ارسال','Share');$('copy').textContent=t('کپی','Copy');
  $('cancel').textContent=t('لغو','Cancel');
  out.placeholder=t('متن رو اینجا می‌بینی…','Your transcript will appear here…');
- statusText(t('برای شروع، ضبط کن یا یه فایل انتخاب کن.','Start recording or choose a file.'));
+ statusText('');
  controls();counts();metrics();preferences();
 }
 function pdfResult(ok){
@@ -41,17 +54,21 @@ function pdfResult(ok){
 function counts(){
  const n=out.value.trim()?out.value.trim().split(/\s+/).length:0;
  $('count').textContent=n?n.toLocaleString(t('fa','en'))+t(' واژه',n===1?' word':' words'):'';
- for(const id of ['pdf','docx'])$(id).disabled=busy||!n; $('share').disabled=$('copy').disabled=!n;
+ $('saveText').disabled=busy||!n; $('share').disabled=$('copy').disabled=!n;
 }
 function controls(){
+ out.hidden=busy&&wasLive;
+ $('typing').hidden=!out.hidden;
+ $('floatOptions').hidden=busy;
+
  $('mic').classList.toggle('busy',busy);if(!live)level(0);
  $('label').textContent=live?t('توقف ضبط','Stop recording'):busy?t('در حال تبدیل…','Transcribing…'):t('شروع ضبط','Tap to record');
  $('mic').classList.toggle('live',live);$('mic').disabled=busy&&!live;
  $('cancel').hidden=!busy;
- for(const id of ['audio','video','lang','ui','choose'])$(id).disabled=busy;
+ for(const id of ['audio','video','lang','choose','learn'])$(id).disabled=busy;
 }
 function stopped(){App.stop();live=false;controls();statusText(t('در حال تکمیل متن…','Finishing…'))}
-function release(){seq++;worker?.terminate();worker=null;busy=live=false;App.cancel();controls();counts()}
+function release(){clearTimeout($('typing').typingTimer);seq++;worker?.terminate();worker=null;busy=live=false;App.cancel();controls();counts();out.scrollTop=out.scrollHeight}
 function fail(s){release();statusText(s);if(test)App.report('ERROR '+s)}
 function metrics(){
  $('metric').textContent=!last?'':t('صدا ','Audio ')+last.audio.toFixed(1)+t(' ثانیه · زمان ','s · Elapsed ')+last.elapsed.toFixed(2)+t(' ثانیه','s')+(wasLive?'':' · '+(last.audio/last.elapsed).toFixed(1)+'×');
@@ -64,41 +81,41 @@ function next(id){
  const pcm=Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
  total+=pcm.byteLength/32000;
  worker.postMessage({pcm},[pcm]);
- statusText((live?t('در حال شنیدن','Listening'):t('در حال تبدیل','Transcribing'))+' · '+total.toFixed(1)+t(' ثانیه','s'));
+ if(!wasLive||live)statusText((live?t('در حال شنیدن','Listening'):t('در حال تبدیل','Transcribing'))+' · '+total.toFixed(1)+t(' ثانیه','s'));
 }
-function words(a){return (a||[]).map(w=>(w.join?'':' ')+w.text).join('')}
 async function begin(mic,kind){
+ $('typing').replaceChildren();
  originKind=kind;showSource('');
  const id=++seq;busy=true;wasLive=live=mic;start=performance.now();total=0;last=null;text=out.value='';metrics();controls();counts();
  statusText(t('در حال آماده‌سازی…','Preparing…'));
  const code=lang.value;
  const model=packFor(code);
- const asset=async name=>{const r=await fetch(name);if(!r.ok)throw Error(name);return r.arrayBuffer()};
+ const state=new Transcript();
+ let partialUpdates=0;
  try{
- const [wasm,vad,buf,source]=await Promise.all(['tinyasr.wasm','silero_vad.onnx.pack',model+'.tzf.pack','engine.js'].map(asset));
+ const [wasm,vad,buf,source]=await recognitionAssets(model);
  if(seq!==id)return;
- const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
- worker=new Worker(url);URL.revokeObjectURL(url);
+ worker=makeWorker(source);
  const error=e=>{if(seq===id){if(test)App.report(String(e));fail(t('اجرای مدل ناموفق بود.','Could not start the model.'))}};
  worker.onerror=e=>error(e.message);
  worker.onmessage=({data:m})=>{
   if(seq!==id)return;
   if(m.error)return error(m.error);
-  if(m.ev){
-   let partial='';
-   for(const e of m.ev){
-    if(e.type==='commit')text+=words(e.words);
-    if(e.type==='replace')text=words(e.words);
-    if(e.type==='partial')partial=words(e.open)+words(e.tail);
+  if(m.ev?.length){
+   out.value=state.update(m.ev);
+   text=state.committed;
+   if(mic){
+    drawLive($('typing'),state);
+    if(state.draft.trim())partialUpdates++;
    }
-   out.value=(text+partial).trim();counts();out.scrollTop=out.scrollHeight;
+   counts();out.scrollTop=out.scrollHeight;
   }
   if(m.next)next(id);
   if(m.done){
     last={audio:total,elapsed:(performance.now()-start)/1000,compute:m.compute/1000};
-    out.value=text.trim();metrics();release();
+    out.value=text.trim()||out.value;metrics();release();
     statusText(out.value?t('متن آماده است','Transcript ready'):t('گفتاری تشخیص داده نشد','No speech detected'));
-    if(test)App.report(JSON.stringify({...last,code,text:out.value}));
+    if(test)App.report(JSON.stringify({...last,code,partialUpdates,text:out.value}));
   }
  };
  worker.postMessage({wasm,vad,model:buf,lang:code,live:mic},[wasm,vad,buf]);
@@ -130,15 +147,15 @@ function preferences(){
  [t('خودکار','Auto'),t('روشن','Light'),t('تیره','Dark')].forEach((label,i)=>$('theme').options[i].text=label);
  $('theme').value=App.setting('theme')||'auto';
  $('helpTitle').textContent=t('چطور یه ویس رو به متن تبدیل کنم؟','How do I transcribe a voice message?');
- $('help').textContent=t('اول ویس رو روی گوشی ذخیره کن. زبان ویس رو انتخاب کن، بعد روی «فایل صوتی» بزن و ویس رو باز کن. برای فیلم هم همین کار رو با دکمهٔ «ویدیو» انجام بده.','Save the message to your phone. Choose the language you hear, tap Audio file and open the recording. For a movie, choose Video instead.');
+ $('help').textContent=t('اول ویس رو روی گوشی ذخیره کن. زبان ویس رو انتخاب کن، بعد روی «فایل صوتی» بزن و ویس رو باز کن. برای فیلم هم همین کار رو با دکمه «ویدیو» انجام بده.','Save the message to your phone. Choose the language you hear, tap Audio file and open the recording. For a movie, choose Video instead.');
  $('limitsTitle').textContent=t('چرا بعضی کلمه‌ها اشتباه نوشته می‌شن؟','Why are some words wrong?');
- $('limits').textContent=t('وقتی چند نفر هم‌زمان حرف می‌زنن یا صدای محیط بلنده، چُغُک ممکنه بعضی کلمه‌ها رو اشتباه بشنوه. اگه توی فایل به چند زبان حرف می‌زنن، زبانی رو انتخاب کن که بیشتر می‌شنوی.','Background noise and overlapping voices can make words hard to catch. If you hear several languages, choose the one spoken most.');
+ $('limits').textContent=t('وقتی چند نفر هم‌زمان حرف می‌زنن یا صدای محیط بلنده، چغک ممکنه بعضی کلمه‌ها رو اشتباه بشنوه. اگه توی فایل به چند زبان حرف می‌زنن، زبانی رو انتخاب کن که بیشتر می‌شنوی.','Background noise and overlapping voices can make words hard to catch. If you hear several languages, choose the one spoken most.');
  $('privacyTitle').textContent=t('متنم کجا ذخیره می‌شه؟','Where is my transcript saved?');
- $('privacy').textContent=t('متن فقط همین‌جا می‌مونه. قبل از بستن برنامه یا شروع کار بعدی، روی آیکون PDF یا ورد زیر متن بزن تا ذخیره‌اش کنی، یا با «ارسال» بفرستش به برنامهٔ یادداشت‌هات. صدا روی گوشی می‌مونه. اینترنت فقط برای دانلود زبان‌هاست.','The text stays on this screen. Before closing the app or starting again, tap a PDF or Word icon or tap Share to send it to your notes. Audio stays on your phone. Only language downloads use the internet.');
+ $('privacy').textContent=t('متن فقط همین‌جا می‌مونه. قبل از بستن برنامه یا شروع کار بعدی، روی «ذخیره» بزن و PDF یا Word را انتخاب کن، یا با «ارسال» بفرستش به برنامه یادداشت‌هات. صدا روی گوشی می‌مونه. اینترنت فقط برای دانلود زبان‌هاست.','The text stays on this screen. Before closing the app or starting again, tap Save and choose PDF or Word or tap Share to send it to your notes. Audio stays on your phone. Only language downloads use the internet.');
  $('recordTitle').textContent=t('اگه از برنامه خارج بشم چی می‌شه؟','Can I switch apps?');
- $('recordHelp').textContent=t('اگه در حال ضبط باشی، ضبط متوقف می‌شه. برای تبدیل فایل‌های طولانی هم بهتره چُغُک رو باز بذاری تا متن کامل بشه.','Leaving the app stops recording. For long files, keep Choghok open until the transcript is ready.');
- $('aboutTitle').textContent=t('دربارهٔ چُغُک','About Choghok');
- $('about').textContent=t('چُغُک ۱٫۰','Choghok 1.0')+'\nTinyASR · GPL-3.0-or-later\nVazirmatn · OFL 1.1\ngithub.com/ohmydevops/choghok';
+ $('recordHelp').textContent=t('ضبط عادی متوقف می‌شه. حالت شناور تا توقف یا بستن پنجره ادامه داره. برای تبدیل فایل‌های طولانی هم بهتره چغک رو باز بذاری تا متن کامل بشه.','Only floating sessions continue outside the app. For long files, keep Choghok open until the transcript is ready.');
+ $('aboutTitle').textContent=t('درباره چغک','About Choghok');
+ $('about').textContent=t('چغک ۱٫۲','Choghok 1.2')+'\nTinyASR · GPL-3.0-or-later\nVazirmatn · OFL 1.1\ngithub.com/ohmydevops/choghok';
  $('done').textContent=t('انجام شد','Done');
  $('interface').disabled=busy;
 }
@@ -161,7 +178,7 @@ function populateLanguages(){
  });
  lang.replaceChildren(...codes.map(code=>new Option(t(...labels[code]),code)));
  lang.value=current;
- $('choose').textContent=lang.selectedOptions[0].textContent;
+ $('choose').textContent=lang.selectedOptions[0].textContent+' · '+lang.value.split(/[-_]/)[0];
 }
 populateLanguages();
 $('findLang').oninput=paintLanguages;
@@ -169,7 +186,7 @@ const packFor=code=>packs[code][0];
 let target='',loading=false;
 function selectLanguage(code){
  lang.value=code;save('speech',code);
- $('choose').textContent=lang.selectedOptions[0].textContent;
+ $('choose').textContent=lang.selectedOptions[0].textContent+' · '+lang.value.split(/[-_]/)[0];
 }
 function openLanguages(){
  $('languageTitle').textContent=t('زبان گفتار','Speech language');
@@ -237,17 +254,16 @@ const preferred=App.setting('speech');
 selectLanguage(Object.hasOwn(packs,preferred)&&Models.installed(packFor(preferred))?preferred:'fa');
 render();if(test)App.fixture();
 
-let format='pdf';
-function openExport(ext){
- format=ext;
- $('exportTitle').textContent=t('فایل ','Export ')+({pdf:'PDF',docx:'Word'})[format];
+function openExport(){
+ $('exportTitle').textContent=t('ذخیره متن','Save transcript');
+ $('formatLabel').textContent=t('نوع فایل','File type');
  $('fileLabel').textContent=t('نام فایل','File name');
  $('fileClose').ariaLabel=t('بستن','Close');
  $('saveFile').textContent=t('ذخیره','Save');
  $('shareFile').textContent=t('ارسال فایل','Share file');
- $('filename').value=t('چُغُک','Choghok')+'-'+new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+ $('filename').value=t('چغک','Choghok')+'-'+new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
  $('files').showModal();
 }
 function createFile(share){
- $('files').close();App.export(out.value,en,format,$('filename').value,share);
+ $('files').close();App.export(out.value,en,$('format').value,$('filename').value,share);
 }

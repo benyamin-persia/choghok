@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm');
+const Transcript=vm.runInNewContext(fs.readFileSync('app/src/main/assets/live.js','utf8')+'\nTranscript');
+const state=new Transcript();
+const partial=text=>({type:'partial',open:[{text}],tail:[]});
+assert.equal(state.update([partial('سلام')]),'سلام');
+assert.equal(state.update([]),'سلام');
+assert.equal(state.update([partial('درود')]),'درود');
+assert.equal(state.update([{type:'commit',words:[{text:'درود'}]},partial('دنیا')]),'درود دنیا');
+assert.equal(state.update([{type:'commit',words:[{text:'دنیا'},{text:'!',join:true}]}]),'درود دنیا!');
+assert.equal(state.update([{type:'replace',words:[{text:'سلام'}]}]),'سلام');
+assert.equal(state.draft,'');
+console.log('Live transcript checks passed');

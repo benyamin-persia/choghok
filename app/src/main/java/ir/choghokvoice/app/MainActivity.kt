@@ -14,7 +14,8 @@ import android.webkit.*
 import android.widget.FrameLayout
 import java.io.*
 import java.util.concurrent.ArrayBlockingQueue
-import java.util.zip.GZIPInputStream
+import android.provider.Settings
+import android.media.projection.MediaProjectionManager
 import kotlin.concurrent.thread
 
 @Suppress("DEPRECATION")
@@ -25,8 +26,7 @@ class MainActivity : Activity() {
     private lateinit var root: FrameLayout
     @Volatile private var recording = false
     @Volatile private var input: Thread? = null
-    private val queue = ArrayBlockingQueue<String>(100)
-    private val origin = "https://local.invalid/"
+    private val queue = ArrayBlockingQueue<String>(300)
     @Volatile private var fixture = false
     private fun dark() = when(prefs.getString("theme","auto")){
         "dark" -> true
@@ -50,6 +50,8 @@ class MainActivity : Activity() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        androidx.core.content.ContextCompat.registerReceiver(this,panelReady,
+            IntentFilter(FloatingService.READY),androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
         if(android.os.Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
         root = FrameLayout(this)
         web = WebView(this)
@@ -66,25 +68,7 @@ class MainActivity : Activity() {
         }
         web.addJavascriptInterface(store,"Models")
         web.addJavascriptInterface(Bridge(),"App")
-        web.webViewClient = object: WebViewClient(){
-            override fun shouldOverrideUrlLoading(v: WebView,r: WebResourceRequest)=true
-            override fun shouldInterceptRequest(v: WebView,r: WebResourceRequest):WebResourceResponse {
-                val file=r.url.lastPathSegment.orEmpty()
-                return try {
-                    if(!r.url.toString().startsWith(origin)||!file.matches(Regex("[a-z0-9._-]+"))) throw IOException()
-                    val raw=store.open(file)
-                    val stream=if(file.endsWith(".pack")) GZIPInputStream(raw,65536) else raw
-                    val mime=when(file.substringAfterLast('.')){
-                        "html" -> "text/html"
-                        "js" -> "application/javascript"
-                        "ttf" -> "font/ttf"
-                        "svg" -> "image/svg+xml"
-                        else -> "application/octet-stream"
-                    }
-                    WebResourceResponse(mime,if(mime.startsWith("text"))"UTF-8" else null,stream)
-                }catch(e: IOException){WebResourceResponse("text/plain","UTF-8",404,"Missing",null,null)}
-            }
-        }
+        web.webViewClient = localAssets(store)
         setContentView(root)
         if(android.os.Build.VERSION.SDK_INT>=33){
             onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT){closePanel()}
@@ -110,7 +94,47 @@ class MainActivity : Activity() {
         "theme" to setOf("light","dark","auto")
     )
     }
+    private val panelReady=object:BroadcastReceiver(){
+        override fun onReceive(context:Context,intent:Intent){
+            if(isTaskRoot && !isFinishing)moveTaskToBack(true)
+        }
+    }
+    private var floating:Intent? = null
+    private fun denied(){
+        floating=null
+        js("statusText(t('مجوز لازم داده نشد یا شروع ممکن نیست','Permission denied or unavailable'))")
+    }
+    private fun advanceFloat(){
+        val request=floating?:return
+        try{
+            when{
+                !Settings.canDrawOverlays(this)->startActivityForResult(
+                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:$packageName")),5)
+                checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED->
+                    requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO),6)
+                request.getBooleanExtra("device",false) && !request.hasExtra("projection")->
+                    startActivityForResult(getSystemService(MediaProjectionManager::class.java).createScreenCaptureIntent(),7)
+                else->{
+                    startForegroundService(request)
+                    floating=null
+                    js("statusText(t('برای نمایش متن کامل، نوار را لمس کنید','Tap the bar to view the full text'))")
+                }
+            }
+        }catch(_:RuntimeException){denied()}
+    }
+
     inner class Bridge {
+        @JavascriptInterface fun overlay(device:Boolean,english:Boolean,code:String,model:String)=runOnUiThread{
+            if(device && android.os.Build.VERSION.SDK_INT<29){
+                js("statusText(t('صدای گوشی به اندروید ۱۰ یا بالاتر نیاز دارد','Device audio requires Android 10 or later'))")
+            }else if(FloatingService.active || recording){
+                js("statusText(t('اول پنجره یا ضبط قبلی را ببندید','Close the current window or recording first'))")
+            }else if(code in store.codes && store.installed(model)){
+                floating=Intent(this@MainActivity,FloatingService::class.java).putExtra("device",device)
+                    .putExtra("english",english).putExtra("code",code).putExtra("model",model)
+                advanceFloat()
+            }
+        }
         @JavascriptInterface fun setting(key:String): String = prefs.getString(key,"").orEmpty()
         @JavascriptInterface fun save(key:String, value:String): Boolean {
             if(validOptions[key]?.contains(value)!=true)return false
@@ -183,11 +207,26 @@ class MainActivity : Activity() {
     }
     override fun onRequestPermissionsResult(code:Int,p:Array<out String>,g:IntArray){
         super.onRequestPermissionsResult(code,p,g)
-        if(g.firstOrNull()==PackageManager.PERMISSION_GRANTED)start(null)
+        if(code==6){
+            if(g.firstOrNull()==PackageManager.PERMISSION_GRANTED)advanceFloat() else denied()
+            return
+        }
+        if(code==1 && g.firstOrNull()==PackageManager.PERMISSION_GRANTED)start(null)
         else js("statusText(t('دسترسی میکروفون را فعال کنید','Allow microphone access to record'))")
     }
     override fun onActivityResult(code:Int,result:Int,data:Intent?){
         super.onActivityResult(code,result,data)
+        if(code==5){
+            if(Settings.canDrawOverlays(this))advanceFloat() else denied()
+            return
+        }
+        if(code==7){
+            if(result==RESULT_OK && data!=null){
+                floating?.putExtra("projection",data)
+                advanceFloat()
+            }else denied()
+            return
+        }
         if(code==4){
             val uri=data?.data
             if(result==RESULT_OK && uri!=null)store.begin(importKey,uri)
@@ -220,11 +259,16 @@ class MainActivity : Activity() {
         runOnUiThread{web.keepScreenOn=false}
     }
     private fun start(uri:Uri?){
+        if(uri==null && FloatingService.active){
+            js("statusText(t('ابتدا پنجره شناور را ببندید','Close the floating window first'))")
+            return
+        }
         halt()
         recording=uri==null
         web.keepScreenOn=true
         val kind=if(uri==null)"mic" else if(videoPicked)"video" else "audio"
-        js("begin($recording,'$kind')")
+        val liveInput=recording || (fixture && intent.getBooleanExtra("streamFixture",false))
+        js("begin($liveInput,'$kind')")
         input=thread(start=false,name="AudioInput"){
             try {
                 if(uri==null)record() else {
@@ -271,5 +315,5 @@ class MainActivity : Activity() {
         super.onStop()
         if(recording){recording=false;js("stopped()")}
     }
-    override fun onDestroy(){store.cancel();halt();web.destroy();super.onDestroy()}
+    override fun onDestroy(){unregisterReceiver(panelReady);store.cancel();halt();web.destroy();super.onDestroy()}
 }

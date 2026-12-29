@@ -48,7 +48,7 @@ internal object TranscriptPdf {
                 val c=page.canvas
                 val top=layout.getLineTop(first)
                 val bottom=layout.getLineBottom((starts.getOrNull(index+1)?:layout.lineCount)-1)
-                c.drawText(if(english)"Choghok" else "چُغُک",if(english)45f else 550f,48f,heading)
+                c.drawText(if(english)"Choghok" else "چغک",if(english)45f else 550f,48f,heading)
                 c.drawLine(45f,64f,550f,64f,rule)
                 c.save()
                 c.translate(inset.toFloat(),81f)

@@ -6,7 +6,13 @@ An on-device dictation and media transcription app for Android. Persian and Engl
 
 Use JDK 17+ (tested with Android Studio JBR), Android SDK 37.0 and build tools 36.0.0. Set ANDROID_HOME or create a local.properties with sdk.dir. Build with ./gradlew assembleDebug or gradlew.bat assembleDebug. Minimum Android API 28. Use an updated Android System WebView with WebAssembly support. Only Persian is bundled by default. The language picker downloads optional packs once over HTTPS and verifies their SHA-256 before installation. Shared languages use one file. Use clean assembleDebug with -PbundleLanguages=bilingual (adds English/Russian/Ukrainian), standard (also Turkish/Azerbaijani/Arabic), or extended (also French/German/Spanish/Italian/Portuguese).
 
-Kotlin manages the Android lifecycle, microphone and picker. Decoder.java reads the first audio track via Android MediaCodec and converts it to 16 kHz mono. The local HTML/JS interface runs a single-threaded TinyASR WebAssembly worker. No remote pages are loaded. The 1.0 build expects the app to stay in the foreground. Do not rely on it for long background recordings. Actual file support depends on device codecs.
+Kotlin manages the Android lifecycle, microphone and picker. Decoder.java reads the first audio track via Android MediaCodec and converts it to 16 kHz mono. The local HTML/JS interface runs a single-threaded TinyASR WebAssembly worker. No remote pages are loaded. The main microphone session ends when the activity stops. Floating dictation and device captions use an explicit foreground service with an overlay, a stop control and a notification. Closing the window discards its text. Copy before closing. Screen off stops capture. Android 10+ playback capture needs fresh projection consent and works only for eligible media. No virtual display is created. Actual file support depends on device codecs.
+
+## Live regression checks
+
+Run node bench/live.cjs for partial and commit handling. To exercise the Android streaming UI with the existing debug fixture, pass both --ez fixture true and --ez streamFixture true to the activity after placing sample.wav in the debug app's files directory. Check partialUpdates in TinyBench and compare the final text with file mode.
+
+Test both overlay modes over another app. Drag, minimize, expand, stop, copy and close. Confirm that stopping device captions releases MediaProjection and stopping dictation releases the microphone. Check denial of each permission and silence from restricted players.
 
 ## Reproducing the Persian check
 
