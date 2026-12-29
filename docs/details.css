@@ -1,5 +1,5 @@
 @font-face{font-family:Jakarta;src:url(./jakarta.woff2);font-weight:200 800;font-display:swap}
-@font-face{font-family:Vazir;src:url(./vazir.ttf);font-weight:100 900;font-display:swap}
+@font-face{font-family:Vazir;src:url(./vazir.woff2) format('woff2'),url(./vazir.ttf) format('truetype');font-weight:100 900;font-display:swap}
 *{box-sizing:border-box}
 :root{--ink:#17373b;--green:#08776d;--mint:#7ae2c3;--paper:#fffdf6;--line:#18383026;--peach:#fa8946;--art:78%;color:var(--ink);background:#faf7ec;font:16px Jakarta,Vazir,sans-serif;scroll-padding-block:24px}
 :root[dir=rtl]{font-family:Vazir,Jakarta,sans-serif;--art:22%}

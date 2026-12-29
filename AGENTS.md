@@ -35,7 +35,10 @@ and installation. Report each of those outcomes separately.
 - Keep Studio within a single viewport. Check playback, the timed paper text,
   drag rotation, gentle zoom, reset after 3 seconds of inactivity, reduced motion
   and the no-WebGL fallback.
-  Refresh the fallback images when the model or preview text changes. Keep
+  Refresh both PNG fallback images and their transparent AVIF versions
+  (original dimensions, 4:4:4, quality 70) when the model or preview text changes.
+  Check that automatic locale selection downloads only one poster, and that
+  the speech sample does not download until playback. Keep
   source credits with speech samples and use plain ه for Persian ezafe.
 - Test both gallery tabs at phone and desktop widths in all five locales.
   Check image loading, swipe, zoom, keyboard navigation, closing and focus

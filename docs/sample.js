@@ -20,9 +20,10 @@ const tracks=[
  ]},
  {
   // Bahram Beyzaie, Shahnameh Cherah?, Ferdowsi Society of Northern California, 2011.
-  id:'shahnameh', src:'beyzaie-shahnameh.mp3?v=2',
+  // Original recording, 35:38–36:31: https://www.youtube.com/watch?v=-J5qvq9-Hf8&t=2138s
+  id:'shahnameh', src:'beyzaie-shahnameh.mp3?v=3',
   caption:'بهرام بیضایی · شاهنامه، چرا؟',
-  duration:30.1, preview:'شاهنامه داستان ملتیه که از بزرگی به خُردی افتاده.',
+  duration:52.85, preview:'شاهنامه داستان ملتیه که از بزرگی به خُردی افتاده.',
   cues:[
    [0,"شاهنامه داستان ملتیه",[0.22,0.56,0.96]],
    [1.36,"که از بزرگی",[1.36,1.52,1.73]],
@@ -36,7 +37,20 @@ const tracks=[
    [21.26,"تمایل‌های مختلف.",[21.26,21.87]],
    [22.47,"یکیشو گفتم.",[22.47,22.98]],
    [23.75,"اول، دشنام به فردوسی",[23.75,24.55,25.05,25.28]],
-   [26.18,"برای ستایش فاتحان جدید.",[26.18,26.67,28.02,28.66]]
+   [26.18,"برای ستایش فاتحان جدید.",[26.18,26.67,28.02,28.66]],
+   [31.12,"تمایل‌های عرفانی که",[31.12,32.03,32.67]],
+   [32.84,"بدون اینکه رد کنم",[32.84,33.12,33.38,33.63]],
+   [33.99,"تمایل‌های عرفانی رو،",[33.99,34.62,35.16]],
+   [36.14,"تمایل‌های عرفانی که",[36.14,36.73,37.95]],
+   [38.57,"یک ملتی که قبلاً",[38.57,38.75,39.19,39.39]],
+   [40.19,"یک طرح جهانی داشت",[40.19,40.39,40.77,41.32]],
+   [42.32,"رو هی کوچیک می‌کنه.",[42.32,42.49,42.65,43.18]],
+   [44.39,"و این کم‌کم تبدیل می‌شه",[44.39,44.69,44.88,45.32,45.84]],
+   [46.12,"به اینکه",[46.12,46.38]],
+   [47.08,"این دنیا جای زندگی نیست،",[47.08,47.26,47.54,47.85,48.32]],
+   [48.65,"سعادت در این دنیا نیست،",[48.65,49.1,49.25,49.44,49.71]],
+   [50.03,"سعادت در آخرت است،",[50.03,50.46,50.59,51.02]],
+   [51.23,"در یک جهان دیگری است.",[51.23,51.43,51.59,51.99,52.43]]
   ]
  }
 ];
@@ -44,13 +58,14 @@ export function sample(id='kennedy'){
  const track=tracks.find(t=>t.id===id||t.src===id+'.mp3') || tracks[0];
  const {cues,duration}=track;
  const audio=new Audio();
- audio.preload='metadata';
- audio.src=new URL(track.src,import.meta.url);
+ // The cue sheet already includes the duration. Fetch audio only on first play.
+ audio.preload='none';
  let loading=false;
  let ctx,analyser,bytes;
  async function toggle(){
    if(loading)return;
    if(!audio.paused){audio.pause();return}
+   if(!audio.src)audio.src=new URL(track.src,import.meta.url);
    if(!ctx && window.AudioContext){
      try{
        ctx=new AudioContext();

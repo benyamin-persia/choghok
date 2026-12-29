@@ -309,10 +309,11 @@ export function studio(container,clip,reduced){
  const ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
  const down=V(0,-1,0);
  const depression=keyboard.localToWorld(V(0,-.084,0)).sub(keyboard.localToWorld(V()));
- const hover=[-1,1].map(d=>keyboard.localToWorld(V(d*.923,.265,-.19)));
+ // The keyboard faces the bird, so its local X runs opposite the shoulders.
+ const hover=wings.map(({d})=>keyboard.localToWorld(V(-d*.923,.265,-.19)));
  const segmenter=Intl.Segmenter?new Intl.Segmenter():null;
  const split=text=>segmenter?Array.from(segmenter.segment(text),part=>part.segment):text.match(/[^\p{M}\u200c][\p{M}\u200c]*/gu);
- const legend=c=>c.replace(/[\p{M}\u200c]/gu,'').replace('’',"'").toUpperCase();
+ const legend=c=>c.replace(/[\p{M}\u200c]/gu,'').replace('آ','ا').replace('’',"'").toUpperCase();
  let idle,speech,idleTime=0,idleEnd=0,rest=0,lastTap=null;
  let phrase,previewWords,spokenWords;
  function plan(letters){

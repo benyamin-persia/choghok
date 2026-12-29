@@ -1,5 +1,5 @@
 import {installKeys} from './keystrokes.js?v=1';
-import {sample} from './sample.js?v=4';
+import {sample} from './sample.js?v=5';
 const lang=document.documentElement.lang, fa=lang==='fa';
 const clip=sample(fa?'shahnameh':'kennedy');
 const labels={en:['Play sample','Pause'],fa:['پخش نمونه','مکث'],ar:['تشغيل المثال','إيقاف مؤقت'],ru:['Слушать пример','Пауза'],tr:['Örneği dinle','Duraklat']}[lang];
@@ -42,19 +42,27 @@ if(menu){
   document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false});
 }
-async function redirectGallery(){
+function redirectGallery(){
  const hash=location.hash;
- if(!['#preview','#android-guide','#guides'].includes(hash))return;
- if(await window.choghokLocale?.redirecting)return;
+ if(!['#preview','#android-guide','#guides'].includes(hash))return false;
  location.replace($('gallery').href+hash);
+ return true;
 }
-window.addEventListener('hashchange',redirectGallery);
-redirectGallery();
-
-function fallback(){
- document.body.classList.add('still');
-}
-import('./scene.js?v=4').then(async ({studio})=>{
+async function startStudio(){
+ // Don't start WebGL on the English page while navigating to a translation or guide.
+ if(await window.choghokLocale?.redirecting)return;
+ window.addEventListener('hashchange',redirectGallery);
+ if(redirectGallery())return;
+ const {studio}=await import('./scene.js?v=5');
  if(fa)await document.fonts.load('700 66px V');
  studio($('art'),clip,reduced);
-}).catch(fallback);
+}
+startStudio().catch(()=>{
+ document.body.classList.add('still');
+ // Retry the PNG if the host could not serve AVIF, even if the request already failed.
+ const image=$('fallback');
+ if(!image)return;
+ const usePng=()=>image.parentElement.querySelector('source')?.remove();
+ if(image.complete&&!image.naturalWidth)usePng();
+ else image.addEventListener('error',usePng,{once:true});
+});

@@ -36,7 +36,14 @@
 <meta name="twitter:image" content="https://choghok.fun/share-en.png?v=51f053b24c">
 <meta name="twitter:image:alt" content="Choghok listens through headphones and types speech on a green typewriter.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Choghok","url":"https://choghok.fun/","description":"Transcribe speech, audio and video offline in 73 languages. Download Choghok free for Android and Windows.","operatingSystem":"Android, Windows","applicationCategory":"ProductivityApplication","screenshot":"https://choghok.fun/sample-en.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://choghok.fun/share-en.png?v=51f053b24c"}</script>
-<link rel="stylesheet" href="studio.css?v=4">
+<link rel="stylesheet" href="studio.css?v=5">
+<script>
+// Keep the lazy English poster out of the network queue until the locale is known.
+document.documentElement.classList.add('detecting');
+document.addEventListener('DOMContentLoaded', async () => {
+ if (!await window.choghokLocale?.redirecting) document.documentElement.classList.remove('detecting');
+});
+</script>
 <script src="locale.js?v=1" defer></script>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
@@ -68,7 +75,7 @@
 <div class="meta"><span>Free &amp; open source</span> <i></i> <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.5/Choghok-Portable-x64.zip">Portable ZIP</a></div>
 </section>
 <section class="stage">
-<div class="art" id="art"><img id="fallback" alt="" src="fallback.png?v=4"></div>
+<div class="art" id="art"><picture><source type="image/avif" srcset="fallback.avif"><img id="fallback" alt="" loading="lazy" src="fallback.png?v=4"></picture></div>
 <div class="player">
 <button id="play" aria-label="Play sample"><svg viewBox="0 0 24 24"><path d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z"/></svg></button>
 <div class="info"><div class="caption"><strong>Hear a sample</strong><span dir="ltr" id="timer">0:27</span></div><div id="wave" dir="ltr" aria-hidden="true"></div></div>
@@ -77,5 +84,5 @@
 <p id="transcript" dir="ltr" lang="en" aria-live="polite" aria-atomic="true"></p>
 </section>
 </main>
-<script type="module" src="studio.js?v=4"></script>
+<script type="module" src="studio.js?v=5"></script>
 </body></html>
