@@ -1,7 +1,10 @@
 <h1 align="center">Choghok</h1>
 <p align="center">
-  Offline transcription · PDF &amp; Word export · Android&nbsp;9+ · 44&nbsp;MiB · <a href="https://github.com/ohmydevops/choghok/releases/latest">v1.2&nbsp;release&nbsp;notes</a> &nbsp;
-  <a href="https://github.com/ohmydevops/choghok/releases/download/v1.2/Choghok-1.2.apk"><img align="middle" width="234" alt="Download for Android (APK, v1.2)" src="docs/download-android.svg"></a>
+  Offline transcription · PDF &amp; Word export · Android&nbsp;9+ · 44&nbsp;MiB · <a href="https://github.com/ohmydevops/choghok/releases/latest">v1.2&nbsp;release&nbsp;notes</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ohmydevops/choghok/releases/download/v1.2/Choghok-1.2.apk"><img width="234" alt="Download for Android (APK, v1.2)" src="docs/download-android.svg"></a>
 </p>
 
 <p align="center"><img width="100%" src="docs/choghok.svg" alt="You speak. Choghok writes. Transcribe speech, audio and video in 73 languages."></p>
