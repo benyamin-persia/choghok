@@ -32,7 +32,7 @@ nav a:hover,footer a:hover{color:#65f5d2}
 h1{font-weight:800;font-size:clamp(46px,5.9vw,89px);line-height:1.1;letter-spacing:-.062em;margin:20px 0 22px}
 h1 em{font-style:normal;color:#59efcb;white-space:nowrap}
 .copy p{font-size:clamp(18px,1.5vw,22px);line-height:1.65;max-width:26em;width:91%;color:#e2effc;font-weight:720;letter-spacing:-.015em}
-.buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,418px);margin:28px 0 14px;gap:16px 14px}
+.buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(91%,418px);margin:28px 0 14px;gap:16px 14px}
 .get,.soon{gap:14px;justify-content:center;text-align:start;border-radius:16px;font-size:20px;font-weight:800}
 .get{padding:15px 10px;background:#55f0cc;color:#072e35;box-shadow:0 4px 0 #22a596,0 9px 25px #1cdfb41a;transition:transform .2s}
 .get:hover{transform:translateY(-4px)}
@@ -150,10 +150,12 @@ footer{flex-wrap:wrap;gap:12px 20px;border-top:1px solid #28415b;padding:24px 0;
 .languages a:hover{background:#213f60;color:#eef6ff}
 .languages a[aria-current]{background:#154446;color:#76f5d9}
 .languages a[aria-current]::after{content:'';width:6px;height:11px;border:solid #7df6d8;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
-.origin{position:absolute;top:96%;left:36%;transform:translateX(-50%);width:max-content;max-width:84%;font-size:12px;line-height:1.5;text-align:center;color:#c8dfed;background:#0a1e33ed;padding:5px 12px;border-radius:14px;box-shadow:0 2px 10px #12365114}
-[dir=rtl] .origin{direction:rtl;transform:translateX(-50%) scaleX(-1)}
+.demo{position:absolute;top:88%;left:40%;transform:translateX(-50%);width:min(80%,382px);display:grid;gap:12px;z-index:3}
+[dir=rtl] .demo{transform:translateX(-50%) scaleX(-1)}
+.origin{text-wrap:balance;justify-self:center;max-width:100%;font-size:11px;line-height:1.5;text-align:center;color:#c8dfed;background:#0a1e33ed;padding:5px 12px;border-radius:14px;box-shadow:0 2px 10px #12365114}
+[dir=rtl] .origin{direction:rtl}
 @media(max-width:740px){
- .origin{top:auto;bottom:5%;left:38%;font-size:11px;max-width:96%}
+ .demo{position:relative;top:auto;left:38%;width:100%;margin-top:-15%}
  .languages summary{padding:9px 10px}
 }
 @media(max-width:370px){.languages summary{padding:8px;gap:5px}.languages summary svg{display:none}}
@@ -183,8 +185,7 @@ footer{flex-wrap:wrap;gap:12px 20px;border-top:1px solid #28415b;padding:24px 0;
 @keyframes shimmer{to{background-position:0 0}}
 /* A compact, pre-timed audio sample. Keep the controls readable in mirrored artwork. */
 #sample:not([hidden]){display:flex}
-#sample{position:absolute;top:88%;left:36%;transform:translateX(-50%);align-items:center;gap:10px;width:min(94%,382px);padding:11px 12px 14px;background:#0b1e33fa;outline:1px solid #6091b475;box-shadow:0 6px 26px #030b1660;border-radius:20px;overflow:hidden;text-align:left;z-index:3;font-family:Jakarta,Arial,sans-serif}
-[dir=rtl] #sample{transform:translateX(-50%) scaleX(-1)}
+#sample{position:relative;min-width:0;align-items:center;gap:10px;padding:11px 12px 14px;background:#0b1e33fa;outline:1px solid #6091b475;box-shadow:0 6px 26px #030b1660;border-radius:20px;overflow:hidden;text-align:left;z-index:3;font-family:Jakarta,Arial,sans-serif}
 #sample button{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%}
 #playDemo{background:#52ebcd;color:#083537}
 #soundDemo{background:#203c56;color:#7df6dc}
@@ -196,22 +197,17 @@ footer{flex-wrap:wrap;gap:12px 20px;border-top:1px solid #28415b;padding:24px 0;
 #sample.playing #speech:after{content:'';border-right:2px solid #62edd6;margin-left:3px}
 .track{position:absolute;inset:auto 0 0;height:4px;background:#2a4960}
 .track i{display:block;height:100%;background:#50e4c5;transform:scaleX(0);transform-origin:left}
-#sample:not([hidden])+.origin{top:calc(88% + 78px);font-size:11px}
 #sing:not(.active) .wave i{animation:none;transform:scaleY(.18)}
 @media(max-width:950px){
- #sample{width:93%;left:39%}
  #speech{font-size:14px}
 }
 @media(max-width:740px){
- .art:has(#sample:not([hidden])){margin-bottom:76px}
- #sample{top:82%;left:38%;width:100%;gap:7px;padding:10px 9px 13px}
- #sample:not([hidden])+.origin{top:calc(82% + 85px);bottom:auto}
+ #sample{gap:7px;padding:10px 9px 13px}
 }
 @media(max-width:390px){
  #sample button{width:35px;height:35px}
  #speech{font-size:13px;min-height:2.7em}
  .sampleText a{font-size:10px}
- #sample:not([hidden])+.origin{top:calc(82% + 91px)}
 }
 
 /* Let the lake fade into the product preview. */
