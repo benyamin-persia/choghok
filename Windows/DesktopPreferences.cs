@@ -1,14 +1,10 @@
 using System;
 using System.IO;
 
-// Portable settings stay with the app. Only an explicit opt-in creates a
-// Windows shortcut, which belongs to the current user and this executable.
 sealed class DesktopPreferences {
-    internal const string TrayArgument="--start-in-tray";
-    readonly string shortcut, executable, closeFlag;
-    internal DesktopPreferences(string data,string startupFolder,string exe){
-        executable=exe;
-        shortcut=String.IsNullOrEmpty(startupFolder)?null:Path.Combine(startupFolder,"Choghok.lnk");
+    internal const string LegacyTrayArgument="--start-in-tray";
+    readonly string closeFlag;
+    internal DesktopPreferences(string data){
         closeFlag=Path.Combine(data,"close-to-tray.flag");
     }
     internal bool CloseToTray {
@@ -18,15 +14,13 @@ sealed class DesktopPreferences {
             else File.Delete(closeFlag);
         }
     }
-    internal bool StartsWithWindows {
-        get {return Shortcut.Matches(shortcut,executable,TrayArgument);}
-        set {
-            if(shortcut==null)throw new DirectoryNotFoundException();
-            if(value==StartsWithWindows)return;
-            if(!value){File.Delete(shortcut);return;}
-            // Don't overwrite a shortcut managed by the user or another app.
-            if(File.Exists(shortcut))throw new IOException("Startup shortcut already exists.");
-            Shortcut.Save(shortcut,executable,TrayArgument);
-        }
+    // Retire only this installation's old opt-in link. A damaged or locked
+    // shortcut must not prevent a normal, user-initiated launch.
+    internal static void RemoveLegacyStartup(string folder,string executable){
+        if(String.IsNullOrEmpty(folder))return;
+        var link=Path.Combine(folder,"Choghok.lnk");
+        try{
+            if(Shortcut.Matches(link,executable,LegacyTrayArgument))File.Delete(link);
+        }catch(IOException){}catch(UnauthorizedAccessException){}catch(System.Runtime.InteropServices.COMException){}
     }
 }

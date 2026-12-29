@@ -150,11 +150,10 @@ function preferences(){
  $('pTheme').textContent=t('ظاهر','Appearance');
  [t('خودکار','Auto'),t('روشن','Light'),t('تیره','Dark')].forEach((label,i)=>$('theme').options[i].text=label);
  $('theme').value=App.setting('theme')||'auto';
- $('pStartup').textContent=t('اجرای چغک با شروع ویندوز','Start Choghok with Windows');
  $('pClosing').textContent=t('با بستن پنجره','When I close the window');
  $('closing').options[0].text=t('خروج کامل','Quit Choghok');
  $('closing').options[1].text=t('انتقال کنار ساعت','Minimize to tray');
- $('windowError').textContent=t('تنظیمات ویندوز در دسترس نیست. دوباره تلاش کن.','Could not access this setting. Please try again.');
+ $('windowError').textContent=t('این تنظیم ذخیره نشد. دوباره تلاش کن.','Could not save this setting. Please try again.');
  windowHintText();
  $('helpTitle').textContent=t('چطور یه ویس رو به متن تبدیل کنم؟','How do I transcribe a voice message?');
  $('help').textContent=t('اول ویس رو روی رایانه ذخیره کن. زبان ویس رو انتخاب کن، بعد روی «فایل صوتی» بزن و ویس رو باز کن. برای فیلم هم همین کار رو با دکمه «ویدیو» انجام بده.','Save the message to your PC. Choose the language you hear, tap Audio file and open the recording. For a movie, choose Video instead.');
@@ -174,7 +173,6 @@ function windowHintText(){
  $('windowHint').textContent=t('برای خروج کامل، روی آیکون چغک کنار ساعت راست‌کلیک کن و «خروج» رو بزن.','To quit, right-click the Choghok tray icon and choose Exit.');
 }
 function openPrefs(){preferences();send('preferences');$('prefs').showModal();$('prefs').querySelector('.prefsBody').scrollTop=0}
-$('startup').onchange=e=>{e.target.disabled=true;send('preferences','startup',e.target.checked)};
 $('closing').onchange=e=>{e.target.disabled=true;send('preferences','closeToTray',e.target.value==='tray')};
 $('prefs').onclick=e=>{if(e.target===$('prefs')&&e.clientY<$('prefs').getBoundingClientRect().top)$('prefs').close()};
 $('interface').onchange=e=>{save('ui',e.target.value);en=isEnglish(e.target.value);render();applyTheme(App.night())};

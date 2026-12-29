@@ -35,7 +35,7 @@ partial class Choghok:Form {
     Audio audio;
     NotifyIcon tray;
     DesktopPreferences preferences;
-    bool exiting, startInTray;
+    bool exiting;
     string query;
     bool floating,hot,paste;
     CancellationTokenSource download;
@@ -46,18 +46,16 @@ partial class Choghok:Form {
         if(args.Length>=2&&args[0]=="--test"){
             panelTest=args.Length>2&&args[2]=="panel";englishTest=args.Length>2&&args[2]=="en";test=Path.GetFullPath(args[1]);data=Path.Combine(root,"TestData");models=Path.Combine(data,"models");
         }
+        if(test==null){
+            DesktopPreferences.RemoveLegacyStartup(Environment.GetFolderPath(Environment.SpecialFolder.Startup),Application.ExecutablePath);
+            if(args.Length==1 && args[0]==DesktopPreferences.LegacyTrayArgument)return;
+        }
         Directory.CreateDirectory(models);
-        bool atLogin=args.Length==1 && args[0]==DesktopPreferences.TrayArgument;
         string instance="Local\\ChoghokDesktop"+(test==null?"":"Test");
         using(var mutex=new Mutex(false,instance))
         using(var open=new EventWaitHandle(false,EventResetMode.AutoReset,instance+".Open")){
-            try{if(!mutex.WaitOne(0)){if(!atLogin)open.Set();return;}}catch(AbandonedMutexException){}
+            try{if(!mutex.WaitOne(0)){open.Set();return;}}catch(AbandonedMutexException){}
             main=new Choghok(null);
-            if(atLogin){
-                main.startInTray=true;
-                main.ShowInTaskbar=false;
-                main.WindowState=FormWindowState.Minimized;
-            }
             var context=SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
             var listener=ThreadPool.RegisterWaitForSingleObject(open,(o,timeout)=>
                 context.Post(_=>{if(!main.IsDisposed)main.Restore();},null),null,Timeout.Infinite,false);
@@ -96,7 +94,7 @@ partial class Choghok:Form {
             SizeChanged+=(o,e)=>ShapePanel();
             ShapePanel();
         }else if(test==null){
-            preferences=new DesktopPreferences(data,Environment.GetFolderPath(Environment.SpecialFolder.Startup),Application.ExecutablePath);
+            preferences=new DesktopPreferences(data);
             FormClosing+=(o,e)=>{
                 if(e.CloseReason==CloseReason.UserClosing && !exiting && tray!=null && preferences.CloseToTray){
                     e.Cancel=true;
@@ -127,10 +125,8 @@ partial class Choghok:Form {
             FinishUpdates(e.CloseReason);
         };
     }
-    protected override bool ShowWithoutActivation{get{return floating||startInTray;}}
+    protected override bool ShowWithoutActivation{get{return floating;}}
     void Restore(){
-        startInTray=false;
-        ShowInTaskbar=true;
         Show();
         if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;
         Activate();
@@ -138,9 +134,6 @@ partial class Choghok:Form {
     void ExitApp(){exiting=true;Close();}
     async void Init(object sender,EventArgs args){
       try{
-        // Changing ShowInTaskbar recreates the native handle. Do it before
-        // attaching the web view and registering shortcuts on that handle.
-        if(startInTray){Hide();ShowInTaskbar=true;}
         var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(data,"WebView"));
         await view.EnsureCoreWebView2Async(env);
         web=view.CoreWebView2;
@@ -219,15 +212,11 @@ partial class Choghok:Form {
     }
     void DesktopSettings(string[] args){
         if(preferences==null)return;
-        bool failed=false, startup=false, available=true;
+        bool failed=false;
         try{
-            if(args.Length==3){
-                if(args[1]=="startup")preferences.StartsWithWindows=Boolean.Parse(args[2]);
-                if(args[1]=="closeToTray")preferences.CloseToTray=Boolean.Parse(args[2]);
-            }
+            if(args.Length==3 && args[1]=="closeToTray")preferences.CloseToTray=Boolean.Parse(args[2]);
         }catch(Exception){failed=true;}
-        try{startup=preferences.StartsWithWindows;}catch(Exception){available=false;failed=true;}
-        Send("preferences",startup,preferences.CloseToTray,available,failed);
+        Send("preferences",preferences.CloseToTray,failed);
     }
     async void Message(CoreWebView2WebMessageReceivedEventArgs e){
       if(IsDisposed)return;

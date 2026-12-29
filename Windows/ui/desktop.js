@@ -64,18 +64,16 @@ function updateNotice(){
  $('installUpdate').textContent=t('خروج و نصب آپدیت','Exit and install update');
  $('installUpdate').disabled=busy||loading;
 }
-host.addEventListener('message',({data:[cmd,a,b,key,failed]})=>{
+host.addEventListener('message',({data:[cmd,a,b,key]})=>{
  switch(cmd){
  case 'updateReady':readyVersion=a;updateNotice();break;
  case 'closePanelFirst':
   $('updateMessage').textContent=t('برای نصب آپدیت، اول پنجرهٔ شناور رو ببند.','Close the floating window first to install the update.');
   break;
  case 'preferences':
-  $('startup').checked=a;
-  $('startup').disabled=!key;
-  $('closing').value=b?'tray':'exit';
+  $('closing').value=a?'tray':'exit';
   $('closing').disabled=false;
-  $('windowError').hidden=!failed;
+  $('windowError').hidden=!b;
   windowHintText();
   break;
  case 'chunk':if(+a===generation){waiting=false;chunk=b;const cb=resume;resume=null;cb?.()}break;

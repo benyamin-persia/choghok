@@ -12,6 +12,11 @@ class PreferenceTests {
         string temp=Path.Combine(parent,"shortcut-test-"+Guid.NewGuid().ToString("N"));
         string folder=Directory.CreateDirectory(Path.Combine(temp,"پوشه تست")).FullName;
         try{
+            CheckPreferences(folder);
+            if(args.Length==0){
+                Console.WriteLine("Tray settings and legacy shortcut cleanup passed.");
+                return;
+            }
             var setup=Assembly.LoadFrom(args[0]).GetType("Setup");
             var methods=BindingFlags.NonPublic|BindingFlags.Static;
             var program=Path.Combine(folder,"Choghok.exe");
@@ -35,27 +40,38 @@ class PreferenceTests {
             Check(locked && File.ReadAllText(readme)=="previous","Restore old install on locked file");
             setup.GetMethod("Extract",methods).Invoke(null,new object[]{folder,null});
             Check(File.ReadAllText(readme)!="previous","Retry installation");
-            string startup=Path.Combine(folder,"Startup");
-            var shortcut=Path.Combine(startup,"Choghok.lnk");
-            foreach(string mode in new[]{"Installed","Portable"}){
-                var data=Directory.CreateDirectory(Path.Combine(folder,mode)).FullName;
-                var prefs=new DesktopPreferences(data,startup,program);
-                Check(!prefs.StartsWithWindows && !prefs.CloseToTray,"Defaults");
-                prefs.CloseToTray=true;
-                prefs.StartsWithWindows=true;
-                prefs=new DesktopPreferences(data,startup,program);
-                Check(prefs.StartsWithWindows && prefs.CloseToTray,"Saved settings");
-                Check(Shortcut.Matches(shortcut,program,"--start-in-tray"),"Startup arguments");
-                var other=new DesktopPreferences(data,startup,Path.Combine(folder,"other.exe"));
-                other.StartsWithWindows=false;
-                Check(prefs.StartsWithWindows,"Do not delete another installation's shortcut");
-                prefs.StartsWithWindows=false;
-                prefs.CloseToTray=false;
-                Check(!File.Exists(shortcut) && !prefs.CloseToTray,"Disable settings");
-            }
             Console.WriteLine("Installer, Unicode links and tray settings passed.");
         }finally{
             if(Path.GetFullPath(temp).StartsWith(parent,StringComparison.OrdinalIgnoreCase))Directory.Delete(temp,true);
         }
+    }
+    static void CheckPreferences(string folder){
+        var startup=Path.Combine(folder,"Startup");
+        var shortcut=Path.Combine(startup,"Choghok.lnk");
+        foreach(string mode in new[]{"Installed","Portable"}){
+            var data=Directory.CreateDirectory(Path.Combine(folder,mode)).FullName;
+            var prefs=new DesktopPreferences(data);
+            Check(!prefs.CloseToTray,"Defaults");
+            prefs.CloseToTray=true;
+            prefs=new DesktopPreferences(data);
+            Check(prefs.CloseToTray,"Saved close action");
+            prefs.CloseToTray=false;
+            Check(!prefs.CloseToTray,"Disable close to tray");
+        }
+        var target=Path.Combine(folder,"target.txt");
+        File.WriteAllText(target,"test");
+        DesktopPreferences.RemoveLegacyStartup(startup,target);
+        Check(!Directory.Exists(startup),"No new Startup folder");
+        Shortcut.Save(shortcut,target,"--start-in-tray");
+        DesktopPreferences.RemoveLegacyStartup(startup,Path.Combine(folder,"other.txt"));
+        Check(File.Exists(shortcut),"Preserve another installation's shortcut");
+        DesktopPreferences.RemoveLegacyStartup(startup,target);
+        Check(!File.Exists(shortcut),"Remove the matching legacy link");
+        Shortcut.Save(shortcut,target,"");
+        DesktopPreferences.RemoveLegacyStartup(startup,target);
+        Check(File.Exists(shortcut),"Preserve a manual link");
+        File.WriteAllText(shortcut,"damaged link");
+        DesktopPreferences.RemoveLegacyStartup(startup,target);
+        Check(File.Exists(shortcut),"Do not remove an unreadable link");
     }
 }
