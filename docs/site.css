@@ -18,12 +18,12 @@ button{border:0;background:transparent;font:inherit;padding:0}
 .c1{left:49%;top:24%;scale:.7}
 .c2{right:-2%;top:44%;scale:1.7;animation-delay:-13s}
 .c3{left:-5%;top:74%;scale:1.2;animation-delay:-9s}
-header,nav,.brand,.repo,.get,.soon,.zip,.eyebrow,footer{display:flex;align-items:center}
+header,nav,.brand,.repo,.get,.soon,.web,.eyebrow,footer{display:flex;align-items:center}
 header{height:96px;justify-content:space-between}
 .brand{gap:11px;font-size:24px;font-weight:800;letter-spacing:-1px}
 nav{gap:30px;font-size:14px;font-weight:700}
 .repo{gap:9px;border:1px solid #8ebde14d;padding:10px 17px;border-radius:24px;background:#162c48}
-nav a:hover,footer a:hover,.zip:hover{color:#65f5d2}
+nav a:hover,footer a:hover{color:#65f5d2}
 .lang{font-size:16px}
 .intro{position:relative;display:flex;align-items:center;min-height:clamp(570px,48vw,780px);padding:clamp(32px,3vw,58px) 0 clamp(138px,11vw,198px)}
 .copy{position:relative;z-index:1;width:57%}
@@ -44,7 +44,26 @@ h1 em{font-style:normal;color:#59efcb;white-space:nowrap}
 .soon{cursor:default;background:#102440cc;border:1px solid #6e9bc05e;padding:9px;color:#cedef0;font-size:16px;font-weight:750}
 .soon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;color:#a3bdd4}
 .soon small{display:block;font-size:12px;font-weight:600;color:#abc2db;margin-top:1px}
-.zip{width:fit-content;font-weight:750;gap:7px;font-size:14px;padding:6px 0;color:#dce8f8}
+.web{grid-column:1/-1;justify-content:center;gap:11px;border-radius:15px;background:#203c5b;border:1px solid #5683a9;font-weight:800;font-size:17px;min-height:52px}
+.web:hover{background:#284e71;border-color:#94caff}
+.web svg:first-child{width:25px;height:25px}
+.web svg:last-child,.windows-panel svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.web svg:last-child{color:#92d6ff;width:16px}
+html:has(#windows-options[open]){overflow:hidden}
+#windows-options{background:#10233b;color:inherit;width:min(440px,93vw);padding:0;border:1px solid #365570;border-radius:23px;box-shadow:0 24px 72px #020a16aa}
+#windows-options::backdrop{background:#030b18ba;backdrop-filter:blur(5px)}
+.windows-panel{padding:clamp(16px,4vw,26px)}
+.windows-panel form{float:inline-end;margin-inline-start:8px}
+.windows-panel button{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:#c3dbf5;background:#213c57}
+.windows-panel button:hover{background:#30587c}
+.windows-panel h2{font-size:clamp(19px,5vw,24px);text-align:start;margin:0;line-height:1.45}
+.windows-panel p{font:600 13px Jakarta;color:#b5cde7;margin:5px 0 22px}
+.windows-panel a{display:flex;gap:13px;align-items:center;padding:15px 13px;margin-top:10px;border:1px solid #385777;border-radius:15px;background:#172e49}
+.windows-panel a:hover{border-color:#82c6ff;background:#203f60}
+.windows-panel small{display:block;line-height:1.6;font-size:13px;color:#c7d9ea;margin-top:3px}
+.windows-panel .format{background:#94caff;color:#08294b;border-radius:10px;padding:10px 7px;font:800 13px Jakarta;text-align:center;min-width:44px}
+.windows-panel a:last-child .format{background:#55f0cc;color:#072e35}
+.windows-panel a svg{margin-inline-start:auto;flex:none;color:#94caff}
 .art{position:absolute;width:55%;right:-10%;top:50%;transform:translateY(-57%);direction:ltr}
 #sing{display:block;width:100%;position:relative;aspect-ratio:640/530}
 #sing>svg,#perch{width:100%;height:100%;display:block;overflow:visible}
@@ -105,10 +124,10 @@ footer{border-top:1px solid #28415b;padding:24px 0;max-width:1000px;justify-cont
 @media(max-width:740px){
  header{height:75px}.brand{font-size:20px;gap:8px}.brand img{width:35px;height:35px}nav{gap:18px}.repo{padding:9px}.repo span,.previewLink{display:none}
  .intro{display:block;min-height:0;padding:25px 0 0}.copy{width:100%;text-align:center}.copy p{margin:auto;font-size:16px;max-width:370px}
- .eyebrow,.buttons,.zip{justify-content:center;margin-inline:auto}
+ .eyebrow,.buttons{justify-content:center;margin-inline:auto}
  h1{font-size:clamp(35px,10.6vw,61px);margin:15px 0}
  .buttons{margin:23px auto 12px;gap:14px 10px}.get{gap:8px;padding:12px 5px;font-size:17px}.soon{gap:9px;padding:7px;font-size:15px}
- .get svg{width:23px}.get small{font-size:10px}.zip{font-size:12px}
+ .get svg{width:23px}.get small{font-size:10px}.web{min-height:46px;font-size:16px}
  .art,[dir=rtl] .art{position:relative;top:auto;left:auto;right:auto;margin:10px auto -3%;width:min(100%,420px);transform:translateX(12%)}
  [dir=rtl] .art{transform:translateX(-12%) scaleX(-1)}
  .sky{padding-bottom:42px}.shore{height:46px}
@@ -138,12 +157,8 @@ footer{border-top:1px solid #28415b;padding:24px 0;max-width:1000px;justify-cont
  .languages summary{padding:9px 10px}
 }
 @media(max-width:370px){.languages summary{padding:8px;gap:5px}.languages summary svg{display:none}}
-.other{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.web{color:#6ef6d8;font-size:15px;font-weight:800;border-bottom:2px solid #51ddbc;padding:5px 0}
-.web:hover{color:#f7fbff}
 :lang(ru) h1,:lang(tr) h1{font-size:clamp(40px,5vw,75px)}
 @media(max-width:740px){
- .other{justify-content:center;gap:5px 16px}.other .zip{margin:0}
  nav{gap:12px}.languages summary{font-size:13px}
  :lang(ru) h1,:lang(tr) h1{font-size:clamp(29px,9.5vw,55px)}
 }

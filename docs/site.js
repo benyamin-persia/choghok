@@ -1,4 +1,9 @@
 const $ = id => document.getElementById(id);
+const windowsOptions = $('windows-options');
+document.querySelector('.win').onclick = () => windowsOptions.showModal();
+windowsOptions.addEventListener('click', event => {
+  if (event.target === windowsOptions || event.target.closest('a')) windowsOptions.close();
+});
 const menu = document.querySelector('.languages');
 document.addEventListener('click', e => {
   if (!menu.contains(e.target)) menu.open = false;
@@ -111,7 +116,7 @@ function setupSample(){
    tick();
  }
  function firstTap(event){
-   if(!waitingForTap||pausedByUser||event.target.closest('a,button,input,select,textarea'))return;
+   if(!waitingForTap||pausedByUser||event.target.closest('a,button,dialog,input,select,textarea'))return;
    start();
  }
  async function start(){
