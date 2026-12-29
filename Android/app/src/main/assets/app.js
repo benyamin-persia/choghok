@@ -183,34 +183,44 @@ function preferences(){
  $('recordHelp').textContent=t('ضبط معمولی با خروج از چغک متوقف می‌شه. برای زیرنویس از «صدای گوشی» و برای نوشتن پیام از «تایپ شناور» استفاده کن. موقع تایپ، عوض کردن کادر ضبط رو متوقف می‌کنه.','Regular recording stops when you leave Choghok. Use Device audio for captions or Voice typing to dictate a message. Switching fields stops dictation.');
  $('aboutTitle').textContent=t('درباره چغک','About Choghok');
  $('accessTitle').textContent=t('چغک چه مجوزهایی می‌خواد و چرا؟','Which permissions does Choghok need and why?');
- const access=t([
-  ['میکروفون','برای ضبط و تایپ صوتی. اندروید برای صدای گوشی هم این مجوز رو می‌خواد.'],
-  ['اشتراک صفحه','برای زیرنویس، فقط صدای ویدیو گرفته می‌شه. تصویر ضبط نمی‌شه.'],
-  ['نمایش روی برنامه‌ها','برای دیدن نوار زیرنویس روی ویدیو.'],
-  ['دسترس‌پذیری','برای تایپ شناور در کادر فعال. توی کادر رمز عبور کار نمی‌کنه.'],
-  ['سرویس پیش‌زمینه','برای ادامهٔ زیرنویس و تایپ در برنامه‌های دیگه.'],
-  ['فایل‌ها','برای تبدیل، فقط فایلی رو که انتخاب می‌کنی باز می‌کنه.'],
-  ['اینترنت و وضعیت اتصال','برای بررسی نسخهٔ جدید و دانلود زبان‌ها. صدا و متن برای تبدیل از گوشی خارج نمی‌شن.']
- ],[
-  ['Microphone','For recording and voice typing. Android also requires this permission to capture playback audio.'],
-  ['Screen sharing','For live captions, Choghok captures playback audio only. It does not record screen images.'],
-  ['Display over other apps','Shows the caption bar over your video.'],
-  ['Accessibility','Only for voice typing. It shows the Choghok button and inserts speech into the active field. Password fields are excluded.'],
-  ['Foreground service','Keeps captions or voice typing running while you use another app.'],
-  ['Files','Choghok opens only the file you select for transcription.'],
-  ['Internet and network status','For update checks and language downloads. Transcription keeps audio and text on your device.']
- ]);
- $('accessList').replaceChildren(...access.map(([name,reason])=>{
-  const p=document.createElement('p'),label=document.createElement('strong');
-  label.textContent=name;p.append(label,' ',reason);return p;
- }));
- $('sourceNote').textContent=t('چغک متن‌بازه. برای اطمینان می‌تونی کد همین نسخه رو بخونی.','Choghok is open source. You can check how this version uses each permission.');
- $('sourceCode').textContent=t('دیدن کد اندروید در گیت‌هاب ↗','View Android source on GitHub ↗');
- $('permissions').ontoggle=e=>{if(e.target.open)e.target.scrollIntoView({block:'start'})};
+ $('accessHeading').textContent=t('دسترسی‌های چغک','App permissions');
+ $('accessIntro').textContent=t('برای تبدیل گفتار، صدا و متن از گوشی خارج نمی‌شن.','Your speech and text stay on your device.');
+ $('accessClose').ariaLabel=t('بستن','Close');
+ $('sourceLabel').textContent=t('کد چغک در گیت‌هاب','View source on GitHub');
+ $('sourceNote').textContent=t('کاربرد مجوزها رو در کد همین نسخه ببین.','Check permissions in this version’s code.');
  const version=App.versionName();
  $('about').textContent=t('چغک '+version.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]).replaceAll('.','٫'),'Choghok '+version)+'\nTinyASR · GPL-3.0-or-later\nVazirmatn · OFL 1.1\ngithub.com/ohmydevops/choghok';
  $('done').textContent=t('انجام شد','Done');
  $('interface').disabled=busy;
+}
+function openAccess(){
+ const items=[
+  ['blue','M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 10v2a7 7 0 0 0 14 0v-2M12 19v3',
+   t('میکروفون','Microphone'),t('برای ضبط و تایپ صوتی. اندروید برای دریافت صدای گوشی هم این مجوز رو می‌خواد.','For recording and dictation. Android also requires it to capture playback audio.')],
+  ['purple','M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM9 21h6M10 8l5 3-5 3Z',
+   t('اشتراک صفحه','Screen sharing'),t('برای زیرنویس فقط صدای ویدیو رو می‌گیره. تصویر صفحه ضبط نمی‌شه.','Captions use playback audio only. The screen image is never recorded.')],
+  ['teal','M3 13V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8M4 12h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1ZM7 16h4m3 0h3',
+   t('نمایش روی برنامه‌ها','Display over other apps'),t('نوار زیرنویس رو روی ویدیو نشون می‌ده.','Shows the caption bar over your video.')],
+  ['blue','M14 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM4 8l8 1 8-1m-8 1v5m-5 7 5-7 5 7',
+   t('دسترس‌پذیری','Accessibility'),t('تایپ شناور حرف‌هات رو در کادر فعال می‌نویسه. توی کادر رمز کار نمی‌کنه.','Voice typing writes in the active field. Password fields are excluded.')],
+  ['purple','M3 12h3l2-6 4 13 4-15 2 8h3',
+   t('سرویس پیش‌زمینه','Foreground service'),t('برای ادامهٔ تایپ و زیرنویس در برنامه‌های دیگه.','Keeps floating tools running in other apps.')],
+  ['teal','M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM13 3v6h6M9 13h6M9 17h4',
+   t('انتخاب فایل','File access'),t('فقط فایلی رو باز می‌کنه که خودت انتخاب کنی.','Only the file you choose is opened.')],
+  ['blue','M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01',
+   t('اینترنت و وضعیت اتصال','Network access'),t('برای بررسی نسخهٔ جدید و دانلود زبان‌ها.','Checks for updates and downloads languages.')]
+ ];
+ $('accessList').replaceChildren(...items.map(([color,path,name,reason])=>{
+  const li=document.createElement('li');
+  li.innerHTML='<span aria-hidden="true" class="glyph '+color+'"><svg width="21" height="21" viewBox="0 0 24 24"><path d="'+path+'"/></svg></span><div><strong></strong><span class="explain"></span></div>';
+  li.querySelector('strong').textContent=name;
+  li.querySelector('.explain').textContent=reason;
+  return li;
+ }));
+ const prefs=$('prefs'), dialog=$('permissions'), scroll=prefs.scrollTop;
+ dialog.onclose=()=>{prefs.showModal();$('accessTitle').focus({preventScroll:true});prefs.scrollTop=scroll};
+ dialog.onclick=e=>{if(e.target===dialog && e.clientY<dialog.getBoundingClientRect().top)dialog.close()};
+ prefs.close();dialog.showModal();$('accessList').scrollTop=0;
 }
 function openPrefs(){preferences();$('prefs').showModal()}
 $('prefs').onclick=e=>{if(e.target===$('prefs')&&e.clientY<$('prefs').getBoundingClientRect().top)$('prefs').close()};

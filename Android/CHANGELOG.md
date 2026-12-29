@@ -2,7 +2,7 @@
 
 [فارسی](CHANGELOG.fa.md)
 
-<details open><summary>Version 1.4.2</summary>
+<details open><summary>Version 1.4.3</summary>
 
 - At launch, Choghok checks choghok.fun for stable Android releases in the background. Choose **Download** to open the new APK in your browser or **Later** to dismiss. Installed languages work offline.
 - **Settings & help** explains Android permissions and links to the source code for the installed release.

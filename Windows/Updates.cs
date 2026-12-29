@@ -9,8 +9,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.3.1.0")]
-[assembly: AssemblyFileVersion("1.3.1.0")]
+[assembly: AssemblyVersion("1.3.2.0")]
+[assembly: AssemblyFileVersion("1.3.2.0")]
 
 partial class Choghok {
     readonly CancellationTokenSource updateStop=new CancellationTokenSource();
@@ -35,6 +35,8 @@ partial class Choghok {
            !String.Equals(root.TrimEnd('\\'),installed,StringComparison.OrdinalIgnoreCase))return null;
         if(new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator)
             || !NetworkInterface.GetIsNetworkAvailable())return null;
+        // The framework compiler otherwise defaults to older protocols that GitHub refuses.
+        System.Net.ServicePointManager.SecurityProtocol=System.Net.SecurityProtocolType.Tls12;
         using(var http=new HttpClient(new HttpClientHandler{AllowAutoRedirect=false})){
             http.DefaultRequestHeaders.UserAgent.ParseAdd("Choghok-Windows");
             http.MaxResponseContentBufferSize=4096;

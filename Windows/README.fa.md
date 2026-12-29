@@ -1,6 +1,6 @@
 # چُغُک برای ویندوز
 
-[دانلود نصاب](https://github.com/ohmydevops/choghok/releases/download/windows-v1.3.1/Choghok-Setup-x64.exe) · [نسخهٔ پرتابل](https://github.com/ohmydevops/choghok/releases/download/windows-v1.3.1/Choghok-Portable-x64.zip) · [English](README.md)
+[دانلود نصاب](https://github.com/ohmydevops/choghok/releases/download/windows-v1.3.2/Choghok-Setup-x64.exe) · [نسخهٔ پرتابل](https://github.com/ohmydevops/choghok/releases/download/windows-v1.3.2/Choghok-Portable-x64.zip) · [English](README.md)
 
 تبدیل آفلاین گفتار به متن، زیرنویس زنده و تایپ صوتی برای ویندوز ۱۰ و ۱۱ نسخهٔ ۶۴ بیتی.
 
@@ -42,6 +42,6 @@
 
 برای آزمون از فایل عمومی فارسی و دستور dist\Choghok.exe --test sample.wav استفاده کنید. خروجی‌ها و گزارش آزمون در TestData ذخیره می‌شوند. از صدای شخصی برای این آزمون استفاده نکنید.
 
-[ساخت ویندوز در گیت‌هاب](https://github.com/ohmydevops/choghok/actions/workflows/windows.yml) با تغییر سورس، اجرای دستی یا تگ ویندوز فعال می‌شود. تگ‌هایی مانند windows-v1.3.2 پیش‌نویس انتشار را برای بازبینی آماده می‌کنند. پس از انتشار، در حساب صاحب کلید امضا دستور `./packaging/Sign-Update.ps1 -Version 1.3.1` را با شمارهٔ نسخه اجرا و فایل `docs/updates.json` را همراه با پیوندهای جدید روی سایت منتشر کنید.
+[ساخت ویندوز در گیت‌هاب](https://github.com/ohmydevops/choghok/actions/workflows/windows.yml) با تغییر سورس، اجرای دستی یا تگ ویندوز فعال می‌شود. تگ‌هایی مانند windows-v1.3.3 پیش‌نویس انتشار را برای بازبینی آماده می‌کنند. پس از انتشار، در حساب صاحب کلید امضا دستور `./packaging/Sign-Update.ps1 -Version 1.3.2` را با شمارهٔ نسخه اجرا و فایل `docs/updates.json` را همراه با پیوندهای جدید روی سایت منتشر کنید.
 
 </details>

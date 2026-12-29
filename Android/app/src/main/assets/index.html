@@ -92,9 +92,31 @@ summary::after{content:"+";font-size:20px;color:var(--main);line-height:1}
 details[open] summary::after{content:"−"}
 details[open] summary{color:var(--main)}
 #about{direction:ltr;text-align:center}
-#accessList p,#sourceNote{line-height:1.75;padding-bottom:10px}
-#accessList strong{color:var(--ink);margin-inline-end:.3em}
-#sourceCode{display:block;margin:0 14px 14px;padding:11px 14px;min-height:44px;font-size:14px}
+#accessTitle{display:flex;align-items:center;justify-content:space-between;text-align:start;gap:10px;background:var(--bg);color:var(--ink);margin-top:8px;width:100%;padding:14px;font-size:14px;line-height:1.7;border-radius:15px}
+#accessTitle:after{content:"";width:7px;height:7px;border-top:2px solid var(--main);border-inline-end:2px solid var(--main);transform:rotate(45deg);flex:none;margin:4px}
+[dir=rtl] #accessTitle:after{transform:rotate(-45deg)}
+#permissions{padding:0;max-height:min(92dvh,820px);overflow:hidden}
+#permissions[open]{display:flex;flex-direction:column}
+#permissions svg{margin:0;flex:none}
+.accessHead{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 10px 14px;padding-inline-start:21px;gap:6px}
+.accessHead small{color:var(--dim);font-size:12.5px;display:block;line-height:1.7;margin-top:2px}
+#accessClose{display:grid;place-items:center;width:44px;height:44px;background:var(--bg);color:var(--dim);border-radius:50%;flex:none;padding:0}
+#accessList{padding:0 20px;list-style:none;overflow-y:auto;overscroll-behavior:contain;min-height:0;margin:0;border-block:1px solid var(--line)}
+#accessList li,#sourceCode{display:flex;align-items:center;gap:12px}
+#accessList li{padding:8px 0}
+#accessList li+li{border-top:1px solid var(--line)}
+#accessList .glyph{display:grid;place-items:center;flex:none;height:36px;width:36px;border-radius:12px;color:var(--main);background:var(--fill)}
+#accessList .teal{background:#e1f8f3;color:#087a71}
+#accessList .purple{background:#f1edff;color:#6853c7}
+.dark #accessList .teal{background:#153f40;color:#7aebdf}
+.dark #accessList .purple{background:#302c4e;color:#c0b3ff}
+.dark #accessList .blue{background:#1b365b;color:#90c6ff}
+#permissions strong{display:block;font-size:14px;line-height:1.55}
+#permissions .explain{display:block;color:var(--dim);font-size:13px;line-height:1.65;margin-top:2px;font-weight:400}
+#sourceCode{flex:none;margin:13px 16px 16px;padding:12px 14px;text-align:start;border-radius:16px}
+#sourceCode .explain{font-size:12px}
+#sourceCode svg:last-child{margin-inline-start:auto}
+@media(max-height:550px){.accessHead{padding-block:6px}.accessHead small{display:none}#sourceCode{margin-block:6px;padding-block:8px}}
 textarea{font-size:17px}
 
 button,summary,select,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -206,6 +228,14 @@ button{user-select:none;-webkit-user-select:none}
  <div class="row"><button id="updateDownload" onclick="$('update').close();App.downloadRelease()"></button>
  <button id="updateLater" onclick="$('update').close()"></button></div>
 </dialog>
+<dialog id="permissions" aria-labelledby="accessHeading" aria-describedby="accessIntro">
+<div class="accessHead"><div><h2 id="accessHeading"></h2><small id="accessIntro"></small></div>
+<button id="accessClose" type="button" onclick="$('permissions').close()"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+<ul id="accessList" tabindex="0"></ul>
+<button type="button" id="sourceCode" onclick="App.sourceCode()">
+<svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" style="stroke:none;fill:currentColor"><path d="M12 .6A11.6 11.6 0 0 0 8.34 23.2c.58.11.79-.25.79-.56v-2.17c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.26 3.39.97.1-.75.4-1.26.74-1.55-2.58-.29-5.28-1.29-5.28-5.73 0-1.27.45-2.31 1.2-3.13-.12-.3-.52-1.48.12-3.09 0 0 .98-.31 3.2 1.2a11 11 0 0 1 5.82 0c2.22-1.51 3.19-1.2 3.19-1.2.64 1.61.24 2.79.12 3.09.75.82 1.2 1.86 1.2 3.13 0 4.46-2.72 5.44-5.3 5.73.42.36.79 1.07.79 2.16v3.17c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .6"/></svg>
+<span><strong id="sourceLabel"></strong><span class="explain" id="sourceNote"></span></span>
+<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></button></dialog>
 <dialog id="prefs">
 <div class="row"><h2 id="pt"></h2><button id="close" onclick="$('prefs').close()">✕</button></div>
 <label><span id="pLang"></span><select id="interface"><option value="auto"></option><option value="fa">فارسی</option><option value="en">English</option></select></label>
@@ -213,9 +243,7 @@ button{user-select:none;-webkit-user-select:none}
 <details><summary id="helpTitle"></summary><p id="help"></p></details>
 <details><summary id="limitsTitle"></summary><p id="limits"></p></details>
 <details><summary id="privacyTitle"></summary><p id="privacy"></p></details>
-<details id="permissions"><summary id="accessTitle"></summary>
-<p id="sourceNote"></p>
-<button type="button" id="sourceCode" onclick="App.sourceCode()"></button><div id="accessList"></div></details>
+<button type="button" id="accessTitle" aria-haspopup="dialog" aria-controls="permissions" onclick="openAccess()"></button>
 <details><summary id="recordTitle"></summary><p id="recordHelp"></p></details>
 <details><summary id="aboutTitle"></summary><p id="about"></p>
 <button type="button" dir="ltr" onclick="App.website()" style="display:block;margin:8px auto;padding:10px 18px">choghok.fun ↗</button></details>
