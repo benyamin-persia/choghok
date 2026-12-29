@@ -7,14 +7,28 @@ export function turntable(canvas,camera,centerY=0,tap=()=>{}){
  let distance=camera.position.distanceTo(center);
  const axis=new Vector3(),pointers=new Map();
  let zoom=1,need=true,dragged=false,previous=0;
+ // Start the idle delay on the last input or after all fingers have lifted.
+ const fromView=new Quaternion(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let deadline=Infinity,returnAt=null,fromZoom=1;
+ function interact(){
+   if(returnAt!==null){
+     target.copy(view);zoom=camera.zoom;returnAt=null;
+   }
+   deadline=pointers.size?Infinity:performance.now()+3000;
+ }
  function rotate(x,y){
+   interact();
    const len=Math.hypot(x,y);
    if(!len)return;
    spin.setFromAxisAngle(axis.set(-y,-x,0).normalize(),len);
    target.multiply(spin).normalize();need=true;
  }
- function magnify(factor){zoom=Math.max(.8,Math.min(1.13,zoom*factor));need=true}
- function reset(){target.identity();zoom=1;need=true}
+ function magnify(factor){interact();zoom=Math.max(.8,Math.min(1.13,zoom*factor));need=true}
+ function reset(now=performance.now()){
+   deadline=Infinity;
+   fromView.copy(view);fromZoom=camera.zoom;
+   target.identity();zoom=1;need=true;returnAt=now;
+ }
  const gap=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)};
  canvas.style.touchAction='none';canvas.style.cursor='grab';
  canvas.tabIndex=0;
@@ -30,6 +44,7 @@ export function turntable(canvas,camera,centerY=0,tap=()=>{}){
    canvas.setPointerCapture(e.pointerId);
    canvas.style.cursor='grabbing';
    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   interact();
  };
  canvas.onpointermove=e=>{
    const p=pointers.get(e.pointerId);if(!p)return;
@@ -46,7 +61,7 @@ export function turntable(canvas,camera,centerY=0,tap=()=>{}){
  let click;
  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
    if(!pointers.delete(e.pointerId))return;
-   if(!pointers.size)canvas.style.cursor='grab';
+   if(!pointers.size){canvas.style.cursor='grab';interact()}
    if(e.type==='pointerup'&&!dragged){
      clearTimeout(click);click=setTimeout(()=>tap(e),220)
    }
@@ -66,13 +81,22 @@ export function turntable(canvas,camera,centerY=0,tap=()=>{}){
  };
  const update=(now=performance.now())=>{
    const dt=Math.min(.055,(now-previous)/1000);previous=now;
+   if(!pointers.size&&now>=deadline)reset(deadline);
    if(!need)return false;
-   view.slerp(target,1-Math.exp(-dt*(pointers.size?28:13)));
+   if(returnAt!==null){
+     const p=reduced.matches?1:Math.min(1,Math.max(0,(now-returnAt)/700));
+     const ease=p*p*(3-2*p);
+     view.slerpQuaternions(fromView,target,ease);
+     camera.zoom=fromZoom+(1-fromZoom)*ease;
+     if(p===1)returnAt=null;
+   }else{
+     view.slerp(target,1-Math.exp(-dt*(pointers.size?28:13)));
+     camera.zoom+=(zoom-camera.zoom)*(1-Math.exp(-dt*14));
+   }
    camera.quaternion.copy(home).multiply(view);
    camera.position.set(0,0,distance).applyQuaternion(camera.quaternion).add(center);
-   camera.zoom+=(zoom-camera.zoom)*(1-Math.exp(-dt*14));
    camera.updateProjectionMatrix();
-   need=view.angleTo(target)>.0001||Math.abs(camera.zoom-zoom)>.0001;
+   need=returnAt!==null||view.angleTo(target)>.0001||Math.abs(camera.zoom-zoom)>.0001;
    return true;
  };
  return {update,reset,resize(d){distance=d;need=true},get dragging(){return pointers.size>0}};

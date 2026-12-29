@@ -165,3 +165,7 @@ html[lang=ru] h1,html[lang=tr] h1{font-size:min(4.8vw,10dvh,81px)}
 @media(max-width:450px){html[lang=tr] .web svg,html[lang=ru] .web svg{display:none}}
 @media(max-width:390px){html[lang=tr] .brand span,html[lang=ru] .brand span{position:absolute;clip-path:inset(50%)}}
 @media(max-width:355px){.brand span{position:absolute;clip-path:inset(50%)}}
+
+canvas[tabindex]{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+canvas[tabindex]:focus{outline:none}
+canvas[tabindex]:focus-visible{outline:2px dashed var(--green,#53b9af);outline-offset:-5px;border-radius:24px}

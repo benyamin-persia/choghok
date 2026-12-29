@@ -1,6 +1,6 @@
-import {sample} from './sample.js?v=1';
+import {sample} from './sample.js?v=2';
 const lang=document.documentElement.lang, fa=lang==='fa';
-const clip=sample(fa?'beyzai':'kennedy');
+const clip=sample(fa?'shahnameh':'kennedy');
 const labels={en:['Play sample','Pause'],fa:['پخش نمونه','مکث'],ar:['تشغيل المثال','إيقاف مؤقت'],ru:['Слушать пример','Пауза'],tr:['Örneği dinle','Duraklat']}[lang];
 let wasPlaying=false;
 const $=id=>document.getElementById(id);
@@ -26,6 +26,13 @@ function updateText(){
  $('timer').textContent='0:'+String(Math.floor(state.duration-state.time)).padStart(2,'0');
  bars.forEach((el,i)=>el.classList.toggle('played',i<state.progress*bars.length));
 }
+const caption=document.querySelector('.caption strong');
+const initialCaption=caption.textContent;
+clip.audio.addEventListener('loadexcerpt',()=>{caption.textContent='در حال دریافت…'});
+clip.audio.addEventListener('playing',()=>{caption.textContent=initialCaption});
+clip.audio.addEventListener('sampleerror',()=>{
+ caption.textContent={en:'Try again',fa:'تلاش دوباره',ar:'حاول مجددًا',tr:'Yeniden dene',ru:'Повторить'}[lang];
+});
 clip.audio.addEventListener('timeupdate',updateText);
 for(const event of ['play','pause','ended'])clip.audio.addEventListener(event,updatePlay);
 updatePlay();updateText();
@@ -34,13 +41,19 @@ if(menu){
   document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false});
 }
-const old=location.hash;
-if(menu&&['#preview','#android-guide','#guides'].includes(old))location.replace($('gallery').href+old);
+async function redirectGallery(){
+ const hash=location.hash;
+ if(!['#preview','#android-guide','#guides'].includes(hash))return;
+ if(await window.choghokLocale?.redirecting)return;
+ location.replace($('gallery').href+hash);
+}
+window.addEventListener('hashchange',redirectGallery);
+redirectGallery();
 
 function fallback(){
  document.body.classList.add('still');
 }
-import('./scene.js?v=1').then(async ({studio})=>{
+import('./scene.js?v=2').then(async ({studio})=>{
  if(fa)await document.fonts.load('700 66px V');
  studio($('art'),clip,reduced);
 }).catch(fallback);

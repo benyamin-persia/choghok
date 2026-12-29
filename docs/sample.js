@@ -1,4 +1,4 @@
- const tracks=[
+const tracks=[
  {src:'kennedy.mp3',source:'https://commons.wikimedia.org/wiki/File:Jfk_rice_university_we_choose_to_go_to_the_moon.ogg',
   caption:'John F. Kennedy · Rice, 1962 ↗',duration:26.35,cues:[
    [0,'We choose to go to the Moon',[0,.36,.83,.97,1.19,1.29,1.41]],
@@ -19,82 +19,49 @@
    [24.36,'and the others, too.',[24.36,24.53,24.7,25.09]]
  ]},
  {
-  "src": "beyzai.mp3",
-  "source": "https://ir.voanews.com/a/7819557.html",
-  "caption": "بهرام بیضایی · صدای آمریکا، ۱۴۰۳",
-  "credit": "Bahram Beyzaie, interviewed by Amir Giti for VOA Persian, 12 October 2024",
-  "terms": "https://ir.voanews.com/p/6154.html",
-  "sourceStart": 563.14,
-  "sourceEnd": 574.54,
-  "duration": 11.4,
-  "processing": "Continuous interview speech only, mono MP3, +5 dB, short edge fades. No synthesized speech or background music.",
-  "cues": [
-    [
-      0,
-      "نکته‌ای که توی هدایته همینه.",
-      [
-        0.2,
-        0.56,
-        0.68,
-        0.86,
-        1.33
-      ]
-    ],
-    [
-      1.98,
-      "کسی با کسی حرف نمی‌زنه.",
-      [
-        1.98,
-        2.2,
-        2.3,
-        2.6,
-        2.84
-      ]
-    ],
-    [
-      4.77,
-      "توجه می‌کنین؟",
-      [
-        4.77,
-        5.13
-      ]
-    ],
-    [
-      5.86,
-      "حالا توی چیز، اینه که هدایت",
-      [
-        5.86,
-        6.46,
-        6.74,
-        7,
-        7.32,
-        7.75
-      ]
-    ],
-    [
-      9.28,
-      "بیش از این نمی‌تونسته حرف بزنه.",
-      [
-        9.28,
-        9.49,
-        9.59,
-        9.74,
-        10.38,
-        10.65
-      ]
-    ]
-  ],
-  "preview": "نکته‌ای که توی هدایته همینه. کسی با کسی حرف نمی‌زنه."
-}
+  id:'shahnameh', source:'https://3danet.net/bahram-beyzai-semiotics/',
+  caption:'بهرام بیضایی · شاهنامه، دانشگاه استنفورد، ۲۰۱۳',
+  // Bahram Beyzaie, Stanford Iranian Studies, 21 February 2013.
+  // https://iranian-studies.stanford.edu/events/lecture-series/semiotics-iranian-myths
+  // Sedānet, first lecture, 05:08.68–05:15.99. Load just this sentence on play.
+  media:'https://dl.3danet.net/bahrambeyzai/نشانه شناسی اسطوره‌های ایرانی-1.mp3',
+  range:'bytes=1317106-1347741',
+  sha256:'3f325c1f72905494b02c3fc2f92b5a020fcdb6d7fd02dec87d845eb5381ad8a8',
+  duration:7.416, preview:'شاهنامه از بزرگیِ ملتی حرف می‌زنه که با اشتباهات خودش به خُردی افتاده.',
+  cues:[
+   [0,"شاهنامه از بزرگیِ ملتی حرف می‌زنه",[0.12,1.58,1.84,2.43,2.75,2.98]],
+   [3.45,"که با اشتباهات خودش",[3.45,3.57,3.72,4.32]],
+   [5.53,"به خُردی افتاده.",[5.53,5.68,6.04]]
+  ]
+ }
 ];
+// The lecture stays at its source. Check the selected frames before playback
+// so an updated or replaced recording cannot play unrelated content.
+async function loadExcerpt(track){
+ const request=new AbortController();
+ const timeout=setTimeout(()=>request.abort(),12000);
+ try{
+   const response=await fetch(track.media,{
+     headers:{Range:track.range},signal:request.signal,
+     credentials:'omit',referrerPolicy:'no-referrer'
+   });
+   if(response.status!==206){request.abort();throw Error('Audio range unavailable')}
+   const bytes=await response.arrayBuffer();
+   const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+   if(Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('')!==track.sha256)throw Error('Recording changed');
+   return URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
+ }finally{clearTimeout(timeout)}
+}
 export function sample(id='kennedy'){
- const track=tracks.find(t=>t.src===id+'.mp3') || tracks[0];
+ const track=tracks.find(t=>t.id===id||t.src===id+'.mp3') || tracks[0];
  const {cues,duration}=track;
  const audio=new Audio();
  audio.preload='metadata';
- audio.src=new URL(track.src,import.meta.url);
+ if(track.src)audio.src=new URL(track.src,import.meta.url);
+ let loading=false;
  let ctx,analyser,bytes;
  async function toggle(){
+   if(loading)return;
    if(!audio.paused){audio.pause();return}
    if(!ctx && window.AudioContext){
      try{
@@ -102,12 +69,28 @@ export function sample(id='kennedy'){
        analyser=ctx.createAnalyser();analyser.fftSize=512;
        bytes=new Uint8Array(analyser.frequencyBinCount);
        const source=ctx.createMediaElementSource(audio);
-       source.connect(analyser);analyser.connect(ctx.destination);
+       if(track.range){
+         // This recording has opposite stereo polarity. Use the left channel
+         // so phones with a mono speaker can reproduce the lecture.
+         const split=ctx.createChannelSplitter(2);
+         source.connect(split);split.connect(analyser,0);
+       }else source.connect(analyser);
+       analyser.connect(ctx.destination);
      }catch{analyser=null}
    }
    if(ctx?.state==='suspended')ctx.resume().catch(()=>{});
    if(audio.ended) audio.currentTime=0;
-   try{await audio.play()}catch(err){console.warn('Playback unavailable',err)}
+   try{
+     loading=true;
+     if(!audio.src && track.range){
+       audio.dispatchEvent(new Event('loadexcerpt'));
+       audio.src=await loadExcerpt(track);
+     }
+     await audio.play();
+   }catch(error){
+     audio.dispatchEvent(new Event('sampleerror'));
+     console.warn('Playback unavailable',error);
+   }finally{loading=false}
  }
  function frame(){
    const time=audio.ended?duration:audio.currentTime,playing=!audio.ended&&!audio.paused;

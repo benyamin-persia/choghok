@@ -1,4 +1,4 @@
-import {turntable} from './turn.js?v=1';
+import {turntable} from './turn.js?v=2';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 export function studio(container,clip,reduced){
@@ -252,7 +252,7 @@ export function studio(container,clip,reduced){
  canvas.addEventListener('webglcontextlost',()=>{
    active=false;observer.disconnect();ro.disconnect();
    const img=new Image();img.alt='';
-   img.src=document.documentElement.lang==='fa'?'fallback-fa.png':'fallback.png';document.body.classList.add('still');container.replaceChildren(img);
+   img.src=document.documentElement.lang==='fa'?'fallback-fa.png?v=2':'fallback.png';document.body.classList.add('still');container.replaceChildren(img);
  });
  container.replaceChildren(canvas);
  animate(performance.now());
