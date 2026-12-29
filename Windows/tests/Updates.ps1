@@ -20,7 +20,7 @@ $hash=(Get-FileHash $zip).Hash.ToLowerInvariant()
 $message=[Text.Encoding]::ASCII.GetBytes("Choghok-Windows-x64`n$version`n$size`n$hash")
 $sig=[Convert]::ToBase64String($rsa.SignData($message,[Security.Cryptography.HashAlgorithmName]::SHA256,[Security.Cryptography.RSASignaturePadding]::Pkcs1))
 $rsa.Dispose()
-$manifest=@{version=$version;size=$size;sha256=$hash;signature=$sig} | ConvertTo-Json
+$manifest=@{android=@{version="9.9"};windows=@{version=$version;size=$size;sha256=$hash;signature=$sig}} | ConvertTo-Json
 function Invoke-UpdateFixture([bool]$expectSuccess){
     $process=Start-Process -FilePath "$stage/Apply.exe" -WindowStyle Hidden -ArgumentList '2147483647' -Wait -PassThru
     if(($process.ExitCode -eq 0) -ne $expectSuccess){throw "Unexpected installer exit $($process.ExitCode)"}

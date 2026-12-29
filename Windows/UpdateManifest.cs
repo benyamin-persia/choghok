@@ -7,6 +7,7 @@ using System.Web.Script.Serialization;
 
 // Both the client and the installer verify the same signed release descriptor.
 internal sealed class UpdateManifest {
+    sealed class Feed { public UpdateManifest windows { get; set; } }
     public string version { get; set; }
     public int size { get; set; }
     public string sha256 { get; set; }
@@ -14,7 +15,7 @@ internal sealed class UpdateManifest {
 
     public static UpdateManifest Read(string json, Version current) {
         if(json.Length>4096)throw new InvalidDataException();
-        var m=new JavaScriptSerializer().Deserialize<UpdateManifest>(json);
+        var m=new JavaScriptSerializer().Deserialize<Feed>(json).windows;
         if(m==null || !Regex.IsMatch(m.version??"", @"\A[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}\z")
            || !Regex.IsMatch(m.sha256??"", @"\A[a-f0-9]{64}\z")
            || m.size<=0 || m.size>128*1024*1024)throw new InvalidDataException();

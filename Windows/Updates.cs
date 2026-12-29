@@ -9,8 +9,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.3.1.0")]
+[assembly: AssemblyFileVersion("1.3.1.0")]
 
 partial class Choghok {
     readonly CancellationTokenSource updateStop=new CancellationTokenSource();
@@ -41,7 +41,7 @@ partial class Choghok {
             string json;
             using(var deadline=CancellationTokenSource.CreateLinkedTokenSource(token)){
                 deadline.CancelAfter(8000);
-                using(var response=await http.GetAsync("https://choghok.fun/windows-update.json",deadline.Token))
+                using(var response=await http.GetAsync("https://choghok.fun/updates.json",deadline.Token))
                     json=await response.EnsureSuccessStatusCode().Content.ReadAsStringAsync();
             }
             var manifest=UpdateManifest.Read(json,typeof(Choghok).Assembly.GetName().Version);
