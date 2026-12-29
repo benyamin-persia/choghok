@@ -1,24 +1,26 @@
 # Choghok for Android
 
-[Download APK](https://github.com/ohmydevops/choghok/releases/download/v1.2/Choghok-1.2.apk) · Android 9+ · 44 MiB · [فارسی](README.fa.md)
+[Download APK 1.3](https://github.com/ohmydevops/choghok/releases/download/v1.3/Choghok-1.3.apk) · Android 9+ · 44 MiB · [فارسی](README.fa.md)
 
-Transcribe voice notes and videos offline. Save your text as PDF or Word.
+Transcribe offline, caption videos or dictate directly into other apps.
 
-<details>
-<summary>First launch and captions</summary>
+<p align="center">
+<a href="https://choghok.fun/android-app.png?v=1.3"><img src="https://choghok.fun/android-app.png?v=1.3" width="30%" alt="Recording, captions and voice typing on Android"></a>
+<a href="https://choghok.fun/android/typing-en.png"><img src="https://choghok.fun/android/typing-en.png" width="30%" alt="Voice typing in another app"></a>
+<a href="https://choghok.fun/android/video-en.png"><img src="https://choghok.fun/android/video-en.png" width="30%" alt="Live video captions"></a>
+</p>
 
-Open **Settings → App language** to switch to English. Choose one speech language before recording. Persian is included. Download other languages once. Device audio needs Android 10+ and permission to capture supported playback. Copy or export your text before closing.
+## Getting started
 
-</details>
+Persian is included. Download other languages once. To change the interface, go to **Settings → App language**.
 
-<details>
-<summary>Screenshots</summary>
+- **Recording and files** — Choose the spoken language. Select **Tap to record**, **Audio file** or **Video**. Use **Save** for PDF or Word.
+- **Live captions (Android 10+)** — Tap **Device audio**, grant the requested permissions and play a video. Some apps block audio capture.
+- **Voice typing (Android 13+)** — Tap **Voice typing**, enable **Choghok voice typing** in Accessibility and allow the microphone. Tap a text field in another app, tap the Choghok logo and speak. Tap the red button to finish.
 
-<img width="30%" src="https://choghok.fun/android/en.png" alt="en">
-<img width="30%" src="https://choghok.fun/android/settings.png" alt="settings">
-<img width="30%" src="https://choghok.fun/android/lang.png" alt="lang">
+The logo shows the speech language, for example FA or EN. Some fields insert text only at the end. Password fields are excluded. Tap **Voice typing** again in Choghok to turn it off.
 
-</details>
+[Voice typing walkthrough](https://choghok.fun/android/guide-typing-en.png) · [Settings](https://choghok.fun/android/settings.png?v=1.3) · [Languages](https://choghok.fun/android/lang.png?v=1.3)
 
 <details>
 <summary>Developer resources</summary>

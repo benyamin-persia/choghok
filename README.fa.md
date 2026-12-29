@@ -3,24 +3,24 @@
 <p align="center" dir="rtl"><strong><a href="https://choghok.fun/webapp/fa.html">وب‌اپ</a></strong> · <a href="https://choghok.fun/fa.html">وب‌سایت</a> · <a href="README.md">English</a></p>
 
 <p align="center">
-  <a href="https://github.com/ohmydevops/choghok/releases/download/v1.2/Choghok-1.2.apk"><img width="150" height="35" alt="دانلود اندروید" src="https://choghok.fun/android.svg"></a>
+  <a href="https://github.com/ohmydevops/choghok/releases/download/v1.3/Choghok-1.3.apk"><img width="150" height="35" alt="دانلود اندروید" src="https://choghok.fun/android.svg"></a>
   &nbsp;
   <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.2.0/Choghok-Setup-x64.exe"><img width="150" height="35" alt="دانلود نصاب ویندوز" src="https://choghok.fun/windows.svg"></a>
 </p>
 <p align="center"><a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.2.0/Choghok-Portable-x64.zip">ویندوز پرتابل</a> · <a href="https://github.com/ohmydevops/choghok/releases">همهٔ نسخه‌ها</a></p>
 
 <table align="center">
-  <tr><td align="center"><a href="https://choghok.fun/sample-fa.png"><img alt="متن پیاده‌شده در ویندوز" src="https://choghok.fun/sample-fa.png" width="73%"></a> <a href="https://choghok.fun/android-fa.png"><img alt="صفحهٔ ضبط صدا در اندروید" src="https://choghok.fun/android-fa.png" width="23.7%"></a></td></tr>
-  <tr><th align="center">نمایش در اندازهٔ اصلی · <a href="https://choghok.fun/sample-fa.png">ویندوز</a> &nbsp; · &nbsp; <a href="https://choghok.fun/android-fa.png">اندروید</a></th></tr>
+  <tr><td align="center"><a href="https://choghok.fun/sample-fa.png"><img alt="متن پیاده‌شده در ویندوز" src="https://choghok.fun/sample-fa.png" width="73%"></a> <a href="https://choghok.fun/android-fa.png?v=1.3"><img alt="ضبط، زیرنویس و تایپ شناور در اندروید" src="https://choghok.fun/android-fa.png?v=1.3" width="23.7%"></a></td></tr>
+  <tr><th align="center">نمایش در اندازهٔ اصلی · <a href="https://choghok.fun/sample-fa.png">ویندوز</a> &nbsp; · &nbsp; <a href="https://choghok.fun/android-fa.png?v=1.3">اندروید ۱٫۳</a></th></tr>
 </table>
 
 <details dir="rtl">
 <summary>اسکرین‌شات‌های بیشتر</summary>
 
 <p dir="ltr">
-<img src="https://choghok.fun/windows-light.png" width="74%" alt="ویندوز"> <img src="https://choghok.fun/android/1.2/chat.png" width="24%" alt="تایپ صوتی در گفتگو">
-<img src="https://choghok.fun/options.png" width="74%" alt="پیش‌نمایش زیرنویس"> <img src="https://choghok.fun/android/1.2/video.png" width="24%" alt="زیرنویس زنده در اندروید">
-<img src="https://choghok.fun/files.png" width="74%" alt="خروجی فایل">
+<img src="https://choghok.fun/windows-light.png" width="74%" alt="ویندوز"> <a href="https://choghok.fun/android/typing-fa.png"><img src="https://choghok.fun/android/typing-fa.png" width="24%" alt="راهنمای تایپ شناور"></a>
+<img src="https://choghok.fun/options.png" width="74%" alt="پیش‌نمایش زیرنویس"> <a href="https://choghok.fun/android/video-fa.png"><img src="https://choghok.fun/android/video-fa.png" width="24%" alt="زیرنویس زندهٔ ویدیو"></a>
+<img src="https://choghok.fun/files.png" width="74%" alt="خروجی فایل"> <a href="https://choghok.fun/android/guide-typing-fa.png"><img src="https://choghok.fun/android/guide-typing-fa.png" width="24%" alt="مراحل فعال‌سازی تایپ شناور"></a>
 </p>
 
 </details>
@@ -28,7 +28,13 @@
 <details dir="rtl">
 <summary>شروع کار</summary>
 
-فارسی همراه برنامه است. زبان‌های دیگر را یک‌بار دانلود کن. زبان گفتار را انتخاب کن و ضبط را شروع کن یا فایل باز کن. پیش از خروج، متن را کپی کن یا خروجی Word یا PDF بگیر.
+فارسی همراه برنامه است. زبان‌های دیگر را یک‌بار دانلود کن.
+
+- **ضبط و فایل** — زبان گفتار را انتخاب کن. «شروع ضبط»، «فایل صوتی» یا «ویدیو» را بزن. برای خروجی PDF یا Word، «ذخیره» را بزن.
+- **زیرنویس زنده (اندروید ۱۰ به بالا)** — «صدای گوشی» را بزن، مجوزها را تأیید کن و ویدیو را پخش کن. بعضی برنامه‌ها اجازهٔ ضبط صدا نمی‌دهند.
+- **تایپ شناور (اندروید ۱۳ به بالا)** — «تایپ شناور» را بزن، «تایپ صوتی چغک» را در دسترس‌پذیری روشن کن و اجازهٔ میکروفون بده. در برنامهٔ دیگر روی کادر متن و بعد روی لوگوی چغک بزن. حرف بزن و با دکمهٔ قرمز تمام کن.
+
+**ویندوز** — با `Ctrl+Alt+Space` ضبط شناور را شروع یا متوقف کن و با `Ctrl+Alt+V` متن را در کادر فعال بچسبان.
 
 اندروید ۹ به بالا و ویندوز ۱۰ یا ۱۱ نسخهٔ ۶۴ بیتی. فایل‌های ویندوز امضای دیجیتال ندارند.
 

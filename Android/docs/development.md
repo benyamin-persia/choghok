@@ -8,7 +8,7 @@ Build instructions, tests and credits.
 
 Use JDK 17+ (tested with Android Studio JBR), Android SDK 37.0 and build tools 36.0.0. Set ANDROID_HOME or create a local.properties with sdk.dir. Build with ./gradlew assembleDebug or gradlew.bat assembleDebug. Minimum Android API 28. Use an updated Android System WebView with WebAssembly support. Only Persian is bundled by default. The language picker downloads optional packs once over HTTPS and verifies their SHA-256 before installation. Shared languages use one file. Use clean assembleDebug with -PbundleLanguages=bilingual (adds English/Russian/Ukrainian), standard (also Turkish/Azerbaijani/Arabic), or extended (also French/German/Spanish/Italian/Portuguese).
 
-Kotlin manages the Android lifecycle, microphone and picker. Decoder.java reads the first audio track via Android MediaCodec and converts it to 16 kHz mono. The local HTML/JS interface runs a single-threaded TinyASR WebAssembly worker. No remote pages are loaded. The main microphone session ends when the activity stops. Floating dictation and device captions use an explicit foreground service with an overlay, a stop control and a notification. Closing the window discards its text. Copy before closing. Screen off stops capture. Android 10+ playback capture needs fresh projection consent and works only for eligible media. No virtual display is created. Actual file support depends on device codecs.
+Kotlin manages the Android lifecycle, microphone and picker. Decoder.java reads the first audio track via Android MediaCodec and converts it to 16 kHz mono. The local HTML/JS interface runs a single-threaded TinyASR WebAssembly worker. No remote pages are loaded. The main microphone session ends when the activity stops. Device audio uses a foreground service and a floating caption bar. Copy the text before closing the bar. Voice typing on Android 13+ uses an accessibility input method and a microphone foreground service. It inserts speech into the active text field, skips passwords and cancels capture on focus changes. Screen off stops capture. Android 10+ playback capture needs fresh projection consent and works only for eligible media. No virtual display is created. Actual file support depends on device codecs.
 
 </details>
 
@@ -16,7 +16,7 @@ Kotlin manages the Android lifecycle, microphone and picker. Decoder.java reads 
 
 Run node bench/live.cjs for partial and commit handling. To exercise the Android streaming UI with the existing debug fixture, pass both --ez fixture true and --ez streamFixture true to the activity after placing sample.wav in the debug app's files directory. Check partialUpdates in TinyBench and compare the final text with file mode.
 
-Test both overlay modes over another app. Drag, minimize, expand, stop, copy and close. Confirm that stopping device captions releases MediaProjection and stopping dictation releases the microphone. Check denial of each permission and silence from restricted players.
+Run node bench/panel.cjs to check Copy all. Drag, expand, stop, copy and close the caption bar. Check the typing button in a text field, switch fields during dictation and verify it stays hidden in password fields. Confirm that stopping device captions releases MediaProjection and stopping dictation releases the microphone. Check denial of each permission and silence from restricted players.
 
 </details>
 
@@ -40,6 +40,6 @@ GPL-3.0-or-later. See LICENSE. The included WebAssembly binary, VAD and six repo
 
 The language menu defaults to Persian. Select the main language manually. Each session uses one language. The app does not detect language or switch languages mid-recording.
 
-Tap the PDF or Word icon below the transcript to name, save or share a PDF or DOCX. Share sends plain text. The source name is shown in the app. Files created for sharing are in a private cache, with read permission for the receiving app. Old shared items are eligible for cleanup during a later share after 24 hours. Saving or sharing outside the app is controlled by the user. The INTERNET permission is used for language downloads. Audio and transcripts stay on the device unless shared by the user.
+Tap Save below the transcript, choose PDF or Word and pick a destination. Share sends plain text. The source name is shown in the app. Files created for sharing are in a private cache, with read permission for the receiving app. Old shared items are eligible for cleanup during a later share after 24 hours. Saving or sharing outside the app is controlled by the user. The INTERNET permission is used for language downloads. Recognition runs locally. Voice typing inserts text into the receiving app, which may store or sync it.
 
 </details>

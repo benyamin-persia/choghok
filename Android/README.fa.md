@@ -1,26 +1,26 @@
 # چُغُک برای اندروید
 
-[دانلود اندروید](https://github.com/ohmydevops/choghok/releases/download/v1.2/Choghok-1.2.apk) · Android 9+ · 44 MiB · [English](README.md)
+[دانلود اندروید ۱٫۳](https://github.com/ohmydevops/choghok/releases/download/v1.3/Choghok-1.3.apk) · Android 9+ · 44 MiB · [English](README.md)
 
-صدا و ویدیو را آفلاین به متن تبدیل کنید و خروجی PDF یا Word بگیرید.
+گفتار را آفلاین به متن تبدیل کن، برای ویدیو زیرنویس بگیر یا در برنامه‌های دیگر تایپ کن.
 
-<details>
-<summary>شروع کار و زیرنویس</summary>
+<p align="center">
+<a href="https://choghok.fun/android-fa.png?v=1.3"><img src="https://choghok.fun/android-fa.png?v=1.3" width="30%" alt="ضبط، زیرنویس و تایپ شناور در اندروید"></a>
+<a href="https://choghok.fun/android/typing-fa.png"><img src="https://choghok.fun/android/typing-fa.png" width="30%" alt="راهنمای تایپ شناور"></a>
+<a href="https://choghok.fun/android/video-fa.png"><img src="https://choghok.fun/android/video-fa.png" width="30%" alt="زیرنویس زندهٔ ویدیو"></a>
+</p>
 
-از تنظیمات، زبان برنامه را تغییر دهید. پیش از ضبط، زبان گفتار را انتخاب کنید. فارسی همراه برنامه است. زبان‌های دیگر یک‌بار دانلود می‌شوند. برای زیرنویس صدای گوشی به اندروید ۱۰ به بالا و اجازهٔ دریافت صدا نیاز دارید. پیش از بستن، متن را ذخیره کنید.
+## شروع کار
 
-</details>
+فارسی همراه برنامه است. زبان‌های دیگر را یک‌بار دانلود کن. برای تغییر زبان منو، «تنظیمات» و بعد «زبان برنامه» را بزن.
 
-<details>
-<summary>تصاویر و آموزش</summary>
+- **ضبط و فایل** — زبان گفتار را انتخاب کن. «شروع ضبط»، «فایل صوتی» یا «ویدیو» را بزن. برای خروجی PDF یا Word، «ذخیره» را بزن.
+- **زیرنویس زنده (اندروید ۱۰ به بالا)** — «صدای گوشی» را بزن، مجوزها را تأیید کن و ویدیو را پخش کن. بعضی برنامه‌ها اجازهٔ ضبط صدا نمی‌دهند.
+- **تایپ شناور (اندروید ۱۳ به بالا)** — «تایپ شناور» را بزن، «تایپ صوتی چغک» را در دسترس‌پذیری روشن کن و اجازهٔ میکروفون بده. در برنامهٔ دیگر روی کادر متن و بعد روی لوگوی چغک بزن. حرف بزن و با دکمهٔ قرمز تمام کن.
 
-<img width="30%" src="https://choghok.fun/android/1.2/home.png" alt="1.2/home">
-<img width="30%" src="https://choghok.fun/android/1.2/video.png" alt="1.2/video">
-<img width="30%" src="https://choghok.fun/android/1.2/chat.png" alt="1.2/chat">
+روی لوگو، FA یعنی فارسی و EN یعنی انگلیسی. بعضی کادرها متن را فقط در پایان نشان می‌دهند. تایپ شناور در کادر رمز عبور کار نمی‌کند. برای خاموش کردن، دوباره «تایپ شناور» را بزن.
 
-[راهنمای تصویری](docs/1.2/guide.png) · [ذخیره](docs/1.2/save.png)
-
-</details>
+[راهنمای تصویری تایپ شناور](https://choghok.fun/android/guide-typing-fa.png)
 
 <details>
 <summary>منابع توسعه</summary>
