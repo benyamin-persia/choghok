@@ -1,0 +1,26 @@
+<section class="wrap gallery" id="preview">
+<h2>Choghok на компьютере и телефоне</h2>
+<div class="shots" id="android-shots" aria-label="Android">
+<a href="android-app.png?v=145"><img loading="lazy" src="android-app.png?v=145" width="1080" height="2340" alt="Choghok 1.4.4 на Android с голосовым вводом и субтитрами"><span>Главная</span></a>
+<a href="android/typing-en.png?v=145"><img loading="lazy" src="android/typing-en.png?v=145" width="1080" height="2340" alt="Голосовой ввод"><span>Голосовой ввод</span></a>
+<a href="android/video-en.png?v=145"><img loading="lazy" src="android/video-en.png?v=145" width="1080" height="2340" alt="Субтитры"><span>Субтитры</span></a>
+<a href="android/guide-typing-en.png?v=145"><img loading="lazy" src="android/guide-typing-en.png?v=145" width="1080" height="2340" alt="Настройка"><span>Настройка</span></a>
+</div>
+<div class="shots" id="windows-shots" aria-label="Windows">
+<a href="sample-en.png?v=145"><img loading="lazy" src="sample-en.png?v=145" width="1515" height="1065" alt="Расшифровка записи в Windows"><span>Текст</span></a>
+<a href="windows-dark.png?v=145"><img loading="lazy" src="windows-dark.png?v=145" width="1515" height="1065" alt="Диктофон"><span>Диктофон</span></a>
+<a href="options.png?v=145"><img loading="lazy" src="options.png?v=145" width="1515" height="1065" alt="Субтитры"><span>Субтитры</span></a>
+<a href="files.png?v=145"><img loading="lazy" src="files.png?v=145" width="1515" height="1065" alt="Экспорт"><span>Сохранить PDF</span></a>
+</div>
+<div class="help"><h3>Инструкции и частые вопросы</h3>
+<details id="android-guide"><summary><svg class="topic-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM11 18h2M10 5h4"/></svg><span>Как пользоваться Choghok на Android?</span></summary><div class="answer">
+<p>Выберите язык речи. Откройте запись через <b>Audio file</b> или <b>Video</b>. Нажмите <b>Save</b>, чтобы сохранить текст в PDF или Word.</p>
+<p><b>Для важных записей выберите исходный аудио- или видеофайл.</b> Choghok учитывает контекст каждого фрагмента речи, поэтому текст может быть точнее субтитров в реальном времени.</p>
+<p><b>Голосовой ввод (Android 13 и новее)</b> — Нажмите Voice typing. Включите Choghok voice typing в специальных возможностях и разрешите доступ к микрофону. В другом приложении коснитесь поля ввода, затем логотипа Choghok и начните говорить. Для завершения нажмите красную кнопку.</p>
+<p><b>Субтитры (Android 10 и новее)</b> — Нажмите Device audio, дайте необходимые разрешения и запустите видео. Некоторые приложения запрещают запись звука.</p>
+</div></details>
+<details><summary><svg class="topic-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Какие устройства поддерживаются?</span></summary><div class="answer"><p>Для установки нужен Android 9 или новее, для субтитров в совместимых проигрывателях — Android 10 и выше, для голосового ввода — Android 13 и выше.</p><p>В Windows 10 или 11 (x64) запустите установщик или полностью распакуйте ZIP. Обе версии без цифровой подписи. Требуются WebView2, .NET Framework 4.8 и Media Foundation.</p><a href="https://github.com/ohmydevops/choghok/releases">Версии и контрольные суммы</a></div></details>
+<details><summary><svg class="topic-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3l18 18M2 8a15 15 0 0 1 4-2M9.5 5a16 16 0 0 1 12.5 3M5 12a11 11 0 0 1 4-2M14 9.5a10 10 0 0 1 5 2.5M8.5 15.5a5 5 0 0 1 7 0M12 19h.1"/></svg><span>Можно ли работать без интернета?</span></summary><div class="answer"><p>Персидский язык уже доступен. Скачайте модель русского или другого языка один раз и выберите язык перед записью. Распознавание работает без интернета. История не сохраняется. Перед выходом скопируйте текст или сохраните его в PDF или Word. При голосовом вводе другое приложение может сохранять или синхронизировать текст.</p><p>При запуске оба приложения проверяют обновления на choghok.fun и запрашивают разрешение на загрузку. В Windows проверка повторяется каждые 30 минут. Сохраните текст заранее. На время загрузки остальные действия приостанавливаются. Для установки выберите Exit and install.</p></div></details>
+<details><summary><svg class="topic-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3.5 5v6c0 5 3 8.5 8.5 11 5.5-2.5 8.5-6 8.5-11V5L12 2ZM8 12l3 3 5-6"/></svg><span>Зачем нужны разрешения на Android?</span></summary><div class="answer"><p>Для записи и диктовки нужен микрофон. Для субтитров Android запрашивает доступ к звуку и показу экрана. Choghok получает только звук и выводит субтитры поверх видео.</p><p>Специальные возможности позволяют вводить текст в активное поле, кроме полей паролей. Все разрешения описаны в настройках и справке.</p><a href="https://github.com/ohmydevops/choghok/tree/main/Android">Исходный код Android на GitHub ↗</a></div></details>
+</div>
+</section>

@@ -27,9 +27,15 @@ and installation. Report each of those outcomes separately.
   separately. Keep the root README image pairs borderless and equal in height,
   with relative paths and localized alt text.
 - Update `README.md`, `README.fa.md` and the affected platform READMEs together.
-  Check `docs/{index,fa,ar,ru,tr}.html` for download URLs, sizes, version
-  labels in all numeral systems, image dimensions and cache query strings.
+  Check the five homepages in `docs/{index,fa,ar,ru,tr}.html`, the download
+  links in `docs/details.{html,js}` and the matching gallery and guide
+  fragments in `docs/content/` for URLs, version labels in all numeral
+  systems, dimensions and cache query strings.
   Bump CSS/JS query strings when their contents change.
+- Keep Studio within a single viewport. Check playback, the timed paper text,
+  drag rotation, gentle zoom, reset, reduced motion and the no-WebGL fallback.
+  Refresh the fallback images when the model or preview text changes. Keep
+  source credits with speech samples and use plain ه for Persian ezafe.
 - Test both gallery tabs at phone and desktop widths in all five locales.
   Check image loading, swipe, zoom, keyboard navigation, closing and focus
   return. Confirm that the README image links resolve in the same commit.

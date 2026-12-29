@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Choghok | تحويل الصوت إلى نص دون إنترنت لأندرويد وويندوز</title>
 <meta name="description" content="حوّل الكلام والصوت والفيديو إلى نص دون إنترنت بـ٧٣ لغة. نزّل Choghok مجانًا لأندرويد وويندوز.">
-<meta name="theme-color" content="#081326">
+<meta name="theme-color" content="#fbf7eb">
 <link rel="icon" href="bird.svg">
 <link rel="canonical" href="https://choghok.fun/ar.html">
 <link rel="alternate" hreflang="en" href="https://choghok.fun/">
@@ -30,112 +30,46 @@
 <meta name="twitter:description" content="حوّل الكلام والصوت والفيديو إلى نص دون إنترنت بـ٧٣ لغة. نزّل Choghok مجانًا لأندرويد وويندوز.">
 <meta name="twitter:image" content="https://choghok.fun/share-ar.png?v=2">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Choghok","url":"https://choghok.fun/ar.html","description":"حوّل الكلام والصوت والفيديو إلى نص دون إنترنت بـ٧٣ لغة. نزّل Choghok مجانًا لأندرويد وويندوز.","operatingSystem":"Android, Windows","applicationCategory":"ProductivityApplication","screenshot":"https://choghok.fun/sample-en.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
-<link rel="stylesheet" href="vendor/photoswipe-5.4.4/photoswipe.css">
-<link rel="stylesheet" href="site.css?v=12">
+<link rel="stylesheet" href="studio.css?v=1">
 <script src="locale.js?v=1" defer></script>
-<script src="vendor/photoswipe-5.4.4/photoswipe.umd.min.js" defer></script>
-<script src="site.js?v=14" defer></script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
 <body>
-<main>
-<section class="sky" id="download">
-<div class="world" aria-hidden="true">
-<div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
-<svg class="hills" viewBox="0 0 1440 320" preserveAspectRatio="none">
-<defs><linearGradient id="lake" x2="0" y2="1"><stop stop-color="#256184"/><stop offset="1" stop-color="#0d2744"/></linearGradient></defs>
-<path fill="#284b71" d="M0 50Q140 117 205 142T445 175L570 141 648 160 788 72 898 130 1042 37 1198 124 1380 20 1440 55V320H0Z"/>
-<path fill="#6896b5" d="M721 114l67-42 62 33-42-9-11 9-19-7-21 15 2-10ZM960 90l82-53 83 46-53-13-7 7-32-18-21 21-7-7Z"/>
-<path fill="#1b456c" d="M0 86Q139 87 312 185L511 193 700 132 848 162 957 113 1160 157 1440 51V320H0Z"/>
-<path fill="#153955" d="M0 119Q170 130 381 212L646 211Q778 157 898 161T1247 119L1440 70V319H0Z"/>
-<path fill="url(#lake)" d="M0 207H1440V320H0Z"/>
-<g class="ripples" stroke="#69cdda" stroke-width="2.5" stroke-linecap="round" fill="none">
-<path d="M348 219h134m46 2h48m19-5h130m55 7h90"/>
-<path d="M448 228h106m86 6h168m-44 12h81m-379 23h133"/>
-<path d="M555 250h56m52 8h90m-160 26h89m32-14h102"/>
-</g>
-<g id="groves"></g>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol viewBox="0 0 24 24" id="up"><path d="M5 19 19 5M6 5h13v13" stroke="currentColor" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol viewBox="0 0 24 24" id="globe"><g stroke="currentColor" stroke-width="1.7" fill="none"><circle cx="12" cy="12" r="9.6"/><ellipse cx="12" cy="12" rx="4.2" ry="9.6"/><path d="M2.5 12h19"/></g></symbol>
+<symbol viewBox="0 0 24 24" id="android"><path d="M2 17.8c.3-3.65 2.25-6.54 5.15-8.04L5.2 6.45a.65.65 0 0 1 1.1-.7l2.05 3.49a11.2 11.2 0 0 1 7.3 0l2.05-3.49a.65.65 0 0 1 1.1.7l-1.95 3.31c2.9 1.5 4.85 4.39 5.15 8.04Zm5.2-3a1.05 1.05 0 1 0 0-2.1 1.05 1.05 0 1 0 0 2.1Zm9.6 0a1.05 1.05 0 1 0 0-2.1 1.05 1.05 0 1 0 0 2.1Z" fill-rule="evenodd"/></symbol>
+<symbol viewBox="0 0 24 24" id="windows"><path d="M2 2h9v9H2zM13 2h9v9h-9zM2 13h9v9H2zM13 13h9v9h-9z"/></symbol>
 </svg>
-</div>
-<header class="wrap">
-<a href="#download" class="brand"><img src="bird.svg" width="43" height="43" alt="">Choghok</a>
+<header>
+<a class="brand" href="ar.html"><img src="bird.svg" alt="" width="38" height="38"><span>Choghok</span></a>
 <nav>
-<a class="previewLink" href="#preview">معاينة</a>
-<details class="languages"><summary><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><ellipse cx="10" cy="10" rx="4" ry="8.5"/><path d="M2 10h16"/></svg>العربية</summary><div><a lang="en" dir="auto" hreflang="en" href="./">English</a><a lang="fa" dir="auto" hreflang="fa" href="fa.html">فارسی</a><a lang="ru" dir="auto" hreflang="ru" href="ru.html">Русский</a><a lang="tr" dir="auto" hreflang="tr" href="tr.html">Türkçe</a><a lang="ar" dir="auto" hreflang="ar" href="ar.html" aria-current="page">العربية</a></div></details>
-<a class="repo" href="https://github.com/ohmydevops/choghok" aria-label="GitHub"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="currentColor" d="M12 .6A11.6 11.6 0 0 0 8.34 23.2c.58.11.79-.25.79-.56v-2.17c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.26 3.39.97.1-.75.4-1.26.74-1.55-2.58-.29-5.28-1.29-5.28-5.73 0-1.27.45-2.31 1.2-3.13-.12-.3-.52-1.48.12-3.09 0 0 .98-.31 3.2 1.2a11 11 0 0 1 5.82 0c2.22-1.51 3.19-1.2 3.19-1.2.64 1.61.24 2.79.12 3.09.75.82 1.2 1.86 1.2 3.13 0 4.46-2.72 5.44-5.3 5.73.42.36.79 1.07.79 2.16v3.17c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .6"/></svg><span>GitHub</span></a>
+<a href="details.html?lang=ar" target="_self" id="gallery">التفاصيل</a>
+<a target="_blank" rel="noopener" href="https://github.com/ohmydevops/choghok">GitHub</a>
+<details class="languages"><summary><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><ellipse cx="10" cy="10" rx="4" ry="8.5"/><path d="M2 10h16"/></svg><span>العربية</span></summary><div><a lang="en" dir="auto" hreflang="en" href="./">English</a><a lang="fa" dir="auto" hreflang="fa" href="fa.html">فارسی</a><a lang="ru" dir="auto" hreflang="ru" href="ru.html">Русский</a><a lang="tr" dir="auto" hreflang="tr" href="tr.html">Türkçe</a><a lang="ar" dir="auto" hreflang="ar" href="ar.html" aria-current="page">العربية</a></div></details>
+<a target="_blank" class="web" href="webapp/ar.html"><span>تطبيق الويب</span><svg><use href="#up"/></svg></a>
 </nav>
 </header>
-<div class="intro wrap">
-<div class="copy">
-<div class="eyebrow"><i></i>مجاني ومفتوح المصدر</div>
-<h1>أنت تتحدث،<br><em>وChoghok يكتب.</em></h1>
-<p>حوّل الكلام والصوت والفيديو إلى نص بـ٧٣ لغة. تجري المعالجة على جهازك دون اتصال بالإنترنت.</p>
-<div class="buttons">
-<a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.4/Choghok-1.4.4.apk" class="get"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17a10 10 0 0 1 20 0Z" fill="currentColor"/><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M7 9 4 4m13 5 3-5"/><g fill="#55f0cc"><circle cx="7.6" cy="13" r="1"/><circle cx="16.4" cy="13" r="1"/></g></svg><span>Android<small dir="ltr">APK 1.4.4 · 37 MiB</small></span></a>
-<button type="button" class="get win" aria-haspopup="dialog" aria-controls="windows-options"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2h9v9H2zM13 2h9v9h-9zM2 13h9v9H2zM13 13h9v9h-9z"/></svg><span>Windows<small dir="ltr">EXE · ZIP</small></span></button>
-<a class="web" href="webapp/ar.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><circle cx="12" cy="12" r="10.25"/><circle cx="12" cy="12" r="4.5"/><path d="M12 7.5h9.2M8.1 14.25 3.5 6.3m12.4 7.95-4.6 7.95"/></svg><bdi>Web App</bdi><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></a>
-<button type="button" class="soon" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="1.7" width="13" height="20.6" rx="3"/><path d="M10.5 4.6h3M10 19.6h4"/></svg><span><bdi>iPhone</bdi><small>قريبًا</small></span></button>
-<button type="button" class="soon" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="12" rx="1.8"/><path d="M1.5 19h21M10 16h4"/></svg><span><bdi>macOS</bdi><small>قريبًا</small></span></button>
+<main>
+<section class="copy">
+<div class="kicker"><svg viewBox="0 0 24 20"><path d="M2 8v4m5-8v12m5-14v16m5-12v8m5-6v4" stroke="currentColor" stroke-width="2.7" fill="none" stroke-linecap="round"/></svg><span>تحويل الكلام إلى نص دون إنترنت</span></div>
+<h1><span>أنت تتحدث،</span><br><span>وChoghok </span><em><span>يكتب</span><svg viewBox="0 0 180 20" preserveAspectRatio="none"><path d="M1 15Q76-8 176 8Q183 11 174 13Q105 8 6 19Q-2 20 1 15" fill="#fc8d47"/></svg></em><span class="dot">.</span></h1>
+<p>حوّل كلامك وملفات الصوت والفيديو إلى نص بـ٧٣ لغة. كل شيء على جهازك، حتى دون إنترنت.</p>
+<div id="download" class="actions">
+<a target="_blank" rel="noopener" href="https://github.com/ohmydevops/choghok/releases/download/v1.4.4/Choghok-1.4.4.apk"><svg><use href="#android"/></svg><span>أندرويد</span></a>
+<a target="_blank" rel="noopener" href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.5/Choghok-Setup-x64.exe"><svg><use href="#windows"/></svg><span>ويندوز</span></a>
 </div>
-</div>
-<div class="art"><div class="moon" aria-hidden="true"></div><button id="sing" type="button" aria-controls="sample" aria-label="Play demo">
-<img width="640" height="530" fetchpriority="high" id="perch" src="perch.svg?v=4" alt=""><span class="wave" aria-hidden="true"></span></button>
-<div class="demo">
-<div id="sample" dir="ltr" lang="en" hidden>
-<button type="button" id="playDemo" aria-label="Play demo"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
-<div class="sampleText"><a href="https://www.nasa.gov/historical-sounds/" target="_blank" rel="noopener noreferrer">NASA · Apollo 8 · Frank Borman ↗</a>
-<span id="speech" dir="auto"></span></div>
-<button type="button" id="soundDemo" aria-label="Sound"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="volumeIcon" d="M16 9l6 6m0-6-6 6"/></svg></button>
-<div class="track"><i></i></div>
-<audio id="clip" preload="none" src="apollo8.mp3?v=2"></audio>
-</div>
-<p class="origin">في لهجة مشهد بمنطقة خراسان الإيرانية، تعني كلمة «چُغُک» عصفورًا.</p></div></div>
-</div>
-<svg aria-hidden="true" class="shore" viewBox="0 0 1440 100" preserveAspectRatio="none">
-<path fill="#1c5871" opacity=".54" d="M0 22 C240 118 407 20 702 59 S1180 122 1440 8 V100H0Z"/>
-<path fill="#12334b" d="M0 49 C260 125 477 25 754 63 S1170 101 1440 36 V100H0Z"/>
-<path fill="#081321" d="M0 61 C292 148 446 37 752 71 S1190 116 1440 47 V101H0Z"/>
-</svg>
+<div class="meta"><span>مجاني ومفتوح المصدر</span> <i></i> <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.5/Choghok-Portable-x64.zip">نسخة محمولة</a></div>
 </section>
-<section class="wrap gallery" id="preview">
-<div class="signal" aria-hidden="true"><svg viewBox="0 0 72 32"><path d="M4 14v4"/><path d="M12 11v10"/><path d="M20 7v18"/><path d="M28 11.5v9"/><path d="M36 2v28"/><path d="M44 8.5v15"/><path d="M52 5.5v21"/><path d="M60 12v8"/><path d="M68 14v4"/></svg></div>
-<h2>Choghok على الكمبيوتر والهاتف</h2>
-<div class="platforms" hidden>
-<button aria-controls="android-shots">أندرويد</button>
-<button aria-controls="windows-shots">ويندوز</button>
+<section class="stage">
+<div class="art" id="art"><img id="fallback" alt="" src="fallback.png"></div>
+<div class="player">
+<button id="play" aria-label="Play sample"><svg viewBox="0 0 24 24"><path d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z"/></svg></button>
+<div class="info"><div class="caption"><strong>استمع إلى مثال</strong><span dir="ltr" id="timer">0:26</span></div><div id="wave" dir="ltr" aria-hidden="true"></div></div>
+<a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Jfk_rice_university_we_choose_to_go_to_the_moon.ogg" aria-label="John F. Kennedy, Rice University, 1962" title="John F. Kennedy, Rice University, 1962" class="credit">JFK<br>1962 <svg><use href="#up"/></svg></a>
 </div>
-<div class="shots" id="android-shots" aria-label="أندرويد">
-<a href="android-app.png?v=144"><img loading="lazy" src="android-app.png?v=144" width="1080" height="2340" alt="تطبيق تشغك ١٫٤٫٤ على أندرويد مع الكتابة بالصوت والترجمة النصية المباشرة"><span>الرئيسية</span></a>
-<a href="android/typing-en.png?v=144"><img loading="lazy" src="android/typing-en.png?v=144" width="1080" height="2340" alt="الكتابة بالصوت"><span>الكتابة بالصوت</span></a>
-<a href="android/video-en.png?v=144"><img loading="lazy" src="android/video-en.png?v=144" width="1080" height="2340" alt="النص المباشر"><span>النص المباشر</span></a>
-<a href="android/guide-typing-en.png?v=144"><img loading="lazy" src="android/guide-typing-en.png?v=144" width="1080" height="2340" alt="دليل الإعداد"><span>دليل الإعداد</span></a>
-</div>
-<div class="shots" id="windows-shots" aria-label="ويندوز">
-<a href="sample-en.png?v=144"><img loading="lazy" src="sample-en.png?v=144" width="1515" height="1065" alt="نص تسجيل صوتي على ويندوز"><span>النص</span></a>
-<a href="windows-dark.png?v=144"><img loading="lazy" src="windows-dark.png?v=144" width="1515" height="1065" alt="مسجّل الصوت"><span>مسجّل الصوت</span></a>
-<a href="options.png?v=144"><img loading="lazy" src="options.png?v=144" width="1515" height="1065" alt="النص المباشر"><span>النص المباشر</span></a>
-<a href="files.png?v=144"><img loading="lazy" src="files.png?v=144" width="1515" height="1065" alt="تصدير"><span>حفظ PDF</span></a>
-</div>
-<div class="help"><h3>الدليل والأسئلة الشائعة</h3>
-<details id="android-guide"><summary><svg class="topic-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM11 18h2M10 5h4"/></svg><span>كيف أستخدم Choghok على أندرويد؟</span></summary><div class="answer">
-<p>اختر لغة الكلام. لتحويل تسجيل إلى نص، افتح <b>Audio file</b> أو <b>Video</b> ثم اضغط على <b>Save</b> لحفظه بصيغة PDF أو Word.</p>
-<p><b>للتسجيلات المهمة، اختر ملف الصوت أو الفيديو الأصلي.</b> يراعي Choghok سياق كل مقطع من الكلام، لذا قد يكون النص أدق من النص المباشر.</p>
-<p><b>الكتابة بالصوت (أندرويد ١٣ فأحدث)</b> — اضغط على Voice typing وفعّل Choghok voice typing في إعدادات تسهيل الاستخدام واسمح باستخدام الميكروفون. اضغط على حقل نص في تطبيق آخر ثم على شعار Choghok وتكلّم. اضغط على الزر الأحمر للإنهاء.</p>
-<p><b>النص المباشر (أندرويد ١٠ فأحدث)</b> — اضغط على Device audio وامنح الأذونات المطلوبة ثم شغّل الفيديو. بعض التطبيقات تمنع التقاط الصوت.</p>
-</div></details>
-<details><summary><svg class="topic-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>ما الأجهزة المدعومة؟</span></summary><div class="answer"><p>يتطلب التطبيق أندرويد ٩ فأحدث، والنص المباشر في المشغّلات المتوافقة أندرويد ١٠ فأحدث، والكتابة بالصوت أندرويد ١٣ فأحدث.</p><p>على ويندوز ١٠ أو ١١ بنظام ٦٤ بت، شغّل برنامج التثبيت أو فك ضغط ملف ZIP بالكامل. النسختان غير موقّعتين رقميًا وتتطلبان WebView2 و‎.NET Framework 4.8 وMedia Foundation.</p><a href="https://github.com/ohmydevops/choghok/releases">الإصدارات وقيم التحقق</a></div></details>
-<details><summary><svg class="topic-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3l18 18M2 8a15 15 0 0 1 4-2M9.5 5a16 16 0 0 1 12.5 3M5 12a11 11 0 0 1 4-2M14 9.5a10 10 0 0 1 5 2.5M8.5 15.5a5 5 0 0 1 7 0M12 19h.1"/></svg><span>هل يعمل التطبيق دون إنترنت؟</span></summary><div class="answer"><p>نموذج الفارسية مضمّن. نزّل نموذج العربية أو أي لغة أخرى مرة واحدة واختر اللغة قبل التسجيل. يعمل تحويل الكلام إلى نص دون إنترنت ولا يحتفظ التطبيق بسجل للنصوص. انسخ النص أو احفظه بصيغة PDF أو Word قبل الخروج. قد يحفظ التطبيق الذي تُملي فيه النص ما تكتبه أو يزامنه.</p><p>يتحقق التطبيقان من التحديثات على choghok.fun عند التشغيل ويطلبان موافقتك قبل التنزيل. يتحقق تطبيق ويندوز أيضًا كل ٣٠ دقيقة. احفظ النص أولًا، إذ تتوقف المهام الأخرى أثناء التنزيل. اختر الخروج والتثبيت لتطبيق التحديث.</p></div></details>
-<details><summary><svg class="topic-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3.5 5v6c0 5 3 8.5 8.5 11 5.5-2.5 8.5-6 8.5-11V5L12 2ZM8 12l3 3 5-6"/></svg><span>لماذا يطلب التطبيق أذونات أندرويد؟</span></summary><div class="answer"><p>الميكروفون للتسجيل والإملاء. ولعرض النص المباشر، يطلب أندرويد إذن الصوت ومشاركة الشاشة. يلتقط التطبيق صوت التشغيل فقط ويعرض النص فوق الفيديو.</p><p>تتيح إمكانية الوصول إدراج النص في الحقل النشط باستثناء حقول كلمات المرور. راجع الإعدادات والمساعدة لمعرفة سبب كل إذن.</p><a href="https://github.com/ohmydevops/choghok/tree/main/Android">مراجعة كود أندرويد على GitHub ↗</a></div></details>
-</div>
+<p id="transcript" dir="ltr" lang="en" aria-live="polite" aria-atomic="true"></p>
 </section>
-<dialog id="windows-options" aria-labelledby="windows-title">
-<div class="windows-panel">
-<form method="dialog"><button aria-label="إغلاق"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button></form>
-<h2 id="windows-title">تنزيل لويندوز</h2>
-<p><bdi>Windows 10 / 11 · x64 · 37 MiB</bdi></p>
-<a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.5/Choghok-Setup-x64.exe"><bdi class="format">EXE</bdi><span><strong>برنامج التثبيت</strong><small>شغّل ملف EXE لتثبيت Choghok.</small></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg></a>
-<a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.5/Choghok-Portable-x64.zip"><bdi class="format">ZIP</bdi><span><strong>النسخة المحمولة</strong><small>فك ضغط ملف ZIP ثم شغّل Choghok دون تثبيت.</small></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg></a>
-</div>
-</dialog>
 </main>
-<footer class="wrap"><a href="https://github.com/ohmydevops/choghok">Choghok · GitHub</a><a href="https://github.com/ohmydevops/choghok/blob/main/LICENSE">GPL-3.0</a><a href="mailto:hello@choghok.fun">تواصل معنا · <bdi dir="ltr">hello@choghok.fun</bdi></a></footer>
+<script type="module" src="studio.js?v=1"></script>
 </body></html>

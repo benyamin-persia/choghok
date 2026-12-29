@@ -16,7 +16,7 @@
   <a href="docs/android-fa.png"><img src="docs/android-fa.png" width="23.35%" alt="ضبط و تایپ شناور در اندروید"></a>
 </p>
 
-<p align="center"><a href="https://choghok.fun/fa.html#preview">مشاهده گالری</a></p>
+<p align="center"><a href="https://choghok.fun/details.html?lang=fa">مشاهده گالری و راهنما</a></p>
 
 <details dir="rtl">
 <summary>اسکرین‌شات‌های بیشتر</summary>
