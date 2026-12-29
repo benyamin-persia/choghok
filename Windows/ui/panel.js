@@ -114,6 +114,6 @@ async function run(){
  worker.postMessage({wasm,vad,model,lang:params.get('code'),live:true},[wasm,vad,model]);
 }
 for(const id of ['quickClose','close','size','expand','quickStop'])$(id).title=$(id).ariaLabel||'';
-$('signal').title=t('برای جابه‌جایی بکش','Drag to move');
+$('dragBar').title=t('برای جابه‌جایی بکش','Drag to move');
 Panel.ready();
 run().catch(e=>{if(desktop.testing)send('report',String(e));Panel.error()});

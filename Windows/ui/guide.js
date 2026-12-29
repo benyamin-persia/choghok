@@ -1,6 +1,6 @@
 function showExample(device){
  $('scene').className=device?'video':'chat';
- $('floatTitle').textContent=device?t('زیرنویس زنده ویدیو','Live video captions'):t('نوشتن پیام با صدا','Dictate a message');
+ $('floatTitle').textContent=device?t('زیرنویس زنده از صدای سیستم','Live captions from system audio'):t('نوشتن پیام با صدا','Dictate a message');
  $('episode').textContent=t('پادکست سفر • قسمت پنجم','Travel podcast • Episode 5');
  $('contact').textContent=t('سارا','Sara');
  $('question').textContent=t('امروز وقت داری؟','Are you free today?');
@@ -9,15 +9,15 @@ function showExample(device){
  $('draft').textContent=$('sampleText').textContent;
  $('exampleCopy').textContent=t('کپی کل متن','Copy all');
  $('floatInfo').textContent=device?t(
- 'ویدیو را در یوتیوب پخش کن. گفتار ویدیو روی نوار پایین صفحه نوشته می‌شود.',
- 'Play a video on YouTube. The bar shows the words as they are spoken.'):
- t('گفت‌وگو را باز کن و حرف بزن. برای درج متن در کادر فعال Ctrl+Alt+V بزن. ارسال پیام با خودت است.',
- 'Speak, focus the chat field, then press Ctrl+Alt+V to insert your text. Review before sending.');
+ 'چغک به صدای سیستم گوش می‌دهد و گفتار را هم‌زمان روی نوار شناور می‌نویسد. برای مثال، یک ویدیو در یوتیوب یا اینستاگرام پخش کن، به پادکست یا موسیقی باکلام گوش بده یا وارد یک جلسهٔ آنلاین شو.',
+ 'Choghok listens to system audio and shows speech as live captions. Try a YouTube video, an Instagram reel, a podcast, a song with vocals or an online meeting.'):
+ t('چغک صدایت را از میکروفون می‌گیرد و حرف‌هایت را به متن تبدیل می‌کند. مثلاً برای جواب طولانی به یک دایرکت در نسخهٔ وب اینستاگرام، گفت‌وگو را باز کن و پاسخت را بگو. در واتساپ، تلگرام، بله و ایتا هم می‌توانی همین کار را بکنی.',
+ 'Choghok turns speech from your microphone into text. Open a chat and dictate a long reply in Instagram on the web, WhatsApp, Telegram, Bale or Eitaa.');
  $('floatGuide').textContent=device?t(
  'تمام صدای خروجی پیش‌فرض ویندوز دریافت می‌شود. بعضی برنامه‌ها اجازهٔ دریافت صدا نمی‌دهند.',
  'Captures the default Windows audio output. Some apps block capture.'):
- t('میکروفون تا توقف روشن می‌ماند. قبل از بستن نوار، متن را کپی کن.',
- 'The microphone stays on until stopped. Copy your text before closing the bar.');
+ t('«کپی کل متن» را بزن و با Ctrl+V در کادر پیام بچسبان. برای درج مستقیم هم می‌توانی Ctrl+Alt+V بزنی. متن را بخوان و خودت بفرست. میکروفون تا وقتی توقف را بزنی روشن می‌ماند.',
+ 'Choose Copy all and paste into the message box with Ctrl+V, or insert directly with Ctrl+Alt+V. Review and send it yourself. The mic stays on until you stop it.');
 }
 function openGuide(){
  $('guideTitle').textContent=t('آموزش چُغُک','Using Choghok');
@@ -25,17 +25,17 @@ function openGuide(){
  const topics=t([
   ['چطور شروع کنم؟','بالای صفحه، زبان گوینده را انتخاب کن. برای ویدیوی انگلیسی، انگلیسی را بزن. چُغُک گفتار را به همان زبان می‌نویسد.','برای ضبط در خود چُغُک، «شروع ضبط» را بزن، حرف بزن و بعد «توقف ضبط» را بزن.','برای تغییر زبان منو، تنظیمات را باز کن و «زبان برنامه» را تغییر بده.'],
   ['بستن پنجره و خروج','به‌طور پیش‌فرض با زدن × چغک بسته می‌شه.','برای ادامهٔ ضبط بعد از بستن پنجره، در تنظیمات «انتقال کنار ساعت» رو انتخاب کن. برای برگشت روی آیکون چغک دوبار کلیک کن.','برای خروج کامل، روی آیکون چغک کنار ساعت راست‌کلیک کن و «خروج» رو بزن. اگه آپدیتی آماده باشه، می‌تونی بالای صفحه «خروج و نصب آپدیت» رو بزنی.'],
-  ['زیرنویس زنده','زیرنویس زنده و سپس ادامه را بزن.','ویدیو یا جلسه را با خروجی پیش‌فرض ویندوز پخش کن.','برای حرکت نوار، نشانگر صدا را بکش. اگر متنی ندیدی زبان را بررسی کن.'],
+  ['زیرنویس زنده','زیرنویس زنده و سپس ادامه را بزن.','ویدیو یا جلسه را با خروجی پیش‌فرض ویندوز پخش کن.','برای جابه‌جایی نوار، وسط آن را با ماوس بکش. اگر متنی ندیدی زبان را بررسی کن.'],
   ['تایپ صوتی','برای شروع یا توقف میکروفون شناور Ctrl+Alt+Space را بزن.','متن را مرور کن و کادر مقصد را فعال کن.','Ctrl+Alt+V کل متن را از طریق کلیپ‌بورد درج می‌کند و محتوای قبلی کلیپ‌بورد جایگزین می‌شود.'],
-  ['دیدن و کپی متن طولانی','نشانگر صدا را بکش تا جابه‌جا شود. برای مرور همه متن روی آن بزن. «آخرین خط» تو را به انتهای متن می‌برد.','«کپی کل متن» همه کلمات از شروع تا همین لحظه را کپی می‌کند، حتی اگر فقط دو خط ببینی.','مربع قرمز ضبط را متوقف می‌کند و متن را نگه می‌دارد. × پنجره و متن را می‌بندد. قبلش متن را کپی کن.'],
-  ['تبدیل فایل و ذخیره متن','برای جلسه یا مصاحبهٔ مهم، فایل صوتی یا ویدیویی اصلی را انتخاب کن. چغک هر بخش از گفتار را کامل بررسی می‌کند و نتیجه ممکن است از زیرنویس زنده دقیق‌تر باشد.','«فایل صوتی» یا «ویدیو» را بزن یا یک یا چند فایل را روی پنجره رها کن. تا پایان تبدیل در چُغُک بمان.','زیر متن «ذخیره» را بزن، PDF یا Word را انتخاب کن و محل ذخیره را انتخاب کن. برای فرستادن متن به برنامه‌های دیگر از «ارسال» استفاده کن.']
+  ['دیدن و کپی متن طولانی','وسط نوار را با ماوس بکش تا جابه‌جا شود. برای مرور متن، فلش رو به بالا را بزن. «آخرین خط» تو را به انتهای متن می‌برد.','«کپی کل متن» همه کلمات از شروع تا همین لحظه را کپی می‌کند، حتی اگر فقط دو خط ببینی.','مربع قرمز ضبط را متوقف می‌کند و متن را نگه می‌دارد. × پنجره و متن را می‌بندد. قبلش متن را کپی کن.'],
+  ['تبدیل فایل و ذخیره متن','برای جلسه یا مصاحبهٔ مهم، فایل صوتی یا ویدیویی اصلی را انتخاب کن. چغک هر بخش از گفتار را کامل بررسی می‌کند و نتیجه ممکن است از زیرنویس زنده دقیق‌تر باشد.','«فایل صوتی» یا «ویدیو» را بزن یا یک یا چند فایل را روی پنجره رها کن. تا پایان تبدیل در چُغُک بمان.','زیر متن روی PDF یا Word بزن، نام فایل را بنویس و «ذخیره» یا «ذخیره و اشتراک» را انتخاب کن. برای فرستادن متن به برنامه‌های دیگر از «ارسال» استفاده کن.']
  ],[
   ['Getting started','Select the spoken language at the top. Choghok transcribes in that language.','Choose “Start recording”, speak, then tap Stop recording.','Use Settings → App language to change the interface.'],
   ['Closing the window and quitting','Clicking × quits Choghok by default.','In Settings, choose Minimize to tray to keep recording when you close the window. Double-click the tray icon to return.','To quit, right-click the tray icon and choose Exit. If an update is ready, you can also choose “Exit and install update” at the top of the window.'],
-  ['Live captions','Select Live captions and Continue.','Play a video or meeting on the default Windows audio device.','Drag the signal icon to move the bar. Check the speech language if no words appear.'],
+  ['Live captions','Select Live captions and Continue.','Play a video or meeting on the default Windows audio device.','Drag the middle of the bar to move it. Check the speech language if no words appear.'],
   ['Dictate into other apps','Press Ctrl+Alt+Space to start or stop floating dictation.','Review the text and focus your destination.','Ctrl+Alt+V inserts the full transcript via the clipboard, replacing its contents.'],
-  ['Read and copy long transcripts','Drag the signal icon to move it. Tap to review the transcript. Latest jumps to the end.','Copy all copies the entire session so far, even if only two lines are visible.','The red square stops capture and keeps the text visible. Copy before tapping × to discard the transcript.'],
-  ['Transcribe and save a file','For important meetings or interviews, choose the original audio or video file. Choghok processes each speech segment in context, so the transcript may be more accurate than live captions.','Choose Audio file or Video. You can also drop several files onto the window.','Tap Save, choose PDF or Word and choose where to save. Share sends the text to another app.']
+  ['Read and copy long transcripts','Drag the middle of the bar to move it. Click the up arrow to review the transcript. Latest jumps to the end.','Copy all copies the entire session so far, even if only two lines are visible.','The red square stops capture and keeps the text visible. Copy before tapping × to discard the transcript.'],
+  ['Transcribe and save a file','For important meetings or interviews, choose the original audio or video file. Choghok processes each speech segment in context, so the transcript may be more accurate than live captions.','Choose Audio file or Video. You can also drop several files onto the window.','Choose PDF or Word, name the file and select Save or Save and share. Share sends the text to another app.']
  ]);
  $('topics').replaceChildren(...topics.map(([heading,...items],index)=>{
   const box=document.createElement('details'),label=document.createElement('summary'),steps=document.createElement('ol');

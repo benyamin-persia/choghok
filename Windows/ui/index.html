@@ -106,8 +106,7 @@ details summary::after,details[open] summary::after{content:"";width:7px;height:
 details[open] summary::after{transform:rotate(225deg)}
 @keyframes answer{from{opacity:0;transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){details[open] p{animation:none}}
-#pdf{padding:10px 4px}
-#copy,#share,#pdf{font-size:14px;min-height:45px;white-space:nowrap}
+#copy,#share{font-size:14px;min-height:45px;white-space:nowrap}
 #share{flex:1.4}
 #done{position:sticky;bottom:0;box-shadow:0 12px 0 8px var(--paper)}
 
@@ -115,7 +114,7 @@ details[open] summary::after{transform:rotate(225deg)}
 #files input{border:1px solid var(--line);font:inherit;color:var(--ink);background:var(--bg);padding:12px 14px;border-radius:12px;width:100%;height:50px;margin:5px 0 18px}
 #files button.selected,#saveFile{background:var(--main);color:var(--on)}
 #fileClose{flex:none;width:42px;padding:6px}
-#files label{min-height:36px}#files label[for=format]{margin-bottom:10px}#files select{appearance:auto}
+#files label{min-height:36px}
 #files button{font-size:14px}
 #source:not([hidden]){display:flex;align-items:center;gap:7px;font-size:12px;margin-top:4px;color:var(--dim)}
 #kind{background:var(--fill);color:var(--main);padding:1px 8px;border-radius:8px;white-space:nowrap}
@@ -124,7 +123,7 @@ textarea{min-height:38px}
 @media(max-height:720px){#metric{line-height:1.4}section:nth-of-type(2){min-height:184px}}
 .actions{border-top:1px solid var(--line);padding-top:6px;gap:3px}
 .actions svg{margin:0;direction:ltr}
-.actions #saveText,.actions #share,.actions #copy{padding:7px 3px;font-size:13px;margin-inline-end:3px;flex:1;min-height:42px}
+.actions #saveWord,.actions #savePdf,.actions #share,.actions #copy{padding:7px 3px;font-size:13px;margin-inline-end:3px;flex:1;min-height:42px}
 
 section,#mic{border-radius:15px}
 button,#audio,#video,#copy,#share,#ui,#settings,#close,#files input,select,.language-picker select,details{border-radius:9px}
@@ -135,15 +134,8 @@ dialog{border-radius:15px 15px 0 0}
 #languages{height:80dvh;display:none}
 #languages[open]{display:flex;flex-direction:column}
 #packs{overflow-y:auto;min-height:80px;flex:1;overscroll-behavior:contain}
-#packs button{background:transparent;display:flex;align-items:center;justify-content:space-between;width:100%;font-size:14px;padding:12px 3px;border-bottom:1px solid var(--line);border-radius:0;min-height:54px;color:var(--ink)}
-#packs button span{font-size:12px;padding:5px 8px;color:var(--main);background:var(--fill);border-radius:7px}
 #findLang{height:46px;font:inherit;width:100%;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:8px 0;flex:none}
 #langStatus:empty{display:none}
-#packs button[aria-pressed=true]{color:var(--main);font-weight:800;background:var(--fill);border-radius:7px;padding-inline:9px}
-#packs button:active{background:var(--fill)}
-#langStatus{font-size:13px;line-height:1.9;color:var(--dim);padding-bottom:9px}
-#downloadBar{width:100%;accent-color:var(--main);margin-bottom:8px}
-#languages .row:last-child{margin:6px 0 0}
 #languages button[hidden]{display:none}
 
 button{user-select:none;-webkit-user-select:none}
@@ -186,7 +178,9 @@ button{user-select:none;-webkit-user-select:none}
 <div id="empty"><img src="sheet.svg" alt=""><b id="emptyTitle"></b><small id="emptyHint"></small></div><div id="typing" hidden></div>
 <textarea readonly id="out" dir="auto" placeholder="متن اینجا نمایش داده می‌شود…"></textarea>
 <div id="metric"></div>
-<div class="row actions"><button id="copy" disabled onclick="App.copy(out.value)">کپی</button><button id="share" disabled onclick="App.share(out.value)">ارسال</button><button id="saveText" disabled onclick="openExport()">ذخیره</button></div></section>
+<div class="row actions"><button id="copy" disabled onclick="App.copy(out.value)">کپی</button><button id="share" disabled onclick="App.share(out.value)">ارسال</button>
+<button id="saveWord" disabled onclick="openExport('docx')">Word</button>
+<button id="savePdf" disabled onclick="openExport('pdf')">PDF</button></div></section>
 <dialog id="prefs">
 <div class="row"><h2 id="pt"></h2><button id="close" onclick="$('prefs').close()">✕</button></div>
 <div class="prefsBody">
@@ -205,20 +199,22 @@ button{user-select:none;-webkit-user-select:none}
 <button type="button" dir="ltr" onclick="send('website')" style="display:block;margin:8px auto;padding:10px 18px">choghok.fun ↗</button></details>
 </div>
 <button id="done" onclick="$('prefs').close()"></button></dialog>
-<dialog id="files">
+<dialog id="files" aria-labelledby="exportTitle">
 <div class="row"><h2 id="exportTitle"></h2><button id="fileClose" onclick="$('files').close()">✕</button></div>
-<label for="format"><span id="formatLabel"></span><select id="format" dir="ltr"><option value="pdf">PDF</option><option value="docx">Word</option></select></label>
 <label for="filename" id="fileLabel"></label>
 <input type="text" autocomplete="off" dir="auto" maxlength="70" id="filename">
 <div class="row"><button id="saveFile" onclick="createFile(false)"></button><button id="shareFile" onclick="createFile(true)"></button></div>
 </dialog>
-<dialog id="languages">
+<dialog id="languages" aria-labelledby="languageTitle">
 <div class="row"><h2 id="languageTitle"></h2><button id="langClose" onclick="$('languages').close()">✕</button></div>
 <input type="search" id="findLang" autocomplete="off">
+<div id="downloadInfo" hidden>
+<div class="downloadHead"><strong id="downloadName"></strong><button id="abort" hidden onclick="Models.cancel()"></button></div>
 <div id="langStatus" role="status"></div>
-<progress id="downloadBar" max="100" hidden></progress>
+<progress id="downloadBar" aria-labelledby="downloadName" max="100" hidden></progress>
+<button id="importBtn" hidden></button>
+</div>
 <div id="packs"></div>
-<div class="row"><button id="importBtn" hidden></button><button id="abort" hidden onclick="Models.cancel()"></button></div>
 </dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
 <div class="row"><h2 id="guideTitle"></h2><button id="guideClose" onclick="$('guide').close()">×</button></div>

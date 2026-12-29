@@ -109,7 +109,7 @@ summary::after{content:'+';font:24px Arial;color:#61efcf}
 details[open] summary::after{content:'−'}
 details p{color:#c5d7e9;max-width:75ch;line-height:1.7;margin-bottom:12px}
 details>a{color:#6feecd;text-decoration:underline}
-footer{border-top:1px solid #28415b;padding:24px 0;max-width:1000px;justify-content:space-between;font-weight:600;color:#b7cde2;font-size:14px}
+footer{flex-wrap:wrap;gap:12px 20px;border-top:1px solid #28415b;padding:24px 0;max-width:1000px;justify-content:space-between;font-weight:600;color:#b7cde2;font-size:14px}
 [dir=rtl] :is(h1,h2,.copy p,.brand){letter-spacing:0}
 [dir=rtl] h1{line-height:1.36;margin:10px 0;font-weight:900}
 [dir=rtl] .copy p{font-weight:770}

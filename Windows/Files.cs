@@ -38,7 +38,7 @@ partial class Choghok {
                         while((n=await input.ReadAsync(buf,0,buf.Length,token))>0){
                             total+=n;if(total>spec.size)break;
                             await file.WriteAsync(buf,0,n,token);
-                            int p=100*total/spec.size;
+                            int p=(int)(100L*total/spec.size);
                             if(p!=progress)Send("transfer","transfer",progress=p);
                         }
                     }

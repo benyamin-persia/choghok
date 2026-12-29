@@ -1,7 +1,8 @@
 const symbols={
  copy:'M9 9h11v12H9z M15 6V3H4v12h2',
  share:'M8 12l9-6M8 12l9 6 M8 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
- saveText:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+ saveWord:'M5 2h9l5 5v15H5zM14 2v6h5M8 11l2 7 2-5 2 5 2-7',
+ savePdf:'M5 2h9l5 5v15H5zM14 2v6h5M8 18c4-4 6-10 4-8s2 7 5 6c1-2-11-1-9 2z',
  learn:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 2.83q-1 .5-1 2M12 17v.1',
  page:'M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h4',
  lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3',
@@ -11,9 +12,14 @@ function icon(name){
  return '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="'+symbols[name]+'"/></svg>';
 }
 function designLabels(){
- for(const id of ['copy','saveText','share','learn']){
+ for(const id of ['copy','share','learn']){
    const el=$(id);el.title=el.textContent;el.ariaLabel=el.title;
    el.innerHTML=icon(id)+(id==='learn'?'':'<span>'+el.textContent+'</span>');
+ }
+ for(const [id,label] of [['saveWord','Word'],['savePdf','PDF']]){
+   const el=$(id);
+   el.title=el.ariaLabel=t('ذخیره به صورت ','Save as ')+label;
+   el.innerHTML=icon(id)+'<span>'+label+'</span>';
  }
  $('settings').title=$('pt').textContent;
  $('langLabel').textContent=t('زبان گفتار','Speech language');

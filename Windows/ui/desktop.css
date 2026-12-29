@@ -54,8 +54,15 @@ section:nth-of-type(2)>.row:first-child{padding-bottom:13px;border-bottom:1px so
 .processing #state:before{content:'';background:#f35265;width:8px;height:8px;display:inline-block;border-radius:50%;margin-inline-end:7px}
 #out,#typing{font-size:var(--reading);line-height:2;overflow-wrap:anywhere;padding:12px 2px}
 #metric{padding-bottom:10px;font-size:12px}
-.row.actions{padding-top:14px;gap:9px}
-.actions #saveText,.actions #share,.actions #copy{margin:0;display:flex;gap:7px;align-items:center;justify-content:center;border-radius:11px;font-size:14px}
+.row.actions{padding-top:14px;gap:7px;flex:none;flex-wrap:nowrap;container-type:inline-size}
+.actions #savePdf{color:light-dark(#b5273c,#ff9ba9);background:color-mix(in srgb,#ed4157 11%,var(--paper))}
+.actions :is(#saveWord,#savePdf) svg{width:21px;height:21px}
+@container (max-width:365px){
+ .actions :is(#copy,#share) span{display:none}
+ .actions :is(#copy,#share){flex:0 0 42px}
+ .actions :is(#saveWord,#savePdf){gap:3px;font-size:13px}
+}
+.actions #saveWord,.actions #savePdf,.actions #share,.actions #copy{margin:0;display:flex;gap:7px;align-items:center;justify-content:center;border-radius:11px;font-size:14px}
 .actions button:disabled{opacity:.62}
 #shortcut,#shortcut span{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:var(--dim)}
 #shortcut{flex-wrap:wrap;gap:8px 20px;min-height:30px;flex:none}
@@ -73,19 +80,39 @@ dialog label:has(>select)::after{
  content:"";pointer-events:none;position:absolute;inset-inline-end:17px;top:50%;width:7px;height:7px;
  border:solid var(--main);border-width:0 2px 2px 0;border-radius:1px;transform:translateY(-70%) rotate(45deg)
 }
-#prefs select,#files select{
+#prefs select{
  appearance:none;background:var(--fill);width:166px;max-width:56%;min-width:0;min-height:42px;
  text-align:start;padding-inline:14px 40px;text-overflow:ellipsis
 }
-html[dir=rtl] #files select[dir=ltr]{padding-inline:40px 14px;text-align:right}
 #prefs summary::after,#guide summary::after{margin:0 3px 4px;flex:none}
 #prefs details[open] summary::after,#guide details[open] summary::after{margin:4px 3px 0}
 #windowOptions{margin:8px 0 14px;padding:2px 0 10px;border-block:1px solid var(--line)}
 #windowOptions label{cursor:pointer}
 #windowOptions p{color:var(--dim);font-size:13px;line-height:1.7;margin:4px 0 0}
 #windowOptions #windowError{color:var(--main);font-weight:700}
-#packs button{padding-inline:10px}
-#packs button:hover{background:var(--fill)}
+#packs{scrollbar-width:thin;padding:3px 4px}
+#packs button{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:start;
+ width:100%;min-height:52px;padding:9px 12px;margin:0 0 6px;font-size:14px;
+ background:var(--paper);border:1px solid var(--line);color:var(--ink);overflow-wrap:anywhere
+}
+#packs button span{flex:none;font-size:12px;padding:5px 8px;border-radius:7px;color:var(--main);background:var(--fill)}
+#packs button:disabled{opacity:1;cursor:default}
+#packs button:disabled:not(.receiving) span{color:var(--dim);background:transparent}
+#packs button[aria-pressed=true]{border-color:var(--accent);background:var(--tint)}
+#packs button[aria-pressed=true] span{color:var(--accent);background:transparent}
+#packs button.receiving,#downloadInfo{background:var(--fill);border:1px solid var(--main)}
+#downloadInfo{padding:10px 12px;margin-bottom:10px;border-radius:12px;flex:none}
+.downloadHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}
+#abort{font-size:13px;flex:none;background:var(--paper);padding:5px 10px}
+#langStatus{font-size:13px;line-height:1.8;margin-top:4px}
+#downloadBar{width:100%;height:10px;accent-color:var(--main)}
+#importBtn{width:100%;margin-top:6px;background:var(--paper);font-size:13px;overflow-wrap:anywhere}
+@media(max-width:420px){
+ #languages{padding:14px}
+ #packs button{padding-inline:7px}
+ #packs button span{padding-inline:4px}
+}
 @media(min-width:780px){
  body{display:grid;max-width:1390px;grid-template-columns:minmax(320px,.83fr) 1.17fr;grid-template-rows:auto minmax(465px,1fr) auto;gap:18px 20px;padding:21px 26px 12px;height:100dvh;min-height:605px}
  header,#shortcut,#updateNotice{grid-column:1/-1}
@@ -113,7 +140,6 @@ html[dir=rtl] #files select[dir=ltr]{padding-inline:40px 14px;text-align:right}
  header #choose{min-width:0;padding-inline:9px 30px;font-size:12px}
  header .language-picker:after{inset-inline-end:12px}
  section:nth-of-type(2){padding:12px}
- .actions button svg{display:none}
  #floatOptions .row button{display:flex;text-align:center}
  #floatOptions svg{display:none}
  #transcriptTitle{font-size:14px}

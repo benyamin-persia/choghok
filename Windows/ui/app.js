@@ -41,7 +41,6 @@ function render(){
  $('transcriptTitle').textContent=t('متن گفتار','Transcript');
  $('audio').lastChild.textContent=t(' فایل صوتی',' Audio file');
  $('video').lastChild.textContent=t(' ویدیو',' Video');
- $('saveText').textContent=t('ذخیره','Save');
  $('share').textContent=t('ارسال','Share');$('copy').textContent=t('کپی','Copy');
  $('cancel').textContent=t('لغو','Cancel');
  out.placeholder=t('متن رو اینجا می‌بینی…','Your transcript will appear here…');
@@ -54,7 +53,7 @@ function pdfResult(ok){
 function counts(){updatePaper();
  const n=out.value.trim()?out.value.trim().split(/\s+/).length:0;
  $('count').textContent=n?n.toLocaleString(t('fa','en'))+t(' واژه',n===1?' word':' words'):'';
- $('saveText').disabled=busy||!n; $('share').disabled=$('copy').disabled=!n;
+ $('saveWord').disabled=$('savePdf').disabled=busy||!n; $('share').disabled=$('copy').disabled=!n;
 }
 function controls(){
  updateNotice();
@@ -160,7 +159,7 @@ function preferences(){
  $('limitsTitle').textContent=t('چرا بعضی کلمه‌ها اشتباه نوشته می‌شن؟','Why are some words wrong?');
  $('limits').textContent=t('وقتی چند نفر هم‌زمان حرف می‌زنن یا صدای محیط بلنده، چُغُک ممکنه بعضی کلمه‌ها رو اشتباه بشنوه. اگه توی فایل به چند زبان حرف می‌زنن، زبانی رو انتخاب کن که بیشتر می‌شنوی.','Background noise and overlapping voices can make words hard to catch. If you hear several languages, choose the one spoken most.');
  $('privacyTitle').textContent=t('متنم کجا ذخیره می‌شه؟','Where is my transcript saved?');
- $('privacy').textContent=t('متن فقط همین‌جا می‌مونه. قبل از بستن برنامه یا شروع کار بعدی، روی «ذخیره» بزن و PDF یا Word را انتخاب کن، یا با «ارسال» بفرستش به برنامه یادداشت‌هات. صدا روی رایانه می‌مونه. برنامه برای دریافت زبان‌ها و به‌روزرسانی‌ها از اینترنت استفاده می‌کنه.','The text stays on this screen. Before closing the app or starting again, tap Save and choose PDF or Word or tap Share to send it to your notes. Audio stays on your PC. Language downloads and updates use the internet.');
+ $('privacy').textContent=t('متن فقط همین‌جا می‌مونه. قبل از بستن برنامه یا شروع کار بعدی، روی PDF یا Word بزن، یا با «ارسال» بفرستش به برنامه یادداشت‌هات. صدا روی رایانه می‌مونه. برنامه برای دریافت زبان‌ها و به‌روزرسانی‌ها از اینترنت استفاده می‌کنه.','The text stays on this screen. Before closing the app or starting again, choose PDF or Word or tap Share to send it to your notes. Audio stays on your PC. Language downloads and updates use the internet.');
  $('recordTitle').textContent=t('اگه از برنامه خارج بشم چی می‌شه؟','Can I switch apps?');
  $('recordHelp').textContent=t('ضبط در پس‌زمینه ادامه دارد. با کوچک کردن پنجره، چُغُک کنار ساعت می‌ماند. برای درج متن، کادر مقصد را فعال کن و Ctrl+Alt+V بزن. متن جای محتوای کلیپ‌بورد را می‌گیرد.','Minimize to the tray to keep recording. Focus a text field and press Ctrl+Alt+V to insert the transcript, replacing your clipboard.');
  $('aboutTitle').textContent=t('درباره چُغُک','About Choghok');
@@ -212,6 +211,10 @@ function openLanguages(){
  if(!loading)transfer('idle',0);else paintLanguages();
  $('languages').showModal();
 }
+function packSize(code){
+ const mb=packs[code][1];
+ return t(mb.toLocaleString('fa')+' مگابایت',mb+' MB');
+}
 function paintLanguages(){
  const list=$('packs');
  list.replaceChildren();
@@ -224,8 +227,12 @@ function paintLanguages(){
   const installed=available[packFor(code)]??=Models.installed(packFor(code));
   const button=document.createElement('button'),badge=document.createElement('span');
   button.textContent=opt.textContent;
-  if(!installed)badge.textContent=t('دانلود '+packs[code][1].toLocaleString('fa')+' مگ','Download '+packs[code][1]+' MB');
-  if(!installed)button.append(badge);
+  const receiving=loading&&code===target;
+  button.classList.toggle('receiving',receiving);
+  badge.textContent=receiving?t('در حال دریافت','In progress'):
+   lang.value===code?t('✓ انتخاب شده','✓ Selected'):
+   installed?t('نصب شده','Installed'):t('دانلود ','Download ')+packSize(code);
+  button.append(badge);
   button.setAttribute('aria-pressed',String(lang.value===code));
   button.disabled=loading;
   button.onclick=()=>{
@@ -253,8 +260,12 @@ function transfer(state,value){
  const previous=loading;
  loading=['checking','transfer','busy'].includes(state);
  updateNotice();
+ $('downloadInfo').hidden=state==='idle'||state==='done';
+ $('downloadName').textContent=target?t(...labels[target])+' · '+packSize(target):'';
  $('langStatus').textContent=states[state]??states.network;
- $('downloadBar').hidden=state!=='transfer';$('downloadBar').value=value;
+ $('downloadBar').hidden=!loading;
+ if(state==='transfer')$('downloadBar').value=value;
+ else $('downloadBar').removeAttribute('value');
  $('abort').hidden=!loading;
  $('importBtn').hidden=!target||!['network','offline','server','invalid'].includes(state);
  $('importBtn').textContent=t('انتخاب فایل از رایانه','Import from device')+' · '+(target?packFor(target)+'.tzf.gz':'');
@@ -271,16 +282,17 @@ render();if(test)App.fixture();
 // A cached package can be ready before the WebView starts listening.
 send('updateStatus');
 
-function openExport(){
- $('exportTitle').textContent=t('ذخیره متن','Save transcript');
- $('formatLabel').textContent=t('نوع فایل','File type');
+function openExport(format){
+ $('files').dataset.format=format;
+ $('exportTitle').textContent=t('ذخیره به صورت ','Save as ')+(format==='pdf'?'PDF':'Word');
  $('fileLabel').textContent=t('نام فایل','File name');
  $('fileClose').ariaLabel=t('بستن','Close');
  $('saveFile').textContent=t('ذخیره','Save');
  $('shareFile').textContent=t('ذخیره و اشتراک','Save and share');
  $('filename').value=t('چُغُک','Choghok')+'-'+new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
  $('files').showModal();
+ $('filename').select();
 }
 function createFile(share){
- $('files').close();App.export(out.value,en,$('format').value,$('filename').value,share);
+ $('files').close();App.export(out.value,en,$('files').dataset.format,$('filename').value,share);
 }
