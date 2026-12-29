@@ -8,7 +8,16 @@ button:not(:disabled):active{transform:translateY(1px)}
 svg{margin:0;flex:none}
 header{gap:10px;margin:0}
 #updateNotice{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--tint);color:var(--accent);border-radius:9px;padding:9px 14px;font-size:14px;font-weight:600}
-#installUpdate{width:auto;flex:none;margin:0;margin-inline-start:auto;padding:8px 15px;min-height:36px;border-radius:7px;background:var(--accent);color:var(--paper);font-size:14px}
+#updatePrompt{max-width:min(92vw,440px)}
+#updatePrompt h2{font-size:18px;line-height:1.5;margin:0}
+#updatePrompt p{color:var(--dim);line-height:1.85;margin:17px 0}
+#updatePrompt button{width:auto;margin:0;min-height:42px;font-size:14px}
+#updatePrompt #updateAccept{background:var(--main);color:var(--on)}
+#updateProgress{display:block;width:100%;accent-color:var(--accent);height:10px;margin:0 0 22px}
+#updates{display:flex;align-items:center;flex-wrap:wrap;gap:9px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:14px}
+#updates>div{flex:1 1 175px}
+#updates small{display:block;font-size:13px;line-height:1.6}
+#reviewUpdate,#checkUpdate{width:auto;flex:none;margin:0;margin-inline-start:auto;padding:8px 15px;min-height:36px;border-radius:7px;background:var(--accent);color:var(--paper);font-size:14px}
 header h1{font-size:24px}
 header img{width:40px;height:40px}
 #langLabel{font-size:13px;color:var(--dim)}

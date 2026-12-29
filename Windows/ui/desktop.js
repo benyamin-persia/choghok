@@ -56,19 +56,94 @@ function printText(value){
  }
  document.body.append(paper);
 }
-let readyVersion='';
-function updateNotice(){
- if(!readyVersion)return;
- $('updateNotice').hidden=false;
- $('updateMessage').textContent=t('نسخهٔ '+readyVersion+' دانلود شد و آمادهٔ نصبه.','Version '+readyVersion+' downloaded and ready to install.');
- $('installUpdate').textContent=t('خروج و نصب آپدیت','Exit and install update');
- $('installUpdate').disabled=busy||loading;
+let updateState='idle',updateVersion='',updatePercent=0,updateSize=0,promptPending=false;
+function updateLocked(){return updateState==='downloading'||updateState==='verifying'}
+function canReview(){return ['available','ready','downloadFailed'].includes(updateState)}
+function showUpdate(){
+ if(!canReview() && !updateLocked())return;
+ if(busy||loading||batch||active){promptPending=true;return}
+ const prompt=$('updatePrompt');
+ if(!prompt.open)prompt.showModal();
+ promptPending=false;
 }
-host.addEventListener('message',({data:[cmd,a,b,key]})=>{
+function updateNotice(){
+ const ready=updateState==='ready',failed=updateState==='downloadFailed',locked=updateLocked();
+ const version=updateVersion;
+ const message={
+  idle:'',
+  checking:t('در حال بررسی نسخه جدید…','Checking for updates…'),
+  current:t('آخرین نسخه نصب است.','You’re up to date.'),
+  offline:t('برای بررسی به اینترنت وصل شو.','Connect to the internet to check.'),
+  unsupported:t('به‌روزرسانی برای این نسخه فعال نیست.','Updates are unavailable in this build.'),
+  elevated:t('چغک را بدون دسترسی مدیر اجرا کن.','Run Choghok without administrator privileges.'),
+  checkFailed:t('بررسی نسخه جدید انجام نشد.','Couldn’t check for updates.'),
+  available:t('نسخه '+version+' منتشر شد.','Version '+version+' is available.'),
+  downloadFailed:t('دریافت نسخه '+version+' کامل نشد.','Couldn’t download version '+version+'.'),
+  downloading:t('دانلود نسخه '+version+' · '+updatePercent.toLocaleString('fa')+'٪','Downloading version '+version+' · '+updatePercent+'%'),
+  verifying:t('در حال بررسی فایل به‌روزرسانی…','Verifying the update…'),
+  ready:t('نسخه '+version+' آماده نصب است.','Version '+version+' is ready to install.')
+ }[updateState];
+ $('installedVersion').textContent=t('نسخه نصب‌شده ','Installed version ')+desktop.version;
+ $('updateStatus').textContent=message;
+ const review=t('مشاهده به‌روزرسانی','View update');
+ $('reviewUpdate').textContent=review;
+ $('reviewUpdate').disabled=busy||loading||batch||active;
+ $('checkUpdate').textContent=canReview()?review:t('بررسی به‌روزرسانی','Check for updates');
+ $('checkUpdate').disabled=locked||['checking','unsupported','elevated'].includes(updateState)
+     ||canReview()&&$('reviewUpdate').disabled;
+ $('checkUpdate').onclick=()=>canReview()?showUpdate():send('checkUpdate');
+ $('updateNotice').hidden=!canReview();
+ $('updateMessage').textContent=message;
+ const prompt=$('updatePrompt');
+ if(!canReview()&&!locked){
+  promptPending=false;
+  if(prompt.open)prompt.close();
+  return;
+ }
+ const size=(updateSize/1048576).toLocaleString(t('fa','en'),{maximumFractionDigits:1});
+ $('updateTitle').textContent=message;
+ $('updateBody').textContent=locked?
+  t('تا پایان دانلود و بررسی فایل، استفاده از چغک متوقف می‌شود.','Choghok is paused while the update downloads and is verified.'):
+  ready?t('چغک کامل بسته شود و نسخه جدید نصب شود؟ اگر متنی ذخیره نکرده‌ای، «بعداً» را بزن و اول آن را ذخیره کن.','Quit Choghok and install the update? Choose Later to save any unsaved transcript first.'):
+  failed?t('اتصال اینترنت و فضای دیسک را بررسی کن و دوباره تلاش کن.','Check your connection and free disk space, then try again.'):
+  t('به‌روزرسانی دانلود شود؟ حجم فایل '+size+' مگابایت است. تا پایان دانلود، امکان استفاده از چغک را نداری.','Download this '+size+' MiB update? Choghok will be unavailable during the download.')+
+  (out.value.trim()?t(' اگر متن را ذخیره نکرده‌ای، اول «بعداً» را بزن و آن را ذخیره کن.',' Choose Later to save your transcript first.'):'');
+ $('updateProgress').hidden=!locked;
+ $('updateProgress').value=updatePercent;
+ $('updateProgress').ariaLabel=t('درصد دانلود به‌روزرسانی','Update download progress');
+ $('updateAccept').hidden=locked;
+ $('updateAccept').disabled=busy||loading||batch||active;
+ $('updateAccept').textContent=ready?t('خروج و نصب','Exit and install'):failed?t('تلاش دوباره','Retry'):t('دانلود','Download');
+ $('updateLater').textContent=locked?t('لغو دانلود','Cancel download'):t('بعداً','Later');
+ $('updateLater').onclick=()=>locked?send('cancelUpdate'):prompt.close();
+ prompt.oncancel=e=>{if(updateLocked())e.preventDefault()};
+ prompt.onkeydown=e=>{if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault()};
+ $('updateAccept').onclick=e=>{
+  if(e.detail<=1)send(ready?'installUpdate':'downloadUpdate',version);
+ };
+ if(promptPending||locked)showUpdate();
+}
+host.addEventListener('message',({data:[cmd,a,b,key,size]})=>{
  switch(cmd){
- case 'updateReady':readyVersion=a;updateNotice();break;
- case 'closePanelFirst':
-  $('updateMessage').textContent=t('برای نصب آپدیت، اول پنجرهٔ شناور رو ببند.','Close the floating window first to install the update.');
+ case 'updateState':
+  if(!floating){
+   updateState=a;updateVersion=b;updatePercent=key;updateSize=size;
+   promptPending=canReview();
+   updateNotice();
+   if(a==='ready'){
+    // A cached ZIP may be ready before a second click on Download lands.
+    $('updateLater').focus();
+    $('updateAccept').disabled=true;
+    setTimeout(()=>{if(updateState==='ready')updateNotice()},500);
+   }
+  }
+  break;
+ case 'showUpdate':showUpdate();break;
+ case 'updateBusy':
+  $('updateBody').textContent=t('اول پنجره شناور را ببند و صبر کن تا کار جاری تمام شود.','Close the floating window and wait for the current task to finish first.');
+  break;
+ case 'installFailed':
+  $('updateBody').textContent=t('نصب شروع نشد. دسترسی پوشه برنامه را بررسی کن و دوباره تلاش کن.','Could not start the installer. Check access to the app folder and retry.');
   break;
  case 'preferences':
   $('closing').value=a?'tray':'exit';
@@ -95,7 +170,7 @@ host.addEventListener('message',({data:[cmd,a,b,key]})=>{
   break;
  case 'skip':skipped.push(a);break;
  case 'finished':
-  batch=false;
+  batch=false;updateNotice();
   if(results.length>1){
    out.value=results.map(r=>r.name+'\n'+(r.value||t('بدون گفتار','No speech'))).join('\n\n');
    showSource(number(results.length)+t(' فایل',' files'));last=null;metrics();counts();out.scrollTop=0;
@@ -121,7 +196,7 @@ function desktopLabels(){
 }
 if(!floating){
  nightMode.onchange=()=>applyTheme(App.night());
- window.ondragover=e=>{e.preventDefault();if(!busy)document.body.classList.add('over')};
+ window.ondragover=e=>{e.preventDefault();if(!busy&&!document.querySelector('dialog[open]'))document.body.classList.add('over')};
  window.ondragleave=e=>{if(!e.relatedTarget)document.body.classList.remove('over')};
  window.ondrop=e=>{
   e.preventDefault();document.body.classList.remove('over');

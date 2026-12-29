@@ -69,7 +69,12 @@ function controls(){
 }
 function stopped(){App.stop();live=false;controls();statusText(t('در حال تکمیل متن…','Finishing…'))}
 function release(){clearTimeout($('typing').typingTimer);seq++;worker?.terminate();worker=null;busy=live=false;App.cancel();controls();counts();out.scrollTop=out.scrollHeight}
-function fail(s){if(desktop.testing)send('report',s);if(batch&&results.length){out.value=results.map(r=>r.name+'\n'+r.value).join('\n\n')+'\n\n'+out.value;batch=false}release();statusText(s);if(test)App.report('ERROR '+s)}
+function fail(s){
+ if(desktop.testing)send('report',s);
+ if(batch&&results.length)out.value=results.map(r=>r.name+'\n'+r.value).join('\n\n')+'\n\n'+out.value;
+ batch=false;
+ release();statusText(s);if(test)App.report('ERROR '+s);
+}
 function metrics(){
  $('metric').textContent=!last?'':t('صدا ','Audio ')+number(last.audio,1)+t(' ثانیه · زمان ','s · Elapsed ')+number(last.elapsed,2)+t(' ثانیه','s')+(wasLive?'':' · '+number(last.audio/last.elapsed,1)+'×');
 }
@@ -280,7 +285,7 @@ $('importBtn').onclick=()=>{transfer('checking',0);App.importModel(packFor(targe
 const preferred=App.setting('speech');
 selectLanguage(Object.hasOwn(packs,preferred)&&Models.installed(packFor(preferred))?preferred:'fa');
 render();if(test)App.fixture();
-// A cached package can be ready before the WebView starts listening.
+// Start polling once the localized update UI is listening.
 send('updateStatus');
 
 function openExport(format){

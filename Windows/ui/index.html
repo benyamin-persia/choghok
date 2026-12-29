@@ -158,9 +158,15 @@ button{user-select:none;-webkit-user-select:none}
 </style><link rel="stylesheet" href="guide.css"><link rel="stylesheet" href="desktop.css">
 <header><img src="bird.svg" width="43" height="43" alt=""><h1>چُغُک</h1><span id="langLabel"></span><div class="language-picker"><button id="choose" onclick="openLanguages()">فارسی</button><select hidden id="lang" aria-label="زبان گفتار"></select></div><button id="learn" onclick="openGuide()"></button><button id="settings" onclick="openPrefs()"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button></header>
 <aside id="updateNotice" hidden>
- <span id="updateMessage" role="status"></span>
- <button id="installUpdate" onclick="send('installUpdate')"></button>
+ <span id="updateMessage"></span>
+ <button id="reviewUpdate" onclick="showUpdate()"></button>
 </aside>
+<dialog id="updatePrompt" aria-labelledby="updateTitle" aria-describedby="updateBody">
+ <div class="row"><img src="bird.svg" width="36" height="36" alt=""><h2 id="updateTitle"></h2></div>
+ <p id="updateBody" role="status"></p>
+ <progress id="updateProgress" max="100" hidden></progress>
+ <div class="row"><button id="updateLater" autofocus></button><button id="updateAccept"></button></div>
+</dialog>
 <section>
 <button id="mic" onclick="live?stopped():App.mic()"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3M9 22h6"/></svg><div class="wave"></div><div class="wave right"></div><span id="label">شروع گفتار</span></button>
 <div id="filesIn"><div class="row">
@@ -190,6 +196,10 @@ button{user-select:none;-webkit-user-select:none}
  <label><span id="pClosing"></span><select id="closing" disabled><option value="exit"></option><option value="tray"></option></select></label>
  <p id="windowHint"></p>
  <p id="windowError" role="alert" hidden></p>
+</div>
+<div id="updates">
+ <div><b id="installedVersion"></b><small id="updateStatus" role="status"></small></div>
+ <button id="checkUpdate" onclick="send('checkUpdate')"></button>
 </div>
 <details><summary id="helpTitle"></summary><p id="help"></p></details>
 <details><summary id="limitsTitle"></summary><p id="limits"></p></details>

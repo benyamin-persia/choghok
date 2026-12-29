@@ -96,6 +96,10 @@ partial class Choghok:Form {
         }else if(test==null){
             preferences=new DesktopPreferences(data);
             FormClosing+=(o,e)=>{
+                if(e.CloseReason==CloseReason.UserClosing && updateDownload!=null){
+                    e.Cancel=true;
+                    return;
+                }
                 if(e.CloseReason==CloseReason.UserClosing && !exiting && tray!=null && preferences.CloseToTray){
                     e.Cancel=true;
                     Hide();
@@ -117,12 +121,13 @@ partial class Choghok:Form {
         }
         Shown+=Init;
         FormClosed+=(o,e)=>{
+            updateTimer.Dispose();
+            updateStop.Cancel();
             Clear();if(download!=null)download.Cancel();
             if(floating){panel=null;return;}
             if(panel!=null)panel.Close();
             if(tray!=null)tray.Dispose();
             UnregisterHotKey(Handle,1);UnregisterHotKey(Handle,2);
-            FinishUpdates(e.CloseReason);
         };
     }
     protected override bool ShowWithoutActivation{get{return floating;}}
@@ -131,7 +136,7 @@ partial class Choghok:Form {
         if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;
         Activate();
     }
-    void ExitApp(){exiting=true;Close();}
+    void ExitApp(){if(updateDownload==null){exiting=true;Close();}}
     async void Init(object sender,EventArgs args){
       try{
         var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(data,"WebView"));
@@ -153,7 +158,6 @@ partial class Choghok:Form {
             tray.ContextMenuStrip.Items.Add("خروج  ·  Exit",null,(o,e)=>ExitApp());
             tray.DoubleClick+=(o,e)=>Restore();
             Resize+=(o,e)=>{if(WindowState==FormWindowState.Minimized)Hide();};
-            StartUpdates();
         }
         var config=new {version=typeof(Choghok).Assembly.GetName().Version.ToString(3),catalog,installed=packs.Keys.Where(Installed).ToArray(),hot,paste,englishTest,testing=test!=null};
         await web.AddScriptToExecuteOnDocumentCreatedAsync("window.desktop="+json.Serialize(config));
@@ -169,9 +173,9 @@ partial class Choghok:Form {
         pendingInsert=Guid.NewGuid().ToString("N");
         Send("insert",pendingInsert);
     }
-    void Toggle(){(panel??this).Send("toggle");}
+    void Toggle(){if(!UpdateLocked)(panel??this).Send("toggle");}
     protected override void WndProc(ref Message m){
-        if(m.Msg==0x312){
+        if(m.Msg==0x312 && !UpdateLocked){
             if(m.WParam.ToInt32()==1)Toggle();
             else (panel??this).RequestInsert();
         }
@@ -185,7 +189,7 @@ partial class Choghok:Form {
         for(int i=0;i<60;i++){
             if(IsDisposed||pendingInsert!=null||target!=GetForegroundWindow())return;
             if(new[]{17,18,86,16,91,92}.All(k=>GetAsyncKeyState(k)>=0)){
-                if(target!=GetForegroundWindow())return;
+                if(UpdateLocked || target!=GetForegroundWindow())return;
                 Clipboard.SetText(s);
                 if(target!=GetForegroundWindow())return;
                 keybd_event(17,0,0,UIntPtr.Zero);keybd_event(86,0,0,UIntPtr.Zero);
@@ -222,16 +226,16 @@ partial class Choghok:Form {
       if(IsDisposed)return;
       try{
         var a=json.Deserialize<string[]>(e.WebMessageAsJson);
+        if(UpdateLocked && a[0]!="cancelUpdate" && a[0]!="updateStatus")return;
         switch(a[0]){
-        case "updateStatus":NotifyUpdateReady();break;
-        case "installUpdate":
-            if(!floating && readyVersion!=null && audio==null && download==null){
-                if(panel!=null)Send("closePanelFirst");
-                else ExitApp();
-            }
-            break;
+        case "updateStatus":NotifyUpdateStatus();StartUpdates();break;
+        case "checkUpdate":CheckForUpdates();break;
+        case "downloadUpdate":if(a.Length==2)DownloadUpdate(a[1]);break;
+        case "cancelUpdate":if(updateDownload!=null)updateDownload.Cancel();break;
+        case "installUpdate":if(a.Length==2)InstallUpdate(a[1]);break;
         case "appearance":
             if(!floating && test==null){
+                updateEnglish=a[1]=="true";
                 var style=(a[1]=="true"?"en":"fa")+(a[2]=="true"?"-dark":"-light");
                 try{
                     var file=Path.Combine(data,"window-style");
@@ -269,8 +273,15 @@ partial class Choghok:Form {
             break;
         case "copy":Clipboard.SetText(a[1]);break;
         case "insert":await Insert(a[1],a[2]);break;
-        case "share":try{await Share(a[1],null);}catch{Send("shareFallback",a[1]);}break;
-        case "export":await Export(a);break;
+        case "share":
+            sharingOrExporting=true;
+            try{await Share(a[1],null);}catch{Send("shareFallback",a[1]);}
+            finally{sharingOrExporting=false;}
+            break;
+        case "export":
+            sharingOrExporting=true;
+            try{await Export(a);}finally{sharingOrExporting=false;}
+            break;
         case "model":if(packs.ContainsKey(a[1]))await Install(a[1],a[2]=="true");break;
         case "abort":if(download!=null)download.Cancel();break;
         case "test":if(test!=null){if(panelTest){panel=new Choghok("device=false&en=false&code=fa&model=fa");panel.Show();break;}try{await Share(null,test);File.AppendAllText(Path.Combine(data,"log.txt"),"Share initialized\n");}catch(Exception err){Error(err);}paths=new Queue<string>(new[]{test,test});NextFile();}break;
