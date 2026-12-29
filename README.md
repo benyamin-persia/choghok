@@ -1,4 +1,4 @@
-<p align="center"><img width="100%" src="docs/choghok.png" alt="You speak. Choghok writes. On-device speech to text for Android in 73 languages."></p>
+<p align="center"><img width="100%" src="docs/choghok.svg" alt="You speak. Choghok writes. On-device speech to text for Android in 73 languages."></p>
 <h1 align="center">Choghok</h1>
 <p align="center">Record or open a file, then copy the transcript or save it as a PDF or Word document.</p>
 <p align="center">
