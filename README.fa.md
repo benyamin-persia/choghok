@@ -5,9 +5,9 @@
 <p align="center">
   <a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.3/Choghok-1.4.3.apk"><img width="150" height="35" alt="دانلود اندروید" src="https://choghok.fun/android.svg"></a>
   &nbsp;
-  <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.2/Choghok-Setup-x64.exe"><img width="150" height="35" alt="دانلود نصاب ویندوز" src="https://choghok.fun/windows.svg"></a>
+  <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.3/Choghok-Setup-x64.exe"><img width="150" height="35" alt="دانلود نصاب ویندوز" src="https://choghok.fun/windows.svg"></a>
 </p>
-<p align="center"><a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.2/Choghok-Portable-x64.zip">ویندوز پرتابل</a> · <a href="https://github.com/ohmydevops/choghok/releases">همهٔ نسخه‌ها</a></p>
+<p align="center"><a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.3/Choghok-Portable-x64.zip">ویندوز پرتابل</a> · <a href="https://github.com/ohmydevops/choghok/releases">همهٔ نسخه‌ها</a></p>
 
 <table align="center">
   <tr><td align="center"><a href="https://choghok.fun/sample-fa.png"><img alt="متن پیاده‌شده در ویندوز" src="https://choghok.fun/sample-fa.png" width="73%"></a> <a href="https://choghok.fun/android-fa.png?v=1.4.3"><img alt="ضبط، زیرنویس و تایپ شناور در اندروید" src="https://choghok.fun/android-fa.png?v=1.4.3" width="23.7%"></a></td></tr>
