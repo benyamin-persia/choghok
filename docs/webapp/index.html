@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Choghok Web App – Speech to text in your browser</title>
+<meta name="description" content="Turn voice recordings and audio files into text with TinyASR. Your audio stays in your browser.">
+<link rel="icon" href="../bird.svg">
+<link rel="stylesheet" href="app.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><a id="home" href="../"><img src="../bird.svg" width="38" height="38" alt="">Choghok <small>Web App</small></a><a id="language" href="?lang=fa">فارسی</a></header>
+<main>
+<section>
+<h1 id="title">Speech to text</h1>
+<p id="privacy">Record a voice note or choose an audio file. Your audio stays in this browser.</p>
+<label for="speech" id="label">Spoken language</label>
+<select id="speech" disabled></select>
+<button id="record" disabled><i></i><span id="action">Record</span></button>
+<button id="pick" disabled>Choose audio file</button>
+<input type="file" id="file" accept="audio/*" hidden>
+<p id="status" role="status"></p>
+</section>
+<section>
+<div class="row"><label for="text" id="result">Transcript</label><button id="copy" disabled>Copy</button></div>
+<textarea id="text" dir="auto" placeholder="Your text will appear here."></textarea>
+<p id="hint">Copy your text before closing this tab. New transcripts are added below it.</p>
+</section>
+</main>
+<footer><a href="https://github.com/ohmydevops/choghok/tree/main/docs/webapp">GitHub · GPL-3.0</a><a href="https://github.com/dkaraush/tinyasr">TinyASR ↗</a></footer>
+</body>
+</html>

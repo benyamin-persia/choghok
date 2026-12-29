@@ -1,0 +1,81 @@
+// TinyASR upstream web worker, GPL-3.0-or-later, adapted for incremental Float32 PCM.
+let MEM, H = 0, ctl, runTask;
+const mem = () => new Uint8Array(MEM.buffer);
+function str(p) { if (!p) return null; const m = mem(); let e = p; while (m[e]) e++; return new TextDecoder().decode(m.slice(p, e)); }
+let x = null;
+const models = {};  // file -> tinyasr_models pointer
+const BEAM = 1;  // beam width of the full-context pass (0: the library's default, 4; 1: greedy): greedy, beam 4 is ~20% slower in wasm
+let S = 0, M = 0;
+function put(b) { const p = x.tinyasr_alloc(b.length); mem().set(b, p); return [p, b.length]; }
+function cstr(s) { return put(new TextEncoder().encode(s + "\0")); }
+function free([p, n]) { x.tinyasr_dealloc(p, n); }
+function withPcm(a, f) {
+  const p = x.tinyasr_alloc(a.length * 4);
+  new Float32Array(MEM.buffer, p, a.length).set(a);
+  try { return f(p); } finally { x.tinyasr_dealloc(p, a.length * 4); }
+}
+let vad = null, para = null;
+
+function load(file, buf) {
+  if (models[file]) return;
+  const a = put(new Uint8Array(buf)), v = put(vad), err = x.tinyasr_alloc(256);
+  const m = x.tinyasr_load(a[0], a[1], v[0], v[1], err, 256);
+  free(a); free(v);
+  const e = str(err); x.tinyasr_dealloc(err, 256);
+  if (!m) throw new Error(e || "could not load " + file);
+  if (para) {
+    const pb = put(para), pe = x.tinyasr_alloc(256);
+    x.tinyasr_set_para(m, pb[0], pb[1], pe, 256);
+    free(pb); x.tinyasr_dealloc(pe, 256);
+  }
+  if (H) x.tinyasr_set_parallel_for(m, x.tinyasr_web_parallel_for(), 0, H + 1);
+  models[file] = m;
+}
+// A session / file takes exactly one language (tinylid picks it, below); without one, or with several, the library
+// returns NULL and says why
+function create(make, lang) {
+  const l = cstr(lang || ""), err = x.tinyasr_alloc(512);
+  mem()[err] = 0;
+  const p = make(l[0], err, 512), e = str(err);
+  free(l); x.tinyasr_dealloc(err, 512);
+  if (!p) throw new Error(e || "could not start recognition");
+  return p;
+}
+const newSession = lang => create((l, err, n) => x.tinyasr_session_new(M, l, x.tinyasr_clock(), BEAM, 0, err, n), lang);
+function stop() {
+  if (!S) return;
+  postMessage({ type: "events", ev: JSON.parse(str(x.tinyasr_session_finish(S))) });
+  x.tinyasr_session_free(S); S = 0;
+}
+
+let fileHandle=0, computeMs=0;
+function drain(){
+  let p;
+  while((p=x.tinyasr_file_next(fileHandle)))
+    postMessage({ev:[{type:'commit',words:JSON.parse(str(p))}]});
+}
+onmessage=({data:m})=>{
+ try{
+  const start=performance.now();
+  if(m.lang){
+    x=new WebAssembly.Instance(new WebAssembly.Module(m.wasm),{env:{now:()=>performance.now()/1000}}).exports;
+    MEM=x.memory;
+    vad=new Uint8Array(m.vad);
+    load(m.lang,m.model);
+    M=models[m.lang];
+    if(m.live) S=newSession(m.lang);
+    else fileHandle=create((l,e,n)=>x.tinyasr_file_new(M,l,BEAM,e,n),m.lang);
+  }else if(m.end){
+    if(S)stop();
+    else { x.tinyasr_file_finish(fileHandle);drain();x.tinyasr_file_free(fileHandle); }
+    postMessage({done:true,compute:computeMs+performance.now()-start});return;
+  }else{
+    const a=new Float32Array(m.pcm);
+    if(S)postMessage({ev:JSON.parse(str(withPcm(a,p=>x.tinyasr_session_push(S,p,a.length))))});
+    else {withPcm(a,p=>x.tinyasr_file_push(fileHandle,p,a.length));drain();}
+    computeMs+=performance.now()-start;
+  }
+  postMessage({next:true});
+ }catch(e){postMessage({error:String(e)})}
+};
+
