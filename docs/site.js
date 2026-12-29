@@ -90,12 +90,12 @@ function setupSample(){
    draw(0);
  }
  let frame,attempt=0;
- let pausedByUser=false,waitingForTap=false;
+
  const label=(el,text)=>{el.title=text;el.setAttribute('aria-label',text)};
  function controls(){
    const playing=!clip.paused&&!clip.ended,muted=clip.muted;
    label(play,labels[playing?1:clip.ended?2:0]);label(sing,play.title);
-   label(sound,labels[waitingForTap?0:muted?3:4]);
+   label(sound,labels[muted?3:4]);
    play.querySelector('path').setAttribute('d',playing?'M6 5h4v14H6zM14 5h4v14h-4z':'M7 4v16l13-8z');
    $('volumeIcon').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14');
    box.classList.toggle('playing',playing);
@@ -117,42 +117,22 @@ function setupSample(){
    controls();
    tick();
  }
- function firstTap(event){
-   if(!waitingForTap||pausedByUser||event.target.closest('a,button,dialog,input,select,textarea'))return;
-   start();
- }
- async function start(){
+ play.onclick=sing.onclick=async()=>{
    const id=++attempt;
-   waitingForTap=false;
-   document.removeEventListener('click',firstTap);
+   if(!clip.paused){clip.pause();return}
    try{await clip.play()}catch(error){
      if(id!==attempt)return;
-     if(error.name==='NotAllowedError'&&!pausedByUser){
-       waitingForTap=true;
-       document.addEventListener('click',firstTap);
-     }
      controls();
      if(!clip.currentTime)speech.textContent=labels[0];
    }
- }
- play.onclick=sing.onclick=()=>{
-   pausedByUser=!clip.paused&&!clip.ended;
-   if(pausedByUser){attempt++;clip.pause();return}
-   if(clip.ended)select(tracks[0]);
-   start();
  };
- sound.onclick=()=>{
-   if(waitingForTap){clip.muted=false;start();return}
-   clip.muted=!clip.muted;
- };
+ sound.onclick=()=>{clip.muted=!clip.muted};
  clip.onvolumechange=controls;
  clip.onplay=clip.onpause=sync;
  clip.onended=()=>{
-   if(track===tracks[0]&&!pausedByUser){
-     // Keep the same media element and mute state. Load the second clip only now.
-     select(tracks[1]);
-     start();
-   }else sync();
+   select(track===tracks[0]?tracks[1]:tracks[0]);
+   speech.textContent=labels[0];
+   controls();
  };
  // Background tabs can suspend animation frames. The audio remains the clock.
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!clip.paused)sync()});
@@ -160,9 +140,8 @@ function setupSample(){
  box.hidden=false;
  speech.textContent=labels[0];
  controls();
- start();
 }
-// Don't start audio on the outgoing page while resolving the UI language.
+// Wait for the selected language before showing the player.
 Promise.resolve(window.choghokLocale?.redirecting).then(leaving => {
   if (!leaving) setupSample();
 });
