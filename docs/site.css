@@ -62,7 +62,7 @@ h1 em{font-style:normal;color:#047c7a;white-space:nowrap}
 #sing svg>g[fill]:last-child use{animation-duration:1.9s}
 .wave{display:flex;position:absolute;top:41%;transform:translateY(-50%);left:0;width:17%;height:15%;align-items:center;justify-content:space-between}
 .wave i{display:block;width:4.5%;height:var(--bar);background:#098684;border-radius:15px;animation:talk 1.15s ease-in-out infinite alternate;animation-delay:var(--delay)}
-#speech{position:absolute;left:4%;top:9%;max-width:46%;background:white;border-radius:18px 18px 2px 18px;padding:12px 18px;font-size:15px;box-shadow:0 6px 22px #19477022;font-weight:700}
+
 @keyframes talk{0%,100%{transform:scaleY(.44)}28%{transform:scaleY(1)}56%{transform:scaleY(.32)}78%{transform:scaleY(.79)}}
 @keyframes breathe{0%,100%{transform:rotate(.4deg)}42%{transform:rotate(-1.6deg) scale(1.006,.975)}72%{transform:rotate(-.25deg) scaleY(1.008)}}
 @keyframes blink{0%,36%,39%,77%,80%,100%{transform:scaleY(1)}37.5%,78.5%{transform:scaleY(.06)}}
@@ -88,7 +88,7 @@ footer{border-top:1px solid #d6e2ec;padding:24px 0;max-width:1000px;justify-cont
 [dir=rtl] :is(h1,h2,.copy p,.brand){letter-spacing:0}
 [dir=rtl] h1{line-height:1.36;margin:10px 0}
 [dir=rtl] .art{right:auto;left:-10%;transform:translateY(-57%) scaleX(-1)}
-[dir=rtl] #speech{direction:rtl;transform:scaleX(-1)}
+
 [dir=rtl] .world,[dir=rtl] .shore{transform:scaleX(-1)}
 [dir=rtl] .brand{font-size:28px}
 @media(max-width:950px){
@@ -106,7 +106,7 @@ footer{border-top:1px solid #d6e2ec;padding:24px 0;max-width:1000px;justify-cont
  .sky{padding-bottom:42px}.shore{height:46px}
  .hills{width:175%;left:-45%;height:22%}.sun{left:30%;top:auto;bottom:6%;width:62vw;max-width:300px}
  .c1{left:-20%;top:53%}.c2{top:66%;right:-29%}.c3{display:none}
- #speech{left:-7%;font-size:12px;padding:8px 10px}
+
  .gallery{padding:26px 0 20px}h2{margin-bottom:22px}.pair{margin-bottom:22px}.pair img,.extras img{border-radius:7px}
  .extras{grid-template-columns:1fr;gap:12px}
 }
@@ -157,3 +157,35 @@ footer{border-top:1px solid #d6e2ec;padding:24px 0;max-width:1000px;justify-cont
  .gallery img,#sing .wave{transition:opacity .22s ease-out}
 }
 @keyframes shimmer{to{background-position:0 0}}
+/* A compact, pre-timed audio sample. Keep the controls readable in mirrored artwork. */
+#sample:not([hidden]){display:flex}
+#sample{position:absolute;top:88%;left:36%;transform:translateX(-50%);align-items:center;gap:10px;width:min(94%,382px);padding:11px 12px 14px;background:#fffffffa;box-shadow:0 6px 26px #102e4826;border-radius:20px;overflow:hidden;text-align:left;z-index:3;font-family:Jakarta,Arial,sans-serif}
+[dir=rtl] #sample{transform:translateX(-50%) scaleX(-1)}
+#sample button{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%}
+#playDemo{background:#087d79;color:white}
+#soundDemo{background:#e5f6f5;color:#066562}
+#sample button:hover{background:#112d48;color:white}
+.sampleText{flex:1;min-width:0}
+.sampleText a{display:block;color:#426477;font-size:11px;font-weight:650;margin-bottom:4px;width:fit-content}
+.sampleText a:hover{text-decoration:underline}
+#speech{font-size:15px;font-weight:750;line-height:1.35;display:block;min-height:1.35em}
+#sample.playing #speech:after{content:'';border-right:2px solid #12968c;margin-left:3px}
+.track{position:absolute;inset:auto 0 0;height:4px;background:#d3eae8}
+.track i{display:block;height:100%;background:#12bba4;transform:scaleX(0);transform-origin:left}
+#sample:not([hidden])+.origin{top:calc(88% + 78px);font-size:11px}
+#sing:not(.active) .wave i{animation:none;transform:scaleY(.18)}
+@media(max-width:950px){
+ #sample{width:93%;left:39%}
+ #speech{font-size:14px}
+}
+@media(max-width:740px){
+ .art:has(#sample:not([hidden])){margin-bottom:76px}
+ #sample{top:82%;left:38%;width:100%;gap:7px;padding:10px 9px 13px}
+ #sample:not([hidden])+.origin{top:calc(82% + 85px);bottom:auto}
+}
+@media(max-width:390px){
+ #sample button{width:35px;height:35px}
+ #speech{font-size:13px;min-height:2.7em}
+ .sampleText a{font-size:10px}
+ #sample:not([hidden])+.origin{top:calc(82% + 91px)}
+}

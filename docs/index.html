@@ -30,8 +30,8 @@
 <meta name="twitter:description" content="Transcribe speech, audio and video offline in 73 languages. Download Choghok free for Android and Windows.">
 <meta name="twitter:image" content="https://choghok.fun/share-en.png?v=2">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Choghok","url":"https://choghok.fun/","description":"Transcribe speech, audio and video offline in 73 languages. Download Choghok free for Android and Windows.","operatingSystem":"Android, Windows","applicationCategory":"ProductivityApplication","screenshot":"https://choghok.fun/sample-en.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
-<link rel="stylesheet" href="site.css?v=4">
-<script src="site.js?v=4" defer></script>
+<link rel="stylesheet" href="site.css?v=5">
+<script src="site.js?v=5" defer></script>
 </head>
 <body>
 <main>
@@ -70,11 +70,18 @@
 <a href="https://github.com/ohmydevops/choghok/releases/download/v1.2/Choghok-1.2.apk" class="get"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17a10 10 0 0 1 20 0Z" fill="currentColor"/><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M7 9 4 4m13 5 3-5"/><g fill="#122e47"><circle cx="7.6" cy="13" r="1"/><circle cx="16.4" cy="13" r="1"/></g></svg><span>Android<small dir="ltr">APK · 44 MiB</small></span></a>
 <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.2.0/Choghok-Setup-x64.exe" class="get win"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2h9v9H2zM13 2h9v9h-9zM2 13h9v9H2zM13 13h9v9h-9z"/></svg><span>Windows<small dir="ltr">EXE · 39 MiB</small></span></a>
 </div>
-<div class="other"><a class="web" href="webapp/"><bdi>Web App ↗</bdi> · Try in browser</a><a class="zip" href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.2.0/Choghok-Portable-x64.zip"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>Portable Windows ZIP</a></div>
+<div class="other"><a class="web" href="webapp/"><bdi>Web App ↗</bdi></a><a class="zip" href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.2.0/Choghok-Portable-x64.zip"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>Portable Windows ZIP</a></div>
 </div>
-<div class="art"><button id="sing" aria-label="Play a sample transcript animation" title="Click to play a sample">
+<div class="art"><button id="sing" type="button" aria-controls="sample" aria-label="Play demo">
 <img width="640" height="530" fetchpriority="high" id="perch" src="perch.svg?v=3" alt=""><span class="wave" aria-hidden="true"></span></button>
-<output id="speech" hidden>Meet me by the lake at sunrise.</output>
+<div id="sample" dir="ltr" lang="en" hidden>
+<button type="button" id="playDemo" aria-label="Play demo"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
+<div class="sampleText"><a href="https://www.nasa.gov/historical-sounds/" target="_blank" rel="noopener noreferrer">NASA · Apollo 8 · Frank Borman ↗</a>
+<span id="speech"></span></div>
+<button type="button" id="soundDemo" aria-label="Sound"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="volumeIcon" d="M16 9l6 6m0-6-6 6"/></svg></button>
+<div class="track"><i></i></div>
+<audio id="clip" preload="none" src="apollo8.mp3"></audio>
+</div>
 <p class="origin">In Mashhad, in Iran’s Khorasan region, Choghok means “sparrow”.</p></div>
 </div>
 <svg aria-hidden="true" class="shore" viewBox="0 0 1440 100" preserveAspectRatio="none">
