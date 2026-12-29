@@ -83,13 +83,12 @@ function setupSample(){
    draw(0);
  }
  let frame,attempt=0;
- let pausedByUser=false;
- try{pausedByUser=localStorage.getItem('demo-paused')==='1'}catch{}
+ let pausedByUser=false,waitingForTap=false;
  const label=(el,text)=>{el.title=text;el.setAttribute('aria-label',text)};
  function controls(){
    const playing=!clip.paused&&!clip.ended,muted=clip.muted;
    label(play,labels[playing?1:clip.ended?2:0]);label(sing,play.title);
-   label(sound,labels[muted?3:4]);
+   label(sound,labels[waitingForTap?0:muted?3:4]);
    play.querySelector('path').setAttribute('d',playing?'M6 5h4v14H6zM14 5h4v14h-4z':'M7 4v16l13-8z');
    $('volumeIcon').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14');
    box.classList.toggle('playing',playing);
@@ -111,23 +110,34 @@ function setupSample(){
    controls();
    tick();
  }
+ function firstTap(event){
+   if(!waitingForTap||pausedByUser||event.target.closest('a,button,input,select,textarea'))return;
+   start();
+ }
  async function start(){
    const id=++attempt;
-   try{await clip.play()}catch{
+   waitingForTap=false;
+   document.removeEventListener('click',firstTap);
+   try{await clip.play()}catch(error){
      if(id!==attempt)return;
-     // When audible autoplay is blocked, wait for a tap instead of running silently.
+     if(error.name==='NotAllowedError'&&!pausedByUser){
+       waitingForTap=true;
+       document.addEventListener('click',firstTap);
+     }
      controls();
      if(!clip.currentTime)speech.textContent=labels[0];
    }
  }
  play.onclick=sing.onclick=()=>{
    pausedByUser=!clip.paused&&!clip.ended;
-   try{localStorage.setItem('demo-paused',pausedByUser?'1':'0')}catch{}
    if(pausedByUser){attempt++;clip.pause();return}
    if(clip.ended)select(tracks[0]);
    start();
  };
- sound.onclick=()=>{clip.muted=!clip.muted};
+ sound.onclick=()=>{
+   if(waitingForTap){clip.muted=false;start();return}
+   clip.muted=!clip.muted;
+ };
  clip.onvolumechange=controls;
  clip.onplay=clip.onpause=sync;
  clip.onended=()=>{
@@ -143,7 +153,7 @@ function setupSample(){
  box.hidden=false;
  speech.textContent=labels[0];
  controls();
- if(!pausedByUser&&!reduce.matches)start();
+ start();
 }
 setupSample();
 
