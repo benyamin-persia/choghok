@@ -53,13 +53,13 @@ function setupSample(){
    [7.4,'all of you on the good Earth.',[7.54,7.77,7.97,8.29,8.49,8.75,9.13]]
  ].map(([start,line,times])=>({start,line,times,words:line.split(' ')}));
  const duration=10.35;
- let frame,playing=false,ended=false,silent=false,offset=0,base=0,attempt=0;
- const read=key=>{try{return localStorage.getItem('demo-'+key)==='1'}catch{return false}};
- const save=(key,v)=>{try{localStorage.setItem('demo-'+key,v?'1':'0')}catch{}};
+ let frame,attempt=0;
+ let pausedByUser=false;
+ try{pausedByUser=localStorage.getItem('demo-paused')==='1'}catch{}
  const label=(el,text)=>{el.title=text;el.setAttribute('aria-label',text)};
  function controls(){
-   const muted=clip.muted||silent;
-   label(play,labels[playing?1:ended?2:0]);label(sing,play.title);
+   const playing=!clip.paused&&!clip.ended,muted=clip.muted;
+   label(play,labels[playing?1:clip.ended?2:0]);label(sing,play.title);
    label(sound,labels[muted?3:4]);
    play.querySelector('path').setAttribute('d',playing?'M6 5h4v14H6zM14 5h4v14h-4z':'M7 4v16l13-8z');
    $('volumeIcon').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14');
@@ -74,58 +74,38 @@ function setupSample(){
    progress.style.transform='scaleX('+Math.min(1,t/duration)+')';
  }
  function tick(){
-   if(!playing)return;
-   offset=silent?(performance.now()-base)/1000:clip.currentTime;
-   draw(offset);
-   if(offset>=duration||clip.ended){finish();return}
-   frame=requestAnimationFrame(tick);
+   draw(clip.ended?duration:clip.currentTime);
+   if(!clip.paused&&!clip.ended)frame=requestAnimationFrame(tick);
  }
- function finish(){
+ function sync(){
    cancelAnimationFrame(frame);
-   playing=false;ended=true;offset=duration;draw(duration);controls();
- }
- function pause(){
-   attempt++;playing=false;clip.pause();cancelAnimationFrame(frame);controls();
+   controls();
+   tick();
  }
  async function start(){
    const id=++attempt;
-   if(ended){
-     offset=0;ended=false;
-     if(silent&&!read('muted')){silent=false;clip.muted=false}
+   try{await clip.play()}catch{
+     if(id!==attempt)return;
+     // When audible autoplay is blocked, wait for a tap instead of running silently.
+     controls();
+     if(!clip.currentTime)speech.textContent=labels[0];
    }
-   cancelAnimationFrame(frame);
-   playing=true;
-   controls();draw(offset);
-   if(!silent){
-     clip.currentTime=offset;
-     try{await clip.play()}catch{
-       if(id!==attempt)return;
-       silent=true;clip.muted=true;
-     }
-   }
-   if(id!==attempt)return;
-   base=performance.now()-offset*1000;
-   controls();tick();
  }
  play.onclick=sing.onclick=()=>{
-   save('paused',playing);
-   if(playing)pause();else start();
+   pausedByUser=!clip.paused&&!clip.ended;
+   try{localStorage.setItem('demo-paused',pausedByUser?'1':'0')}catch{}
+   if(pausedByUser){attempt++;clip.pause()}else start();
  };
- sound.onclick=()=>{
-   if(silent||clip.muted){
-     if(silent)offset=0;
-     silent=false;clip.muted=false;save('muted',false);save('paused',false);
-     start();
-   }else{
-     clip.muted=true;save('muted',true);controls();
-   }
- };
- clip.onended=finish;
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause()});
- silent=clip.muted=read('muted');
+ sound.onclick=()=>{clip.muted=!clip.muted};
+ clip.onvolumechange=controls;
+ clip.onplay=clip.onpause=clip.onended=sync;
+ // Background tabs can suspend animation frames. The audio remains the clock.
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!clip.paused)sync()});
+ clip.muted=false;
  box.hidden=false;
- draw(0);controls();
- if(!read('paused')&&!reduce.matches&&!document.hidden)start();
+ speech.textContent=labels[0];
+ controls();
+ if(!pausedByUser&&!reduce.matches)start();
 }
 setupSample();
 
