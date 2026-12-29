@@ -151,11 +151,11 @@ function preferences(){
  $('limitsTitle').textContent=t('چرا بعضی کلمه‌ها اشتباه نوشته می‌شن؟','Why are some words wrong?');
  $('limits').textContent=t('وقتی چند نفر هم‌زمان حرف می‌زنن یا صدای محیط بلنده، چُغُک ممکنه بعضی کلمه‌ها رو اشتباه بشنوه. اگه توی فایل به چند زبان حرف می‌زنن، زبانی رو انتخاب کن که بیشتر می‌شنوی.','Background noise and overlapping voices can make words hard to catch. If you hear several languages, choose the one spoken most.');
  $('privacyTitle').textContent=t('متنم کجا ذخیره می‌شه؟','Where is my transcript saved?');
- $('privacy').textContent=t('متن فقط همین‌جا می‌مونه. قبل از بستن برنامه یا شروع کار بعدی، روی «ذخیره» بزن و PDF یا Word را انتخاب کن، یا با «ارسال» بفرستش به برنامه یادداشت‌هات. صدا روی رایانه می‌مونه. اینترنت فقط برای دانلود زبان‌هاست.','The text stays on this screen. Before closing the app or starting again, tap Save and choose PDF or Word or tap Share to send it to your notes. Audio stays on your PC. Only language downloads use the internet.');
+ $('privacy').textContent=t('متن فقط همین‌جا می‌مونه. قبل از بستن برنامه یا شروع کار بعدی، روی «ذخیره» بزن و PDF یا Word را انتخاب کن، یا با «ارسال» بفرستش به برنامه یادداشت‌هات. صدا روی رایانه می‌مونه. برنامه برای دریافت زبان‌ها و به‌روزرسانی‌ها از اینترنت استفاده می‌کنه.','The text stays on this screen. Before closing the app or starting again, tap Save and choose PDF or Word or tap Share to send it to your notes. Audio stays on your PC. Language downloads and updates use the internet.');
  $('recordTitle').textContent=t('اگه از برنامه خارج بشم چی می‌شه؟','Can I switch apps?');
  $('recordHelp').textContent=t('ضبط در پس‌زمینه ادامه دارد. با کوچک کردن پنجره، چُغُک کنار ساعت می‌ماند. برای درج متن، کادر مقصد را فعال کن و Ctrl+Alt+V بزن. متن جای محتوای کلیپ‌بورد را می‌گیرد.','Minimize to the tray to keep recording. Focus a text field and press Ctrl+Alt+V to insert the transcript, replacing your clipboard.');
  $('aboutTitle').textContent=t('درباره چُغُک','About Choghok');
- $('about').textContent=t('چُغُک ۱٫۲','Choghok 1.2')+'\nTinyASR · GPL-3.0-or-later\nVazirmatn · OFL 1.1\ngithub.com/ohmydevops/choghok';
+ $('about').textContent=t('چُغُک ۱٫۳','Choghok 1.3')+'\nTinyASR · GPL-3.0-or-later\nVazirmatn · OFL 1.1\ngithub.com/ohmydevops/choghok';
  $('done').textContent=t('انجام شد','Done');
  $('interface').disabled=busy;
 }

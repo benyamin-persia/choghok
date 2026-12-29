@@ -1,6 +1,6 @@
 # چُغُک برای ویندوز
 
-[دانلود نصاب](https://github.com/ohmydevops/choghok/releases/download/windows-v1.2.0/Choghok-Setup-x64.exe) · [نسخهٔ پرتابل](https://github.com/ohmydevops/choghok/releases/download/windows-v1.2.0/Choghok-Portable-x64.zip) · [English](README.md)
+[دانلود نصاب](https://github.com/ohmydevops/choghok/releases/download/windows-v1.3.0/Choghok-Setup-x64.exe) · [نسخهٔ پرتابل](https://github.com/ohmydevops/choghok/releases/download/windows-v1.3.0/Choghok-Portable-x64.zip) · [English](README.md)
 
 تبدیل آفلاین گفتار به متن، زیرنویس زنده و تایپ صوتی برای ویندوز ۱۰ و ۱۱ نسخهٔ ۶۴ بیتی.
 
@@ -14,7 +14,9 @@
 - برای حذف نسخهٔ نصبی، بعد از خروج پوشهٔ %LOCALAPPDATA%\Programs\Choghok و میانبر چُغُک - Choghok در منوی Start را حذف کنید. مدل‌ها و تنظیمات نسخهٔ نصبی در %LOCALAPPDATA%\Choghok باقی می‌مانند.
 - کوچک کردن پنجره برنامه را کنار ساعت می‌برد. برای بازگشت روی آیکون دوبار کلیک کنید. بستن کامل برنامه متن ذخیره‌نشده را از بین می‌برد.
 
-فایل‌های ویندوز امضای دیجیتال ندارند.
+هر دو نسخه هنگام اجرا به‌روزرسانی را بررسی می‌کنند. نسخهٔ جدید در پس‌زمینه دانلود و هنگام خروج کامل نصب می‌شود. کوچک کردن پنجره برنامه را نمی‌بندد. مدل‌ها و تنظیمات می‌مانند و بدون اینترنت هم می‌توانید کار کنید.
+
+نصاب ویندوز امضای Authenticode ندارد. برنامه پیش از نصب خودکار، امضای مشخصات نسخه و هش فایل را بررسی می‌کند.
 
 </details>
 
@@ -40,6 +42,6 @@
 
 برای آزمون از فایل عمومی فارسی و دستور dist\Choghok.exe --test sample.wav استفاده کنید. خروجی‌ها و گزارش آزمون در TestData ذخیره می‌شوند. از صدای شخصی برای این آزمون استفاده نکنید.
 
-[ساخت ویندوز در گیت‌هاب](https://github.com/ohmydevops/choghok/actions/workflows/windows.yml) با تغییر سورس، اجرای دستی یا تگ ویندوز فعال می‌شود. تگ‌هایی مانند windows-v1.2.1 پیش‌نویس انتشار را برای بازبینی آماده می‌کنند.
+[ساخت ویندوز در گیت‌هاب](https://github.com/ohmydevops/choghok/actions/workflows/windows.yml) با تغییر سورس، اجرای دستی یا تگ ویندوز فعال می‌شود. تگ‌هایی مانند windows-v1.3.1 پیش‌نویس انتشار را برای بازبینی آماده می‌کنند. پس از انتشار، در حساب صاحب کلید امضا دستور `./packaging/Sign-Update.ps1 -Version 1.3.0` را با شمارهٔ نسخه اجرا و فایل `docs/windows-update.json` را همراه با پیوندهای جدید روی سایت منتشر کنید.
 
 </details>

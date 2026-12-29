@@ -90,6 +90,7 @@ partial class Choghok:Form {
             if(panel!=null)panel.Close();
             if(tray!=null)tray.Dispose();
             UnregisterHotKey(Handle,1);UnregisterHotKey(Handle,2);
+            FinishUpdates(e.CloseReason);
         };
     }
     protected override bool ShowWithoutActivation{get{return floating;}}
@@ -115,6 +116,7 @@ partial class Choghok:Form {
             tray.ContextMenuStrip.Items.Add("خروج  ·  Exit",null,(o,e)=>Close());
             tray.DoubleClick+=(o,e)=>Restore();
             Resize+=(o,e)=>{if(WindowState==FormWindowState.Minimized)Hide();};
+            StartUpdates();
         }
         var config=new {catalog,installed=packs.Keys.Where(Installed).ToArray(),hot,paste,englishTest,testing=test!=null};
         await web.AddScriptToExecuteOnDocumentCreatedAsync("window.desktop="+json.Serialize(config));
