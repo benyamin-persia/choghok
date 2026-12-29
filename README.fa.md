@@ -5,9 +5,9 @@
 <p align="center">
   <a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.4/Choghok-1.4.4.apk"><img width="150" height="35" alt="دانلود اندروید" src="https://choghok.fun/android.svg"></a>
   &nbsp;
-  <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.4/Choghok-Setup-x64.exe"><img width="150" height="35" alt="دانلود نصاب ویندوز" src="https://choghok.fun/windows.svg"></a>
+  <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.5/Choghok-Setup-x64.exe"><img width="150" height="35" alt="دانلود نصاب ویندوز" src="https://choghok.fun/windows.svg"></a>
 </p>
-<p align="center"><a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.4/Choghok-Portable-x64.zip">ویندوز پرتابل</a> · <a href="https://github.com/ohmydevops/choghok/releases">همهٔ نسخه‌ها</a></p>
+<p align="center"><a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.5/Choghok-Portable-x64.zip">ویندوز پرتابل</a> · <a href="https://github.com/ohmydevops/choghok/releases">همه نسخه‌ها</a></p>
 
 <h3 align="center">چُغُک در ویندوز و اندروید</h3>
 
@@ -16,7 +16,7 @@
   <a href="docs/android-fa.png"><img src="docs/android-fa.png" width="23.35%" alt="ضبط و تایپ شناور در اندروید"></a>
 </p>
 
-<p align="center"><a href="https://choghok.fun/fa.html#preview">مشاهدهٔ گالری</a></p>
+<p align="center"><a href="https://choghok.fun/fa.html#preview">مشاهده گالری</a></p>
 
 <details dir="rtl">
 <summary>اسکرین‌شات‌های بیشتر</summary>
@@ -32,7 +32,7 @@
 </p>
 
 <p align="center" dir="ltr">
-  <a href="docs/files-fa.png"><img src="docs/files-fa.png" width="72%" alt="ذخیرهٔ PDF در ویندوز"></a>
+  <a href="docs/files-fa.png"><img src="docs/files-fa.png" width="72%" alt="ذخیره PDF در ویندوز"></a>
   <a href="docs/android/guide-typing-fa.png"><img src="docs/android/guide-typing-fa.png" width="23.35%" alt="راهنمای تایپ شناور در اندروید"></a>
 </p>
 
@@ -43,17 +43,17 @@
 
 فارسی همراه برنامه است. زبان‌های دیگر را یک‌بار دانلود کن.
 
-وقتی آنلاین باشی، چغک موقع باز شدن [نسخهٔ جدید](https://choghok.fun/updates.json) رو بررسی می‌کنه. در اندروید برای دریافتش «دانلود» رو بزن یا «بعداً» رو انتخاب کن. ویندوز خودش به‌روزرسانی رو دانلود می‌کنه و موقع خروج نصب می‌کنه.
+وقتی آنلاین باشی، چغک موقع باز شدن [نسخه جدید](https://choghok.fun/updates.json) رو بررسی می‌کنه. در اندروید برای دریافتش «دانلود» رو بزن یا «بعداً» رو انتخاب کن. ویندوز هر ۳۰ دقیقه هم بررسی می‌کنه. قبل از انتخاب «دانلود» متن رو ذخیره کن. تا پایان دانلود نمی‌تونی کار دیگه‌ای در چغک انجام بدی. بعد از بررسی فایل، «خروج و نصب» رو بزن.
 
-برای جلسه یا مصاحبهٔ مهم، فایل صوتی یا ویدیویی اصلی را انتخاب کن. چغک هر بخش از گفتار را کامل بررسی می‌کند و نتیجه ممکن است از زیرنویس زنده دقیق‌تر باشد.
+برای جلسه یا مصاحبه مهم، فایل صوتی یا ویدیویی اصلی را انتخاب کن. چغک هر بخش از گفتار را کامل بررسی می‌کند و نتیجه ممکن است از زیرنویس زنده دقیق‌تر باشد.
 
 - **ضبط و فایل** — زبان گفتار را انتخاب کن. «شروع ضبط»، «فایل صوتی» یا «ویدیو» را بزن. در ویندوز زیر متن روی Word یا PDF بزن. در اندروید «ذخیره» را بزن و فرمت را انتخاب کن.
-- **زیرنویس زنده (اندروید ۱۰ به بالا)** — «صدای گوشی» را بزن، مجوزها را تأیید کن و ویدیو را پخش کن. بعضی برنامه‌ها اجازهٔ ضبط صدا نمی‌دهند.
-- **تایپ شناور (اندروید ۱۳ به بالا)** — «تایپ شناور» را بزن، «تایپ صوتی چغک» را در دسترس‌پذیری روشن کن و اجازهٔ میکروفون بده. در برنامهٔ دیگر روی کادر متن و بعد روی لوگوی چغک بزن. حرف بزن و با دکمهٔ قرمز تمام کن.
+- **زیرنویس زنده (اندروید ۱۰ به بالا)** — «صدای گوشی» را بزن، مجوزها را تأیید کن و ویدیو را پخش کن. بعضی برنامه‌ها اجازه ضبط صدا نمی‌دهند.
+- **تایپ شناور (اندروید ۱۳ به بالا)** — «تایپ شناور» را بزن، «تایپ صوتی چغک» را در دسترس‌پذیری روشن کن و اجازه میکروفون بده. در برنامه دیگر روی کادر متن و بعد روی لوگوی چغک بزن. حرف بزن و با دکمه قرمز تمام کن.
 
 **ویندوز** — با `Ctrl+Alt+Space` ضبط شناور را شروع یا متوقف کن و با `Ctrl+Alt+V` متن را در کادر فعال بچسبان.
 
-اندروید ۹ به بالا و ویندوز ۱۰ یا ۱۱ نسخهٔ ۶۴ بیتی. فایل‌های ویندوز امضای دیجیتال ندارند.
+اندروید ۹ به بالا و ویندوز ۱۰ یا ۱۱ نسخه ۶۴ بیتی. فایل‌های ویندوز امضای دیجیتال ندارند.
 
 </details>
 

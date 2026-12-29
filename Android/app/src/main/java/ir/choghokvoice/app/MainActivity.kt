@@ -168,7 +168,7 @@ class MainActivity : Activity() {
         }
         @JavascriptInterface fun typeSpeech(english:Boolean,code:String,model:String)=runOnUiThread{
             if(!typingSupported() || FloatingService.active || recording || code !in store.codes || !store.installed(model)){
-                js("statusText(t('ابتدا ضبط یا پنجرهٔ شناور قبلی را ببندید','Close the current recording or floating window first'))")
+                js("statusText(t('ابتدا ضبط یا پنجره شناور قبلی را ببندید','Close the current recording or floating window first'))")
             }else{
                 floating=Intent(this@MainActivity,FloatingService::class.java).putExtra("typing",true)
                     .putExtra("english",english).putExtra("code",code).putExtra("model",model)

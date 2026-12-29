@@ -5,9 +5,9 @@
 <p align="center">
   <a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.4/Choghok-1.4.4.apk"><img width="150" height="35" alt="Download Android APK" src="https://choghok.fun/android.svg"></a>
   &nbsp;
-  <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.4/Choghok-Setup-x64.exe"><img width="150" height="35" alt="Download Windows installer" src="https://choghok.fun/windows.svg"></a>
+  <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.5/Choghok-Setup-x64.exe"><img width="150" height="35" alt="Download Windows installer" src="https://choghok.fun/windows.svg"></a>
 </p>
-<p align="center"><a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.4/Choghok-Portable-x64.zip">Portable Windows ZIP</a> · <a href="https://github.com/ohmydevops/choghok/releases">All releases</a></p>
+<p align="center"><a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.5/Choghok-Portable-x64.zip">Portable Windows ZIP</a> · <a href="https://github.com/ohmydevops/choghok/releases">All releases</a></p>
 
 <h3 align="center">Choghok on Windows and Android</h3>
 
@@ -43,7 +43,7 @@
 
 Persian is included. Download other languages once.
 
-When online, Choghok checks [choghok.fun](https://choghok.fun/updates.json) for updates at launch. On Android, choose **Download** or **Later**. Windows downloads updates in the background and installs them when you exit.
+When online, Choghok checks [choghok.fun](https://choghok.fun/updates.json) for updates at launch. On Android, choose **Download** or **Later**. Windows also checks every 30 minutes. Save your work and choose **Download** to start. Other actions pause during download. Once the file is verified, choose **Exit and install**.
 
 For important meetings or interviews, choose the original audio or video file. Choghok processes each speech segment in context, so the transcript may be more accurate than live captions.
 

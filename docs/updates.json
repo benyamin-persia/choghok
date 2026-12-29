@@ -3,9 +3,9 @@
     "version": "1.4.4"
   },
   "windows": {
-    "version": "1.4.4",
-    "size": 38840039,
-    "sha256": "17ced4814ff40777f8f86066286acdd8a3f6b1ca0837cd26a0922556bdc7a8d3",
-    "signature": "IWOfWjGm4tnjyErs6/dLTezCGJAQGfERsdSjYIPxTFDNmRQ171XFeXMoMoa694Sb2AlhB+eoJaqKLytUD+8oABWQnvQ/H1pYZrEcv2yRFraSuD+94C9+Vm8NtPMuaYGy2TqoA1TOyBHpzViT1L/uJCrK888I5li94xPtptpUk5HL8Eyjma1yqsKNhVdCNndKdNXeAMkc2s8Ntnvs0E9kLRZZ7q+S4LhsgGEBp9LcZDizb7jaJaWIGRfF4b6VMmImPUao5V/0GWPFRamFUI0hSl/FRz1YX4uHf+qJjx04BonOuEsVAgTJTKTqssyuTxuzSAgZjuS7leO+IYhiF0ZiPM1M5AyAjz7Y/xjUvvbJac+e8mP92IgbyxFqvmp9LZT1uC/AlU4b6zLwIQ5VdtOQ/5Mburhi0oyrVD3yq4lrCVym4bOXBdEZ5Vdxm6ujMkFkMgGsSmne7K18wWhkfRar+X3h5wDOC9XJhvMmA/5VFy3vZGY4+bur19l2HnBZmCJy"
+    "version": "1.4.5",
+    "size": 38854617,
+    "sha256": "d27fd73a4118fb8530c1d45057f379a28025c7dd863fc0764ac5c96db10b9a43",
+    "signature": "NyWYg1j3wFM+FmF8tHFYDMXpF8WbD+Ax+kw4NjDVHF7/+y2ydFnMw0bXui/j9GZOa/B1a8cOXRR2MaNJHl8N70TtTTw0++QMJCbbi1Svt3DvBXEiOoQhYSd3UXvSKRLQZDqyNwSIKFaGFuR7lJhYFipk0Yi0MSjZff9hq2AEiqThWMhRDvl1Jtxp+2Pbp1pdZfHXSAPom6xUDgdM6LiM/g+5Ex7g5dBjGA9owj80lDIYDHpYdrpIZd0INBQexI7RzYKUsYAlF5u8lD2NWiKaXrB5J8AhcL9QcZrSOdWKHK2ub4UoYqbx3g1U8hbAJrWFtvAzC9umaX7xeqdFgTunBMgKk7yd66lPmFyUesF6wnDFT4h4FS/nOfh+yFU/ppRvJa1SiNfqnFyj5Tyes6+c6Ujl2jkrAD1rqYO3d66AmoxZ4h9sFX/fCTGkuUIrPi+7P0MlDN5iN7AwVl9/HQb6uVo+Gtgdwd5RZgqTtQqjKTapBfbmOFWtioLKV2ML5HiM"
   }
 }

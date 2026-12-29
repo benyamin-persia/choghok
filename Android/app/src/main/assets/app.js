@@ -46,9 +46,9 @@ function toggleTyping(){
  $('typeTitle').textContent=t('تایپ شناور','Voice typing');
  $('typeSteps').textContent=t('روی کادر پیام بزن تا لوگوی چغک ظاهر بشه.','Tap a message field to see the Choghok logo.');
  $('typeSpeak').textContent=t('روی لوگو بزن و حرف بزن.','Tap the logo and speak.');
- $('typeFinish').textContent=t('برای پایان، دکمهٔ قرمز رو بزن.','Tap the red button to finish.');
+ $('typeFinish').textContent=t('برای پایان، دکمه قرمز رو بزن.','Tap the red button to finish.');
  $('typeResult').textContent=t('سلام، کی می‌رسی؟','Hi, when will you arrive?');
- $('typeSetup').textContent=t('«تایپ صوتی چغک» رو در دسترس‌پذیری روشن کن، برگرد و اجازهٔ میکروفون بده.','Enable Choghok voice typing in Accessibility, return and allow microphone access.');
+ $('typeSetup').textContent=t('«تایپ صوتی چغک» رو در دسترس‌پذیری روشن کن، برگرد و اجازه میکروفون بده.','Enable Choghok voice typing in Accessibility, return and allow microphone access.');
  $('typePrivacy').textContent=t('چغک با این دسترسی، گفتارت رو در کادر فعال تایپ و اصلاح می‌کنه. صدا روی گوشی پردازش می‌شه.','Choghok uses this access to type and revise dictation in the active field. Audio stays on your phone.');
  $('acceptType').textContent=t('موافقم، ادامه','Agree and continue');
  $('cancelType').textContent=t('لغو','Cancel');
@@ -178,7 +178,7 @@ function preferences(){
  $('limitsTitle').textContent=t('چرا بعضی کلمه‌ها اشتباه نوشته می‌شن؟','Why are some words wrong?');
  $('limits').textContent=t('وقتی چند نفر هم‌زمان حرف می‌زنن یا صدای محیط بلنده، چغک ممکنه بعضی کلمه‌ها رو اشتباه بشنوه. اگه توی فایل به چند زبان حرف می‌زنن، زبانی رو انتخاب کن که بیشتر می‌شنوی.','Background noise and overlapping voices can make words hard to catch. If you hear several languages, choose the one spoken most.');
  $('privacyTitle').textContent=t('متنم کجا ذخیره می‌شه؟','Where is my transcript saved?');
- $('privacy').textContent=t('چغک تاریخچه نگه نمی‌داره. برای نگه داشتن متن، «ذخیره» یا «ارسال» رو بزن. تایپ شناور متن رو مستقیم وارد برنامهٔ مقصد می‌کنه و اون برنامه ممکنه متن رو ذخیره کنه.','Choghok keeps no transcript history. Use Save or Share to keep your text. Voice typing writes into another app, which may save what you dictate.');
+ $('privacy').textContent=t('چغک تاریخچه نگه نمی‌داره. برای نگه داشتن متن، «ذخیره» یا «ارسال» رو بزن. تایپ شناور متن رو مستقیم وارد برنامه مقصد می‌کنه و اون برنامه ممکنه متن رو ذخیره کنه.','Choghok keeps no transcript history. Use Save or Share to keep your text. Voice typing writes into another app, which may save what you dictate.');
  $('recordTitle').textContent=t('اگه از برنامه خارج بشم چی می‌شه؟','Can I switch apps?');
  $('recordHelp').textContent=t('ضبط معمولی با خروج از چغک متوقف می‌شه. برای زیرنویس از «صدای گوشی» و برای نوشتن پیام از «تایپ شناور» استفاده کن. موقع تایپ، عوض کردن کادر ضبط رو متوقف می‌کنه.','Regular recording stops when you leave Choghok. Use Device audio for captions or Voice typing to dictate a message. Switching fields stops dictation.');
  $('aboutTitle').textContent=t('درباره چغک','About Choghok');
@@ -204,11 +204,11 @@ function openAccess(){
   ['blue','M14 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM4 8l8 1 8-1m-8 1v5m-5 7 5-7 5 7',
    t('دسترس‌پذیری','Accessibility'),t('تایپ شناور حرف‌هات رو در کادر فعال می‌نویسه. توی کادر رمز کار نمی‌کنه.','Voice typing writes in the active field. Password fields are excluded.')],
   ['purple','M3 12h3l2-6 4 13 4-15 2 8h3',
-   t('سرویس پیش‌زمینه','Foreground service'),t('برای ادامهٔ تایپ و زیرنویس در برنامه‌های دیگه.','Keeps floating tools running in other apps.')],
+   t('سرویس پیش‌زمینه','Foreground service'),t('برای ادامه تایپ و زیرنویس در برنامه‌های دیگه.','Keeps floating tools running in other apps.')],
   ['teal','M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM13 3v6h6M9 13h6M9 17h4',
    t('انتخاب فایل','File access'),t('فقط فایلی رو باز می‌کنه که خودت انتخاب کنی.','Only the file you choose is opened.')],
   ['blue','M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01',
-   t('اینترنت و وضعیت اتصال','Network access'),t('برای بررسی نسخهٔ جدید و دانلود زبان‌ها.','Checks for updates and downloads languages.')]
+   t('اینترنت و وضعیت اتصال','Network access'),t('برای بررسی نسخه جدید و دانلود زبان‌ها.','Checks for updates and downloads languages.')]
  ];
  $('accessList').replaceChildren(...items.map(([color,path,name,reason])=>{
   const li=document.createElement('li');
@@ -320,7 +320,7 @@ render();if(test)App.fixture();
 window.offerUpdate = version => {
  if(test || busy || loading || out.value || document.hidden || document.querySelector('dialog[open]'))return;
  $('updateTitle').textContent=t('چغک '+version+' آماده‌ست','Choghok '+version+' is available');
- $('updateInfo').textContent=t('نسخهٔ جدید رو از گیت‌هاب دانلود می‌کنی؟','Download the new version from GitHub?');
+ $('updateInfo').textContent=t('نسخه جدید رو از گیت‌هاب دانلود می‌کنی؟','Download the new version from GitHub?');
  $('updateDownload').textContent=t('دانلود','Download');
  $('updateLater').textContent=t('بعداً','Later');
  $('update').showModal();
