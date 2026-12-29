@@ -56,8 +56,20 @@ function printText(value){
  }
  document.body.append(paper);
 }
+let readyVersion='';
+function updateNotice(){
+ if(!readyVersion)return;
+ $('updateNotice').hidden=false;
+ $('updateMessage').textContent=t('نسخهٔ '+readyVersion+' دانلود شد و آمادهٔ نصبه.','Version '+readyVersion+' downloaded and ready to install.');
+ $('installUpdate').textContent=t('خروج و نصب آپدیت','Exit and install update');
+ $('installUpdate').disabled=busy||loading;
+}
 host.addEventListener('message',({data:[cmd,a,b,key,failed]})=>{
  switch(cmd){
+ case 'updateReady':readyVersion=a;updateNotice();break;
+ case 'closePanelFirst':
+  $('updateMessage').textContent=t('برای نصب آپدیت، اول پنجرهٔ شناور رو ببند.','Close the floating window first to install the update.');
+  break;
  case 'preferences':
   $('startup').checked=a;
   $('startup').disabled=!key;

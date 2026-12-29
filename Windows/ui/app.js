@@ -57,6 +57,7 @@ function counts(){updatePaper();
  $('saveText').disabled=busy||!n; $('share').disabled=$('copy').disabled=!n;
 }
 function controls(){
+ updateNotice();
  out.hidden=busy&&wasLive;
  $('typing').hidden=!out.hidden;
  $('floatOptions').hidden=busy;
@@ -169,10 +170,8 @@ function preferences(){
  $('interface').disabled=busy;
 }
 function windowHintText(){
- $('windowHint').hidden=!$('startup').checked && $('closing').value!=='tray';
- $('windowHint').textContent=$('closing').value==='tray'
-   ?t('ضبط ادامه پیدا می‌کنه. برای بستن کامل، روی آیکون کنار ساعت راست‌کلیک کن و «خروج» رو بزن.','Recording continues in the tray. To quit, right-click the tray icon and choose Exit.')
-   :t('با شروع ویندوز، چغک کنار ساعت باز می‌شه و ضبط نمی‌کنه.','At sign-in, Choghok opens in the tray without recording.');
+ $('windowHint').hidden=$('closing').value!=='tray';
+ $('windowHint').textContent=t('برای خروج کامل، روی آیکون چغک کنار ساعت راست‌کلیک کن و «خروج» رو بزن.','To quit, right-click the Choghok tray icon and choose Exit.');
 }
 function openPrefs(){preferences();send('preferences');$('prefs').showModal();$('prefs').querySelector('.prefsBody').scrollTop=0}
 $('startup').onchange=e=>{e.target.disabled=true;send('preferences','startup',e.target.checked)};
@@ -255,6 +254,7 @@ function transfer(state,value){
  };
  const previous=loading;
  loading=['checking','transfer','busy'].includes(state);
+ updateNotice();
  $('langStatus').textContent=states[state]??states.network;
  $('downloadBar').hidden=state!=='transfer';$('downloadBar').value=value;
  $('abort').hidden=!loading;
@@ -270,6 +270,8 @@ $('importBtn').onclick=()=>{transfer('checking',0);App.importModel(packFor(targe
 const preferred=App.setting('speech');
 selectLanguage(Object.hasOwn(packs,preferred)&&Models.installed(packFor(preferred))?preferred:'fa');
 render();if(test)App.fixture();
+// A cached package can be ready before the WebView starts listening.
+send('updateStatus');
 
 function openExport(){
  $('exportTitle').textContent=t('ذخیره متن','Save transcript');

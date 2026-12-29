@@ -12,7 +12,11 @@ using System.Windows.Forms;
 partial class Choghok {
     readonly CancellationTokenSource updateStop=new CancellationTokenSource();
     static string updateFolder { get { return Path.Combine(root,".choghok-update"); } }
-    bool updateReady;
+    string readyVersion;
+
+    void NotifyUpdateReady(){
+        if(readyVersion!=null)Send("updateReady",readyVersion);
+    }
 
     async void StartUpdates(){
         if(test!=null || floating)return;
@@ -20,7 +24,8 @@ partial class Choghok {
         try {
             string version=await Task.Run(()=>StageUpdate(token),token);
             if(version==null || token.IsCancellationRequested || IsDisposed)return;
-            updateReady=true;
+            readyVersion=version;
+            NotifyUpdateReady();
             if(tray!=null)tray.ShowBalloonTip(5000,"Choghok "+version,
                 "نصب خودکار هنگام خروج از برنامه\nUpdates automatically when you exit.",ToolTipIcon.Info);
         }catch(Exception){ /* Optional updates must never interrupt offline work. */ }
@@ -92,7 +97,7 @@ partial class Choghok {
     }
     void FinishUpdates(CloseReason reason){
         updateStop.Cancel();
-        if(!updateReady || reason!=CloseReason.UserClosing)return;
+        if(readyVersion==null || reason!=CloseReason.UserClosing)return;
         try{
             var file=Path.Combine(updateFolder,"Apply.exe");
             File.Copy(Path.Combine(root,"Choghok.Update.exe"),file,true);

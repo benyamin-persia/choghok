@@ -12,7 +12,29 @@ using System.Windows.Forms;
 
 sealed class Setup : Form {
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+    [DllImport("gdi32.dll")] static extern IntPtr AddFontMemResourceEx(IntPtr data,uint size,IntPtr reserved,out uint count);
     static readonly Assembly self=typeof(Setup).Assembly;
+    // Keep the font private to the installer. WinForms uses both GDI and GDI+.
+    static readonly System.Drawing.Text.PrivateFontCollection fonts=new System.Drawing.Text.PrivateFontCollection();
+    static readonly FontFamily persian=LoadPersianFont();
+    static FontFamily LoadPersianFont(){
+        using(var stream=self.GetManifestResourceStream("vazir")){
+            if(stream!=null){
+                var bytes=new BinaryReader(stream).ReadBytes((int)stream.Length);
+                // GDI+ needs the backing memory for the lifetime of the process.
+                var data=Marshal.AllocHGlobal(bytes.Length);
+                Marshal.Copy(bytes,0,data,bytes.Length);
+                uint count;
+                if(AddFontMemResourceEx(data,(uint)bytes.Length,IntPtr.Zero,out count)!=IntPtr.Zero){
+                    fonts.AddMemoryFont(data,bytes.Length);
+                    foreach(var family in fonts.Families)if(family.Name=="Vazirmatn")return family;
+                }
+            }
+        }
+        return new FontFamily("Tahoma");
+    }
+    readonly Font faBody=new Font(persian,12),faTitle=new Font(persian,17,FontStyle.Bold),faButton=new Font(persian,12,FontStyle.Bold);
+    readonly Font enTitle=new Font("Segoe UI",15,FontStyle.Bold),enButton=new Font("Segoe UI",10,FontStyle.Bold);
     readonly string folder;
     readonly bool updating;
     bool fa=CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="fa";
@@ -59,13 +81,13 @@ sealed class Setup : Form {
         language.FlatAppearance.BorderColor=Color.FromArgb(75,124,149);
         language.Click+=(s,e)=>{fa=!fa;Localize();};
         Controls.AddRange(new Control[]{heading,description,location,desktop,launch,status,progress,install,cancel});
-        heading.Font=new Font(Font.FontFamily,15,FontStyle.Bold);
+        heading.TextAlign=description.TextAlign=ContentAlignment.MiddleLeft;
         heading.SetBounds(28,114,440,38);
         description.SetBounds(28,154,440,28);
         description.ForeColor=slate;
         location.SetBounds(28,188,440,38);
         location.BackColor=Color.FromArgb(241,246,252);
-        location.Font=new Font("Segoe UI",9);
+        location.Font=new Font("Segoe UI",10);
         location.Text=folder;
         location.AutoEllipsis=true;
         location.Padding=new Padding(10,0,10,0);
@@ -79,7 +101,6 @@ sealed class Setup : Form {
         progress.Visible=status.Visible=false;
         Style(cancel,Color.FromArgb(236,242,249),navy);
         Style(install,blue,Color.White);
-        install.Font=new Font(Font,FontStyle.Bold);
         install.Click+=Install;
         cancel.Click+=(s,e)=>Close();
         AcceptButton=install;
@@ -113,12 +134,22 @@ sealed class Setup : Form {
     void Localize(){
         Text=T("نصب چغک","Choghok Setup");
         language.Text=T("English","فارسی");
+        heading.UseCompatibleTextRendering=description.UseCompatibleTextRendering=status.UseCompatibleTextRendering=fa;
+        desktop.UseCompatibleTextRendering=launch.UseCompatibleTextRendering=fa;
+        install.UseCompatibleTextRendering=cancel.UseCompatibleTextRendering=fa;
+        language.UseCompatibleTextRendering=!fa;
+        language.Font=fa?Font:faBody;
+        heading.Font=fa?faTitle:enTitle;
+        install.Font=fa?faButton:enButton;
+        cancel.Font=fa?faBody:Font;
+        foreach(Control c in new Control[]{description,desktop,launch,status})
+            c.Font=fa?faBody:Font;
         foreach(Control c in new Control[]{heading,description,desktop,launch,status})
             c.RightToLeft=fa?RightToLeft.Yes:RightToLeft.No;
         heading.Text=updating?T("به‌روزرسانی چغک","Update Choghok"):T("نصب چغک","Install Choghok");
-        description.Text=T("نصب برای حساب شما و افزودن میانبر به منوی شروع","Installs for your account and adds a Start menu shortcut.");
-        desktop.Text=T("ایجاد میانبر روی دسکتاپ","Create a desktop shortcut");
-        launch.Text=T("اجرای چغک بعد از نصب","Open Choghok after installation");
+        description.Text=T("چغک به منوی شروع ویندوز اضافه می‌شود.","Installs for your account and adds a Start menu shortcut.");
+        desktop.Text=T("روی دسکتاپ میانبر بساز","Create a desktop shortcut");
+        launch.Text=T("بعد از نصب، چغک را باز کن","Open Choghok after installation");
         cancel.Text=T("انصراف","Cancel");
         install.Text=updating?T("به‌روزرسانی","Update"):T("نصب چغک","Install Choghok");
         int w=ClientSize.Width;

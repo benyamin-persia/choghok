@@ -234,6 +234,13 @@ partial class Choghok:Form {
       try{
         var a=json.Deserialize<string[]>(e.WebMessageAsJson);
         switch(a[0]){
+        case "updateStatus":NotifyUpdateReady();break;
+        case "installUpdate":
+            if(!floating && readyVersion!=null && audio==null && download==null){
+                if(panel!=null)Send("closePanelFirst");
+                else ExitApp();
+            }
+            break;
         case "appearance":
             if(!floating && test==null){
                 var style=(a[1]=="true"?"en":"fa")+(a[2]=="true"?"-dark":"-light");
