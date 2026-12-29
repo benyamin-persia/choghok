@@ -14,6 +14,8 @@ class Layout {
     var flags=BindingFlags.NonPublic|BindingFlags.Static;
     var path=Path.GetFullPath("LayoutData");
     type.GetField("data",flags).SetValue(null,path);
+    var models=Directory.CreateDirectory(Path.Combine(path,"models"));
+    type.GetField("models",flags).SetValue(null,models.FullName);
     var main=(Form)Activator.CreateInstance(type,BindingFlags.Instance|BindingFlags.NonPublic,null,new object[]{null},null);
     type.GetField("main",flags).SetValue(null,main);
     main.Shown+=async(o,e)=>{

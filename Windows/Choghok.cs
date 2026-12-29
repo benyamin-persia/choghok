@@ -155,7 +155,7 @@ partial class Choghok:Form {
             Resize+=(o,e)=>{if(WindowState==FormWindowState.Minimized)Hide();};
             StartUpdates();
         }
-        var config=new {catalog,installed=packs.Keys.Where(Installed).ToArray(),hot,paste,englishTest,testing=test!=null};
+        var config=new {version=typeof(Choghok).Assembly.GetName().Version.ToString(3),catalog,installed=packs.Keys.Where(Installed).ToArray(),hot,paste,englishTest,testing=test!=null};
         await web.AddScriptToExecuteOnDocumentCreatedAsync("window.desktop="+json.Serialize(config));
         web.Navigate("https://choghok.local/"+(floating?"panel.html?"+query:"index.html"));
       }catch(Exception ex){Error(ex);ExitApp();}

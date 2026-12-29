@@ -163,7 +163,8 @@ function preferences(){
  $('recordTitle').textContent=t('اگه از برنامه خارج بشم چی می‌شه؟','Can I switch apps?');
  $('recordHelp').textContent=t('ضبط در پس‌زمینه ادامه دارد. با کوچک کردن پنجره، چُغُک کنار ساعت می‌ماند. برای درج متن، کادر مقصد را فعال کن و Ctrl+Alt+V بزن. متن جای محتوای کلیپ‌بورد را می‌گیرد.','Minimize to the tray to keep recording. Focus a text field and press Ctrl+Alt+V to insert the transcript, replacing your clipboard.');
  $('aboutTitle').textContent=t('درباره چُغُک','About Choghok');
- $('about').textContent=t('چُغُک ۱٫۴','Choghok 1.4')+'\nTinyASR · GPL-3.0-or-later\nVazirmatn · OFL 1.1\ngithub.com/ohmydevops/choghok';
+ const version=desktop.version;
+ $('about').textContent=t('چُغُک '+version.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]).replaceAll('.','٫'),'Choghok '+version)+'\nTinyASR · GPL-3.0-or-later\nVazirmatn · OFL 1.1\ngithub.com/ohmydevops/choghok';
  $('done').textContent=t('انجام شد','Done');
  $('interface').disabled=busy;
 }

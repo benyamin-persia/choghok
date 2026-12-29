@@ -2,7 +2,13 @@
 
 [فارسی](CHANGELOG.fa.md)
 
-<details open><summary>Version 1.4.3</summary>
+<details open><summary>Version 1.4.4</summary>
+
+- Reduced the corner radius of the recorder, transcript panel, buttons and help sheets.
+
+</details>
+
+<details><summary>Version 1.4.3</summary>
 
 - At launch, Choghok checks choghok.fun for stable Android releases in the background. Choose **Download** to open the new APK in your browser or **Later** to dismiss. Installed languages work offline.
 - **Settings & help** explains Android permissions and links to the source code for the installed release.
