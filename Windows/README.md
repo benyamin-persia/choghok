@@ -29,3 +29,9 @@ Run ./build.ps1 in PowerShell 7 on Windows x64. Run ./package.ps1 to create and 
 Run dist\Choghok.exe --test "C:\path\sample.wav" on a nonprivate Persian fixture. Test mode writes logs, a screenshot, a Word file and a PDF in TestData beside the executable. It transcribes the fixture twice, then feeds it through the live caption pipeline. It does not capture device audio. For English, place the matching en-ru-uk.tzf.pack under TestData\models and append en to the command. Use only test fixtures.
 
 The Windows host uses C# and WebView2, NAudio and Windows Media Foundation. The UI, Persian model, language manifest, VAD and WebAssembly are local copies of the Choghok Android assets. See LICENSE and ui/licenses for notices. The Windows binaries are unsigned.
+
+## GitHub Actions
+
+[Windows build](https://github.com/ohmydevops/choghok/actions/workflows/windows.yml) runs when Windows sources change on main, on manual dispatch, and on Windows version tags. Open a successful run and download **Choghok-Windows-x64** from Artifacts. It contains the installer, portable archive and checksums.
+
+To prepare a release, push a tag such as `windows-v1.2.1` from the reviewed commit. The owner’s tag creates a draft for review. Existing releases stay unchanged. Verify the files, update the root download links and publish the draft. Android uses its own tags.
