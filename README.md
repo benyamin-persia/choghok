@@ -5,9 +5,9 @@
 <p align="center">
   <a href="https://github.com/ohmydevops/choghok/releases/download/v1.3/Choghok-1.3.apk"><img width="150" height="35" alt="Download Android APK" src="https://choghok.fun/android.svg"></a>
   &nbsp;
-  <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.3.1/Choghok-Setup-x64.exe"><img width="150" height="35" alt="Download Windows installer" src="https://choghok.fun/windows.svg"></a>
+  <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.3.2/Choghok-Setup-x64.exe"><img width="150" height="35" alt="Download Windows installer" src="https://choghok.fun/windows.svg"></a>
 </p>
-<p align="center"><a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.3.1/Choghok-Portable-x64.zip">Portable Windows ZIP</a> · <a href="https://github.com/ohmydevops/choghok/releases">All releases</a></p>
+<p align="center"><a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.3.2/Choghok-Portable-x64.zip">Portable Windows ZIP</a> · <a href="https://github.com/ohmydevops/choghok/releases">All releases</a></p>
 
 <table align="center">
   <tr><td align="center"><a href="https://choghok.fun/sample-en.png"><img alt="Transcribed recording on Windows" src="https://choghok.fun/sample-en.png" width="73%"></a> <a href="https://choghok.fun/android-app.png?v=1.3"><img alt="Recording, captions and voice typing on Android" src="https://choghok.fun/android-app.png?v=1.3" width="23.7%"></a></td></tr>
