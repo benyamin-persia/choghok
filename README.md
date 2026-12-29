@@ -1,47 +1,32 @@
-<h1 align="center">Choghok</h1>
-<p align="center">Offline speech to text for Android and Windows</p>
+<h1 align="center"><img src="docs/bird.svg" width="38" height="38" alt=""> Choghok</h1>
+<p align="center">Transcribe a lecture or follow a video with live captions.<br>Choghok turns speech into text offline in 73 languages, right on your device.</p>
+<p align="center"><strong><a href="https://ohmydevops.github.io/choghok/webapp/">Web App · Try speech to text in your browser</a></strong> · <a href="https://ohmydevops.github.io/choghok/">Website</a> · <a href="README.fa.md">فارسی</a></p>
 
 <p align="center">
   <a href="https://github.com/ohmydevops/choghok/releases/download/v1.2/Choghok-1.2.apk"><img width="150" height="35" alt="Download Android APK" src="docs/android.svg"></a>
   &nbsp;
-  <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.2.0/Choghok-Setup-x64.exe"><img width="150" height="35" alt="Download Windows x64 installer" src="docs/windows.svg"></a>
+  <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.2.0/Choghok-Setup-x64.exe"><img width="150" height="35" alt="Download Windows installer" src="docs/windows.svg"></a>
 </p>
+<p align="center"><a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.2.0/Choghok-Portable-x64.zip">Portable Windows ZIP</a> · <a href="https://github.com/ohmydevops/choghok/releases">All releases</a></p>
 
-<p align="center">
-  <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.2.0/Choghok-Portable-x64.zip">Portable Windows ZIP</a>
-  · <a href="https://github.com/ohmydevops/choghok/releases">Releases and checksums</a>
-</p>
-
-<p align="center"><img src="Android/docs/choghok.svg" width="100%" alt="You speak. Choghok writes. 73 speech languages."></p>
-
-Record a voice note, transcribe a meeting or follow a video with live captions. Copy the text or save a PDF or Word document. Audio is processed locally. Persian is included. Download each additional language once. Choghok keeps no transcript history, so save your text before closing.
-
-| Platform | Download | Source and build instructions |
-| --- | --- | --- |
-| Android 9+ | [APK · 1.2 · 44 MiB](https://github.com/ohmydevops/choghok/releases/download/v1.2/Choghok-1.2.apk) | [Android](Android/) |
-| Windows 10/11 x64 | [Setup · 1.2.0 · 39 MiB](https://github.com/ohmydevops/choghok/releases/download/windows-v1.2.0/Choghok-Setup-x64.exe) · [Portable ZIP](https://github.com/ohmydevops/choghok/releases/download/windows-v1.2.0/Choghok-Portable-x64.zip) | [Windows](Windows/) |
-
-## Windows
-
-Drag files into the window or use **Live captions** to transcribe the default playback device. Press **Ctrl + Alt + Space** to start or stop floating dictation. **Ctrl + Alt + V** inserts the transcript into the focused text field and replaces the clipboard.
-
-Windows builds are unsigned. They require WebView2, .NET Framework 4.8 and Media Foundation. Extract the complete portable ZIP to a writable folder before running Choghok.exe.
-
-<img src="docs/windows-light.png" width="100%" alt="Persian interface with recording, file import and floating controls">
+<p align="center"><img alt="Transcribed recording on Windows" src="docs/sample-en.png" width="74%"> <img alt="Voice recorder on Android" src="docs/android-app.png" width="24%"></p>
 
 <details>
-<summary>Windows in dark mode</summary>
-<img src="docs/windows-dark.png" width="100%" alt="English interface in dark mode">
+<summary>More screenshots</summary>
+
+<img src="docs/windows-dark.png" width="74%" alt="Windows"> <img src="Android/docs/settings.png" width="24%" alt="Android settings">
+<img src="docs/options.png" width="74%" alt="Caption preview"> <img src="Android/docs/lang.png" width="24%" alt="Android">
+<img src="docs/files.png" width="74%" alt="Export">
+
 </details>
 
-## Android
+<details>
+<summary>Getting started</summary>
 
-Choose a speech language, then record or open a file. Floating captions for device audio require Android 10+ and permission to capture eligible playback.
+Persian is built in. Download other languages once. Select a language, then record or open a file. Before closing, copy your text or export to Word or PDF.
 
-<p align="center">
-  <img width="30%" src="Android/docs/1.2/home.png" alt="Persian home screen">
-  <img width="30%" src="Android/docs/1.2/video.png" alt="Live video captions">
-  <img width="30%" src="Android/docs/1.2/chat.png" alt="Floating dictation">
-</p>
+Android 9+ · Windows 10/11 x64. Windows downloads are unsigned.
 
-[Android guide](Android/docs/1.2/guide.png) · [TinyASR](https://github.com/dkaraush/tinyasr) · [License](LICENSE)
+</details>
+
+[Android](Android/README.md) · [Windows](Windows/README.md) · [TinyASR](https://github.com/dkaraush/tinyasr) · [GPL-3.0](LICENSE)
