@@ -264,3 +264,77 @@ if(!reduce.matches && 'IntersectionObserver' in window && Element.prototype.anim
  },{threshold:0});
  document.querySelectorAll('.gallery .signal,.gallery h2,.pair,.more-views,.help h3,.help details').forEach(el=>entrance.observe(el));
 }
+
+// Keep the links usable without scripting and for opening the original in a new tab.
+function setupGallery(){
+ const links=[...document.querySelectorAll('.gallery :is(.pair,.extras) a')];
+ if(!links.length || !window.HTMLDialogElement)return;
+ const [close,prev,next,zoom,fit,loading,error,original]=({
+  fa:['بستن','قبلی','بعدی','بزرگ‌نمایی','اندازهٔ پنجره','در حال بارگذاری تصویر…','تصویر بارگذاری نشد.','باز کردن فایل اصلی'],
+  ar:['إغلاق','السابق','التالي','تكبير','ملاءمة الشاشة','جارٍ تحميل الصورة…','تعذر تحميل الصورة.','فتح الصورة الأصلية'],
+  ru:['Закрыть','Назад','Далее','Увеличить','По размеру окна','Загрузка…','Не удалось загрузить изображение.','Открыть оригинал'],
+  tr:['Kapat','Önceki','Sonraki','Yakınlaştır','Ekrana sığdır','Görsel yükleniyor…','Görsel yüklenemedi.','Orijinali aç']
+ })[document.documentElement.lang]||['Close','Previous','Next','Zoom in','Fit to window','Loading image…','Image failed to load.','Open original'];
+ const viewer=document.createElement('dialog');
+ viewer.id='viewer';
+ viewer.setAttribute('aria-labelledby','imageTitle');
+ viewer.innerHTML='<div class="viewerTools"><strong id="imageTitle" aria-live="polite"></strong><button class="magnify"></button><button class="dismiss" autofocus>×</button></div>'+
+  '<div class="imageStage"></div><div class="viewerNav"><button>‹</button><bdi dir="ltr"></bdi><button>›</button></div>';
+ document.body.append(viewer);
+ const stage=viewer.querySelector('.imageStage');
+ const [scale,exit,back,forward]=viewer.querySelectorAll('button');
+ for(const [button,label] of [[exit,close],[back,prev],[forward,next]]) {
+  button.title=label;
+  button.setAttribute('aria-label',label);
+ }
+ let index;
+ function resize(large){
+  stage.classList.toggle('large',large);
+  scale.textContent=large?'−':'+';
+  scale.title=large?fit:zoom;
+  scale.setAttribute('aria-label',scale.title);
+  stage.scrollTo(0,0);
+ }
+ function show(i){
+  index=(i+links.length)%links.length;
+  const link=links[index],img=new Image(),status=document.createElement('div');
+  img.alt=link.querySelector('img').alt;
+  $('imageTitle').textContent=img.alt;
+  viewer.querySelector('bdi').textContent=(index+1)+' / '+links.length;
+  status.setAttribute('role','status');
+  status.textContent=loading;
+  stage.replaceChildren(status);
+  resize(false);
+  scale.disabled=true;
+  if(!viewer.open)viewer.showModal();
+  img.onload=()=>{
+   if(!stage.contains(status))return;
+   stage.replaceChildren(img);
+   scale.disabled=false;
+  };
+  img.onerror=()=>{
+   const file=document.createElement('a');
+   file.href=link.href;file.textContent=original;
+   status.replaceChildren(error+' ',file);
+  };
+  img.onclick=scale.onclick=()=>resize(!stage.classList.contains('large'));
+  img.src=link.href;
+ }
+ links.forEach((link,i)=>{
+  link.setAttribute('aria-haspopup','dialog');
+  link.addEventListener('click',e=>{
+   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+   e.preventDefault();show(i);
+  });
+ });
+ exit.onclick=()=>viewer.close();
+ viewer.onclick=e=>{if(e.target===viewer||e.target===stage)viewer.close()};
+ back.onclick=()=>show(index-1);
+ forward.onclick=()=>show(index+1);
+ viewer.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key)||stage.classList.contains('large'))return;
+  e.preventDefault();show(index+(e.key==='ArrowLeft'?-1:1));
+ };
+ viewer.onclose=()=>stage.replaceChildren();
+}
+setupGallery();
