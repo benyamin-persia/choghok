@@ -7,7 +7,7 @@
 <p align="center">Android 9+ · 42.1 MiB · <a href="https://github.com/ohmydevops/choghok/releases/latest">Release notes</a></p>
 
 <details>
-<summary>View Android screenshots</summary>
+<summary>View Android screenshots from 1.0</summary>
 
 <p align="center">
   <img width="30%" src="docs/en.png" alt="Record speech or open an audio or video file">
@@ -19,8 +19,21 @@
 
 </details>
 
-**First launch** — Tap **English** at the top to switch from Persian. Choose the spoken language, then record or open a file. Persian comes with the app. Other languages need a one-time download.
+<details>
+<summary>Preview Choghok 1.2</summary>
+
+<p align="center">
+  <img width="30%" src="docs/1.2/home.png" alt="Choghok home screen in Persian">
+  <img width="30%" src="docs/1.2/video.png" alt="Live caption preview over a video">
+  <img width="30%" src="docs/1.2/chat.png" alt="Floating dictation preview in a chat">
+</p>
+
+[Usage guide](docs/1.2/guide.png) · [Save dialog](docs/1.2/save.png) · [Social banner](docs/1.2/twitter.png)
+
+</details>
+
+**First launch** — In 1.0, tap **English** at the top to switch from Persian. In 1.2, open **Settings → App language**. Choose the spoken language, then record or open a file. Persian comes with the app. Other languages need a one-time download.
 
 **Privacy** — Audio stays on your device. Choghok keeps no transcript history, so copy or export your text before closing the app.
 
-[Build & benchmarks](docs/development.md) · [TinyASR](https://github.com/dkaraush/tinyasr) · [GPL-3.0](LICENSE)
+[Changelog](CHANGELOG.md) · [Build & benchmarks](docs/development.md) · [TinyASR](https://github.com/dkaraush/tinyasr) · [GPL-3.0](LICENSE)
