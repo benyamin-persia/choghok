@@ -25,7 +25,7 @@ nav{gap:30px;font-size:14px;font-weight:700}
 .repo{gap:9px;border:1px solid #1c45563d;padding:10px 17px;border-radius:24px;background:#ffffff52}
 nav a:hover,footer a:hover,.zip:hover{color:#00766d}
 .lang{font-size:16px}
-.intro{position:relative;display:flex;align-items:center;min-height:clamp(570px,48vw,764px);padding:4% 0 max(12vw,150px)}
+.intro{position:relative;display:flex;align-items:center;min-height:clamp(570px,48vw,764px);padding:4% 0 clamp(166px,13vw,300px)}
 .copy{position:relative;z-index:1;width:57%}
 .eyebrow{font-size:13px;font-weight:800;gap:9px;color:#087769}
 .eyebrow i{width:9px;height:9px;border-radius:100%;background:#18ad92;box-shadow:0 0 0 5px #2fbd9b20;margin-inline-start:4px}
@@ -45,19 +45,34 @@ h1 em{font-style:normal;color:#047c7a;white-space:nowrap}
 .art{position:absolute;width:55%;right:-10%;top:50%;transform:translateY(-57%);direction:ltr}
 #sing{display:block;width:100%;position:relative;aspect-ratio:640/530}
 #sing>svg,#perch{width:100%;height:100%;display:block;overflow:visible}
-#bird{transform-origin:302px 388px;animation:breathe 3.4s ease-in-out infinite}
-#eye{transform-origin:223px 195px;animation:blink 5s infinite}
-#sing:hover #bird{animation-duration:1.5s}
-#sing svg>g:nth-last-child(-n+2){animation:twinkle 2s infinite alternate}
+.shore{position:absolute;z-index:2;pointer-events:none;bottom:-1px;left:0;width:100%;height:clamp(54px,6.4vw,112px)}
+.ripples path{animation:glint 6s ease-in-out infinite alternate}
+.ripples path:nth-child(2){animation-duration:8s;animation-delay:-5s}
+.ripples path:last-child{animation-delay:-3s}
+#bird{transform-origin:302px 388px;animation:breathe 4.2s ease-in-out infinite}
+#eye{transform-origin:223px 195px;animation:blink 7.3s ease-in-out infinite}
+#tail{transform-origin:398px 327px;animation:flick 5.7s ease-in-out infinite}
+#wing{transform-origin:346px 255px;animation:ruffle 4.2s -.45s ease-in-out infinite}
+#beat{transform-origin:384px 184px;animation:talk 1.8s ease-in-out infinite}
+.sprig use{transform-origin:0 0;animation:sway 4.8s ease-in-out infinite alternate}
+.sprig:nth-child(even) use{animation-duration:3.7s;animation-delay:-2.2s}
+.sprig:nth-child(3n) use{animation-delay:-3.1s}
+#sing svg>g[fill] use{animation:twinkle 2.8s ease-in-out infinite alternate}
+#sing svg>g[fill] use:nth-child(2){animation-delay:-2s}
+#sing svg>g[fill]:last-child use{animation-duration:1.9s}
 .wave{display:flex;position:absolute;top:41%;transform:translateY(-50%);left:0;width:17%;height:15%;align-items:center;justify-content:space-between}
 .wave i{display:block;width:4.5%;height:var(--bar);background:#098684;border-radius:15px;animation:talk 1.15s ease-in-out infinite alternate;animation-delay:var(--delay)}
 #speech{position:absolute;left:4%;top:9%;max-width:46%;background:white;border-radius:18px 18px 2px 18px;padding:12px 18px;font-size:15px;box-shadow:0 6px 22px #19477022;font-weight:700}
-@keyframes talk{0%,100%{transform:scaleY(.32)}40%{transform:scaleY(1)}70%{transform:scaleY(.58)}}
-@keyframes breathe{50%{transform:scale(1.012,.969) rotate(-1.4deg)}}
-@keyframes blink{0%,50%,54%,100%{transform:scaleY(1)}52%{transform:scaleY(.06)}}
-@keyframes drift{to{transform:translateX(60px)}}
-@keyframes twinkle{to{opacity:.42}}
-.gallery{max-width:1000px;padding:72px 0 44px}
+@keyframes talk{0%,100%{transform:scaleY(.44)}28%{transform:scaleY(1)}56%{transform:scaleY(.32)}78%{transform:scaleY(.79)}}
+@keyframes breathe{0%,100%{transform:rotate(.4deg)}42%{transform:rotate(-1.6deg) scale(1.006,.975)}72%{transform:rotate(-.25deg) scaleY(1.008)}}
+@keyframes blink{0%,36%,39%,77%,80%,100%{transform:scaleY(1)}37.5%,78.5%{transform:scaleY(.06)}}
+@keyframes flick{0%,46%,76%,100%{transform:rotate(0)}56%{transform:rotate(-9deg)}64%{transform:rotate(3deg)}}
+@keyframes ruffle{0%,100%{transform:rotate(0)}48%{transform:rotate(-4deg)}}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+@keyframes glint{from{opacity:.34;transform:translateX(-11px)}to{opacity:.86;transform:translateX(12px)}}
+@keyframes drift{to{transform:translateX(76px)}}
+@keyframes twinkle{from{opacity:.25}to{opacity:1}}
+.gallery{max-width:1000px;padding:clamp(24px,3vw,46px) 0 44px}
 h2{text-align:center;font-weight:800;letter-spacing:-.04em;font-size:clamp(24px,3vw,40px);margin-bottom:34px}
 .pair,.extras{display:grid;align-items:center;grid-template-columns:3.08fr 1fr;gap:2%;margin:0 0 40px;direction:ltr}
 .pair img,.extras img{display:block;width:100%;height:auto;border-radius:15px;border:1px solid #153b5220;box-shadow:0 10px 30px #214d6410}
@@ -74,7 +89,7 @@ footer{border-top:1px solid #d6e2ec;padding:24px 0;max-width:1000px;justify-cont
 [dir=rtl] h1{line-height:1.36;margin:10px 0}
 [dir=rtl] .art{right:auto;left:-10%;transform:translateY(-57%) scaleX(-1)}
 [dir=rtl] #speech{direction:rtl;transform:scaleX(-1)}
-[dir=rtl] .world{transform:scaleX(-1)}
+[dir=rtl] .world,[dir=rtl] .shore{transform:scaleX(-1)}
 [dir=rtl] .brand{font-size:28px}
 @media(max-width:950px){
  .wrap{width:90%}.art{width:52%}.get{padding:13px 16px;min-width:146px;font-size:16px}.copy p{font-size:16px}
@@ -88,10 +103,11 @@ footer{border-top:1px solid #d6e2ec;padding:24px 0;max-width:1000px;justify-cont
  .get svg{width:23px}.get small{font-size:10px}.zip{font-size:12px}
  .art,[dir=rtl] .art{position:relative;top:auto;left:auto;right:auto;margin:10px auto -3%;width:min(100%,420px);transform:translateX(12%)}
  [dir=rtl] .art{transform:translateX(-12%) scaleX(-1)}
+ .sky{padding-bottom:42px}.shore{height:46px}
  .hills{width:175%;left:-45%;height:22%}.sun{left:30%;top:auto;bottom:6%;width:62vw;max-width:300px}
  .c1{left:-20%;top:53%}.c2{top:66%;right:-29%}.c3{display:none}
  #speech{left:-7%;font-size:12px;padding:8px 10px}
- .gallery{padding:40px 0 20px}h2{margin-bottom:22px}.pair{margin-bottom:22px}.pair img,.extras img{border-radius:7px}
+ .gallery{padding:26px 0 20px}h2{margin-bottom:22px}.pair{margin-bottom:22px}.pair img,.extras img{border-radius:7px}
  .extras{grid-template-columns:1fr;gap:12px}
 }
 @media(prefers-reduced-motion:reduce){.sky *,.sky *:before,.sky *:after{animation:none!important}html{scroll-behavior:auto}.get{transition:none}}
@@ -124,3 +140,4 @@ footer{border-top:1px solid #d6e2ec;padding:24px 0;max-width:1000px;justify-cont
 }
 @media(max-width:360px){.brand{font-size:17px;gap:4px}.brand img{width:29px;height:29px}nav{gap:8px}}
 [dir=ltr] h1{word-spacing:.08em}html:lang(ru) h1{letter-spacing:-.035em}
+.sky::after{content:"";position:absolute;inset:auto 0 0;height:3px;z-index:3;pointer-events:none;background:#f9fcfd}

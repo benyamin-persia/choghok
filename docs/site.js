@@ -11,7 +11,7 @@ document.addEventListener('keydown', e => {
 });
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 // Keep a static image if the SVG cannot be loaded inline.
-fetch('perch.svg').then(r=>r.text()).then(text=>{
+fetch($('perch').src).then(r=>r.text()).then(text=>{
   const svg=new DOMParser().parseFromString(text,'image/svg+xml').documentElement;
   if(svg.localName==='svg')$('perch').replaceWith(document.importNode(svg,true));
 }).catch(()=>{});
@@ -42,24 +42,30 @@ $('sing').onclick=()=>{
 let seed=49;
 function random(){seed=seed*16807%2147483647;return seed/2147483647}
 function grove(edge,width,y,rise,height,fill,count){
- let d='M'+edge+' 320';
+ const side=Math.sign(width);
+ const tip=edge+width;
+ let d='M'+edge+' 330';
  for(let i=0;i<=count;i++){
    const t=i/count, x=Math.round(edge+width*t);
-   const ground=y-rise*Math.pow(1-t,1.3)+7*Math.sin(9*t);
-   const h=height*(.15+.85*(1-t))*(.22+random()*.9);
+   const ground=y-rise*Math.pow(1-t,1.3)+6*Math.sin(3*Math.PI*t)*(1-t);
+   const h=height*Math.pow(1-t,.74)*(.24+random()*.82);
    const w=h*.24;
    for(const [dx,dy] of [[-1,0],[-.45,.34],[-.78,.26],[-.27,.62],[-.5,.53],[0,1],[.5,.53],[.27,.62],[.78,.26],[.45,.34],[1,0]]){
       d+='L'+Math.round(x+Math.sign(width)*dx*w)+' '+Math.round(ground-h*dy);
    }
  }
  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
- path.setAttribute('d',d+'V320Z');
+ // Ease each wooded point back along the shore, behind the next ridge.
+ const bend=side*Math.min(245,Math.abs(width)*.52);
+ d+='q'+side*15+' 3 '+(-bend*.32)+' 11';
+ d+='Q'+(tip-bend)+' '+(y+24)+' '+(tip-bend*.73)+' 330Z';
+ path.setAttribute('d',d);
  path.setAttribute('fill',fill);
  $('groves').append(path);
 }
 grove(0,430,225,57,70,'#378e93',100);
-grove(1440,-675,225,106,94,'#378e93',135);
+grove(1440,-588,225,106,94,'#378e93',135);
 grove(0,550,275,68,93,'#206879',95);
-grove(1440,-620,265,50,100,'#206879',100);
-grove(0,675,328,47,110,'#113e54',100);
-grove(1440,-740,328,55,115,'#113e54',110);
+grove(1440,-672,270,50,100,'#206879',100);
+grove(0,690,324,52,110,'#113e54',100);
+grove(1440,-744,326,58,115,'#113e54',110);
