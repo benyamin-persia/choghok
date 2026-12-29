@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Live speech to text in your browser | Choghok</title>
 <meta name="description" content="Turn speech and audio files into text in your browser. Try live transcription with Choghok without uploading audio.">
-<meta name="theme-color" content="#cdeeff">
+<meta name="theme-color" content="#081326">
 <link rel="icon" href="../bird.svg">
 <link rel="canonical" href="https://choghok.fun/webapp/">
 <link rel="alternate" hreflang="en" href="https://choghok.fun/webapp/">
@@ -35,10 +35,11 @@
 <meta name="twitter:image" content="https://choghok.fun/share-web-en.png?v=2">
 <meta name="twitter:image:alt" content="Sample transcript in Choghok for Windows">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Choghok Web App","url":"https://choghok.fun/webapp/","inLanguage":"en","description":"Turn speech and audio files into text in your browser. Try live transcription with Choghok without uploading audio.","applicationCategory":"ProductivityApplication","operatingSystem":"Any","browserRequirements":"JavaScript, WebAssembly, Web Audio API","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://github.com/ohmydevops/choghok/blob/main/LICENSE","image":"https://choghok.fun/share-web-en.png?v=2"}</script>
-<link rel="stylesheet" href="app.css?v=2">
+<link rel="stylesheet" href="app.css?v=3">
+<script defer src="../locale.js?v=1"></script>
 <script defer src="messages.js?v=2"></script>
-<script defer src="app.js?v=2"></script>
-<link rel="stylesheet" href="pickers.css?v=2">
+<script defer src="app.js?v=3"></script>
+<link rel="stylesheet" href="pickers.css?v=3">
 <script defer src="pickers.js?v=2"></script>
 </head>
 <body>
@@ -55,7 +56,7 @@
 <main>
 <section>
 <h1 id="title">Live speech to text</h1>
-<p id="privacy">Speak into your microphone to see your words as you talk, or choose an audio file. Your audio stays in this browser.</p>
+<p id="privacy">Use the mic for live text. For important recordings, choose the original audio file. You may get a more accurate transcript. Your audio stays in this browser.</p>
 <noscript>Enable JavaScript to transcribe audio.</noscript>
 <label for="speech" id="label">Spoken language</label>
 <select id="speech" disabled></select>

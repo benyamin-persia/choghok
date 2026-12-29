@@ -14,6 +14,8 @@ Transcribe offline, caption videos or dictate directly into other apps.
 
 Persian is included. Download other languages once. To change the interface, go to **Settings → App language**.
 
+For important meetings or interviews, choose the original audio or video file. Choghok processes each speech segment in context, so the transcript may be more accurate than live captions.
+
 - **Recording and files** — Choose the spoken language. Select **Tap to record**, **Audio file** or **Video**. Use **Save** for PDF or Word.
 - **Live captions (Android 10+)** — Tap **Device audio**, grant the requested permissions and play a video. Some apps block audio capture.
 - **Voice typing (Android 13+)** — Tap **Voice typing**, enable **Choghok voice typing** in Accessibility and allow the microphone. Tap a text field in another app, tap the Choghok logo and speak. Tap the red button to finish.

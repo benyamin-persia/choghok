@@ -155,7 +155,10 @@ function setupSample(){
  controls();
  start();
 }
-setupSample();
+// Don't start audio on the outgoing page while resolving the UI language.
+Promise.resolve(window.choghokLocale?.redirecting).then(leaving => {
+  if (!leaving) setupSample();
+});
 
 // Each shoreline has a fixed seed so the tree line stays put as the screen resizes.
 let seed=49;
@@ -182,9 +185,9 @@ function grove(edge,width,y,rise,height,fill,count){
  path.setAttribute('fill',fill);
  $('groves').append(path);
 }
-grove(0,430,225,57,70,'#378e93',100);
-grove(1440,-588,225,106,94,'#378e93',135);
-grove(0,550,275,68,93,'#206879',95);
-grove(1440,-672,270,50,100,'#206879',100);
-grove(0,690,324,52,110,'#113e54',100);
-grove(1440,-744,326,58,115,'#113e54',110);
+grove(0,430,225,57,70,'#1a5971',100);
+grove(1440,-588,225,106,94,'#1a5971',135);
+grove(0,550,275,68,93,'#103755',95);
+grove(1440,-672,270,50,100,'#103755',100);
+grove(0,690,324,52,110,'#092239',100);
+grove(1440,-744,326,58,115,'#092239',110);

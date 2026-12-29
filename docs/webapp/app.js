@@ -4,10 +4,9 @@ const packs = new Map();
 const params = new URLSearchParams(location.search);
 const uiPath = code => code === 'en' ? './' : code+'.html';
 let locale = document.documentElement.lang;
-const legacy = params.get('lang') || params.get('speech');
-if (locale === 'en' && legacy !== locale && Object.hasOwn(messages,legacy)) {
-  location.replace(uiPath(legacy));
-}
+const ui = window.choghokLocale;
+const autoOption = ui && new Option(ui.labels[locale],'auto');
+if (autoOption) $('language').add(autoOption);
 let t = messages[locale], startLabel = $('action').textContent;
 let busy = false, stopLive = null;
 const statusMessage = message => $('status').textContent = message;
@@ -135,9 +134,10 @@ function localizeLanguages() {
 }
 // Switch the UI in place so private transcripts never need persistent storage.
 $('language').onchange = async () => {
-  const code = $('language').value;
+  const choice = $('language').value;
   setBusy(true);
   try {
+    const code = choice === 'auto' ? await ui.detect() : choice;
     const response = await fetch(uiPath(code));
     if (!response.ok) throw Error(response.status);
     const doc = new DOMParser().parseFromString(await response.text(),'text/html');
@@ -155,7 +155,11 @@ $('language').onchange = async () => {
     document.head.append(...doc.head.querySelectorAll(metadata));
     t = messages[locale];
     startLabel = $('action').textContent;
-    history.replaceState(null,'',uiPath(code));
+    $('language').value = code;
+    if (autoOption) autoOption.textContent = ui.labels[code];
+    const saved = ui?.remember(choice);
+    const path = !saved && choice === 'en' ? './?lang=en' : uiPath(code);
+    history.replaceState(null,'',path);
     localizeLanguages();
     bindButtons();
     await showSize();
@@ -322,7 +326,9 @@ function bindButtons() {
 bindButtons();
 speech.onchange = showSize;
 $('language').disabled = true;
-fetch('languages.json').then(r=>r.json()).then(list=>{
+async function initLanguages() {
+  if (await ui?.redirecting) return;
+  const list = await fetch('languages.json').then(r=>r.json());
   for (const pack of list) for (const lang of pack.languages) {
     packs.set(lang.code,pack);
     speech.add(new Option(lang.en,lang.code));
@@ -331,4 +337,5 @@ fetch('languages.json').then(r=>r.json()).then(list=>{
   const requested = params.get('speech');
   speech.value = packs.has(requested) ? requested : locale;
   return showSize();
-}).catch(()=>statusMessage(t.reload));
+}
+initLanguages().catch(()=>statusMessage(t.reload));

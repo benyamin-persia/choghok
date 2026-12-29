@@ -18,6 +18,8 @@ Minimize to the tray and double-click the bird to restore. Exit before updating.
 
 Select the spoken language before recording. Persian is included. Other packs download once. Drop multiple recordings to combine their transcripts.
 
+For important meetings or interviews, choose the original audio or video file. Choghok processes each speech segment in context, so the transcript may be more accurate than live captions.
+
 - **Ctrl + Alt + Space** starts or stops floating dictation.
 - **Ctrl + Alt + V** pastes the full transcript into the focused field, replacing the clipboard. Use manual copy if a shortcut is unavailable.
 - Live captions capture the default playback device. Get permission before transcribing a meeting.
