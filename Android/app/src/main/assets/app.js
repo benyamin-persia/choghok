@@ -42,12 +42,13 @@ function toggleTyping(){
   return setTimeout(refreshTyping,250);
  }
  if(App.typingConnected())return startTyping();
+ for(const icon of $('typeDemo').querySelectorAll('b'))icon.dataset.lang=lang.value.split(/[-_]/)[0].toUpperCase();
  $('typeTitle').textContent=t('تایپ شناور','Voice typing');
  $('typeSteps').textContent=t('روی کادر پیام بزن تا لوگوی چغک ظاهر بشه.','Tap a message field to see the Choghok logo.');
  $('typeSpeak').textContent=t('روی لوگو بزن و حرف بزن.','Tap the logo and speak.');
  $('typeFinish').textContent=t('برای پایان، دکمهٔ قرمز رو بزن.','Tap the red button to finish.');
  $('typeResult').textContent=t('سلام، کی می‌رسی؟','Hi, when will you arrive?');
- $('typeSetup').textContent=t('«تایپ صوتی چغک» رو در دسترس‌پذیری روشن کن و برگرد.','Enable Choghok voice typing in Accessibility and return.');
+ $('typeSetup').textContent=t('«تایپ صوتی چغک» رو در دسترس‌پذیری روشن کن، برگرد و اجازهٔ میکروفون بده.','Enable Choghok voice typing in Accessibility, return and allow microphone access.');
  $('typePrivacy').textContent=t('چغک با این دسترسی، گفتارت رو در کادر فعال تایپ و اصلاح می‌کنه. صدا روی گوشی پردازش می‌شه.','Choghok uses this access to type and revise dictation in the active field. Audio stays on your phone.');
  $('acceptType').textContent=t('موافقم، ادامه','Agree and continue');
  $('cancelType').textContent=t('لغو','Cancel');
@@ -177,11 +178,11 @@ function preferences(){
  $('limitsTitle').textContent=t('چرا بعضی کلمه‌ها اشتباه نوشته می‌شن؟','Why are some words wrong?');
  $('limits').textContent=t('وقتی چند نفر هم‌زمان حرف می‌زنن یا صدای محیط بلنده، چغک ممکنه بعضی کلمه‌ها رو اشتباه بشنوه. اگه توی فایل به چند زبان حرف می‌زنن، زبانی رو انتخاب کن که بیشتر می‌شنوی.','Background noise and overlapping voices can make words hard to catch. If you hear several languages, choose the one spoken most.');
  $('privacyTitle').textContent=t('متنم کجا ذخیره می‌شه؟','Where is my transcript saved?');
- $('privacy').textContent=t('متن فقط همین‌جا می‌مونه. قبل از بستن برنامه یا شروع کار بعدی، روی «ذخیره» بزن و PDF یا Word را انتخاب کن، یا با «ارسال» بفرستش به برنامه یادداشت‌هات. صدا روی گوشی می‌مونه. اینترنت فقط برای دانلود زبان‌هاست.','The text stays on this screen. Before closing the app or starting again, tap Save and choose PDF or Word or tap Share to send it to your notes. Audio stays on your phone. Only language downloads use the internet.');
+ $('privacy').textContent=t('چغک تاریخچه نگه نمی‌داره. برای نگه داشتن متن، «ذخیره» یا «ارسال» رو بزن. تایپ شناور متن رو مستقیم وارد برنامهٔ مقصد می‌کنه و اون برنامه ممکنه متن رو ذخیره کنه.','Choghok keeps no transcript history. Use Save or Share to keep your text. Voice typing writes into another app, which may save what you dictate.');
  $('recordTitle').textContent=t('اگه از برنامه خارج بشم چی می‌شه؟','Can I switch apps?');
- $('recordHelp').textContent=t('ضبط عادی متوقف می‌شه. حالت شناور تا توقف یا بستن پنجره ادامه داره. برای تبدیل فایل‌های طولانی هم بهتره چغک رو باز بذاری تا متن کامل بشه.','Only floating sessions continue outside the app. For long files, keep Choghok open until the transcript is ready.');
+ $('recordHelp').textContent=t('ضبط معمولی با خروج از چغک متوقف می‌شه. برای زیرنویس از «صدای گوشی» و برای نوشتن پیام از «تایپ شناور» استفاده کن. موقع تایپ، عوض کردن کادر ضبط رو متوقف می‌کنه.','Regular recording stops when you leave Choghok. Use Device audio for captions or Voice typing to dictate a message. Switching fields stops dictation.');
  $('aboutTitle').textContent=t('درباره چغک','About Choghok');
- $('about').textContent=t('چغک ۱٫۲','Choghok 1.2')+'\nTinyASR · GPL-3.0-or-later\nVazirmatn · OFL 1.1\ngithub.com/ohmydevops/choghok';
+ $('about').textContent=t('چغک ۱٫۳','Choghok 1.3')+'\nTinyASR · GPL-3.0-or-later\nVazirmatn · OFL 1.1\ngithub.com/ohmydevops/choghok';
  $('done').textContent=t('انجام شد','Done');
  $('interface').disabled=busy;
 }

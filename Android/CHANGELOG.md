@@ -2,6 +2,14 @@
 
 [فارسی](CHANGELOG.fa.md)
 
+<details open><summary>Version 1.3</summary>
+
+- **Voice typing (Android 13+)** replaces the floating Microphone tool. Choose a speech language, tap **Voice typing**, enable **Choghok voice typing** in Accessibility and allow the microphone. Tap a text field in another app, tap the Choghok logo and speak. Tap the red button to finish.
+- **Live feedback** shows the language code and a moving sound meter. Compatible fields update as you speak. Some insert text only when you finish. Password fields are excluded.
+- **Device audio (Android 10+)** still captions supported videos and podcasts. The illustrated guide covers both tools in English and Persian.
+
+</details>
+
 <details><summary>Version 1.2</summary>
 
 What's new in 1.2
