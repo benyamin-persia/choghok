@@ -26,17 +26,17 @@
  <g id="bird" stroke-width="6">
  <g id="tail"><path d="M384 296Q452 321 544 293Q531 333 472 349L518 356Q468 398 390 358" fill="url(#blue)"/>
  <path d="M445 328Q500 322 523 309" stroke="#68d8cf" stroke-width="6"/>
- </g><ellipse cx="205" cy="188" rx="41" ry="64" fill="#183854" transform="rotate(9 205 188)"/>
- <path d="M166 219C171 134 204 76 292 74C386 72 407 174 418 218Q435 270 479 277C465 347 394 390 300 388C202 387 138 322 166 219Z" fill="url(#white)"/>
- <path d="M183 162Q225 93 314 117Q341 124 363 179Q370 205 342 249Q433 238 474 281C395 227 428 67 289 77Q204 77 183 162" fill="#61d9d2" stroke="none"/>
+ </g><ellipse id="ear-back" cx="205" cy="188" rx="41" ry="64" fill="#183854" transform="rotate(9 205 188)"/>
+ <path id="breast" d="M166 219C171 134 204 76 292 74C386 72 407 174 418 218Q435 270 479 277C465 347 394 390 300 388C202 387 138 322 166 219Z" fill="url(#white)"/>
+ <path id="crown" d="M183 162Q225 93 314 117Q341 124 363 179Q370 205 342 249Q433 238 474 281C395 227 428 67 289 77Q204 77 183 162" fill="#61d9d2" stroke="none"/>
  <path d="M178 310Q228 376 319 358L376 317 443 321Q407 378 306 385Q218 384 178 310" fill="#98cbd9" stroke="none" opacity=".62"/>
  <g id="wing"><path d="M325 242Q350 220 400 241Q442 259 492 225C492 274 450 333 406 345Q344 364 313 314Q296 281 325 242Z" fill="url(#feather)"/>
  <path d="M318 312Q387 366 465 283Q433 337 387 344Q339 351 318 312" stroke="none" fill="#067987"/>
  <path d="M338 286v9m15-21v34m15-45v53m15-37v22m15-15v9" stroke-width="7" fill="none"/>
- </g><path d="M172 235l-41-15 44-17Q184 220 172 235Z" fill="#ffc14e" stroke-width="5"/>
- <path d="M133 220l41 2" stroke-width="3"/>
+ </g><g id="head"><g id="beak"><path d="M172 235l-41-15 44-17Q184 220 172 235Z" fill="#ffc14e" stroke-width="5"/>
+ <path d="M133 220l41 2" stroke-width="3"/></g><g id="gaze">
  <g id="eye"><ellipse cx="223" cy="195" rx="13.5" ry="17.5" fill="#112b48"/><circle cx="219" cy="189" r="5" fill="white" stroke="none"/></g>
- <ellipse cx="230" cy="228" rx="20" ry="9" stroke="none" fill="#ffb697" opacity=".8"/>
+ <ellipse cx="230" cy="228" rx="20" ry="9" stroke="none" fill="#ffb697" opacity=".8"/></g>
  <path d="M187 146C190 5 397-8 405 157L384 159C381 28 222 31 205 121Z" fill="url(#blue)"/>
  <path d="M201 104C241 0 383 30 394 130" fill="none" stroke="#4984ac" stroke-width="5"/>
  <g transform="rotate(-9 373 182)">
@@ -44,7 +44,7 @@
  <rect x="335" y="118" width="98" height="130" rx="48" fill="url(#blue)"/>
  <rect x="348" y="130" width="72" height="106" rx="36" stroke="#62eedb" stroke-width="5" fill="none"/>
  <path id="beat" d="M369 180v8m10-18v28m10-35v42m10-30v18" fill="none" stroke="#94ffee" stroke-width="5"/>
- </g></g>
+ </g></g></g>
 </g>
 <g fill="#ffb339"><use href="#star" transform="translate(144 112) scale(1.18)"/><use href="#star" transform="translate(487 149) scale(.8)"/><use href="#star" transform="translate(98 285) scale(.63)"/></g>
 <g fill="#179e94"><use href="#star" transform="translate(173 83) scale(.55)"/><use href="#star" transform="translate(516 125) scale(.47)"/></g>

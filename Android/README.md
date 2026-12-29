@@ -1,11 +1,11 @@
 # Choghok for Android
 
-[Download APK 1.3](https://github.com/ohmydevops/choghok/releases/download/v1.3/Choghok-1.3.apk) · Android 9+ · 44 MiB · [فارسی](README.fa.md)
+[Download APK 1.4.3](https://github.com/ohmydevops/choghok/releases/download/v1.4.3/Choghok-1.4.3.apk) · Android 9+ · 37 MiB · [فارسی](README.fa.md)
 
 Transcribe offline, caption videos or dictate directly into other apps.
 
 <p align="center">
-<a href="https://choghok.fun/android-app.png?v=1.3"><img src="https://choghok.fun/android-app.png?v=1.3" width="30%" alt="Recording, captions and voice typing on Android"></a>
+<a href="https://choghok.fun/android-app.png?v=1.4.3"><img src="https://choghok.fun/android-app.png?v=1.4.3" width="30%" alt="Recording, captions and voice typing on Android"></a>
 <a href="https://choghok.fun/android/typing-en.png"><img src="https://choghok.fun/android/typing-en.png" width="30%" alt="Voice typing in another app"></a>
 <a href="https://choghok.fun/android/video-en.png"><img src="https://choghok.fun/android/video-en.png" width="30%" alt="Live video captions"></a>
 </p>
@@ -13,6 +13,10 @@ Transcribe offline, caption videos or dictate directly into other apps.
 ## Getting started
 
 Persian is included. Download other languages once. To change the interface, go to **Settings → App language**.
+
+When online, Choghok checks [choghok.fun](https://choghok.fun/updates.json) for updates at launch. On Android, choose **Download** or **Later**.
+
+Open **Settings & help → Which permissions does Choghok need and why?** to see what each permission does or review [the Android source for this version](https://github.com/ohmydevops/choghok/tree/v1.4.3/Android).
 
 For important meetings or interviews, choose the original audio or video file. Choghok processes each speech segment in context, so the transcript may be more accurate than live captions.
 
@@ -22,7 +26,7 @@ For important meetings or interviews, choose the original audio or video file. C
 
 The logo shows the speech language, for example FA or EN. Some fields insert text only at the end. Password fields are excluded. Tap **Voice typing** again in Choghok to turn it off.
 
-[Voice typing walkthrough](https://choghok.fun/android/guide-typing-en.png) · [Settings](https://choghok.fun/android/settings.png?v=1.3) · [Languages](https://choghok.fun/android/lang.png?v=1.3)
+[Voice typing walkthrough](https://choghok.fun/android/guide-typing-en.png) · [Settings](https://choghok.fun/android/settings.png?v=1.4.3) · [Languages](https://choghok.fun/android/lang.png?v=1.4.3) · [Permissions](https://choghok.fun/android/permissions-en.png)
 
 <details>
 <summary>Developer resources</summary>

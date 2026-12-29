@@ -28,7 +28,9 @@ for (const img of document.querySelectorAll('#perch, .gallery img')) {
 fetch($('perch').src).then(r=>r.text()).then(text=>{
   const svg=new DOMParser().parseFromString(text,'image/svg+xml').documentElement;
   if(svg.localName==='svg'){
-    $('perch').replaceWith(document.importNode(svg,true));
+    const artwork=document.importNode(svg,true);
+    $('perch').replaceWith(artwork);
+    followPointer(artwork);
     $('sing').classList.remove('loading-art');
   }
 }).catch(()=>{});
@@ -196,3 +198,90 @@ grove(0,550,275,68,93,'#103755',95);
 grove(1440,-672,270,50,100,'#103755',100);
 grove(0,690,324,52,110,'#092239',100);
 grove(1440,-744,326,58,115,'#092239',110);
+
+// Tilt the headset and face around the neck. Keep the feet, branch and lower
+// body still, and join the moving head to the two stationary body curves.
+function followPointer(svg) {
+  const head=svg.querySelector('#head');
+  if(!head)return;
+  const ear=$('ear-back'), beak=$('beak'), gaze=$('gaze'), breast=$('breast'), crown=$('crown');
+  const flip=document.documentElement.dir==='rtl'?-1:1;
+  let x=0,y=0, targetX=0,targetY=0, frame=0, last=0, pointer=null, visible=true;
+  const clamp=n=>Math.max(-1,Math.min(1,n));
+  function pose() {
+    const angle=-9*y+1.8*x, rad=angle*Math.PI/180;
+    const c=Math.cos(rad),s=Math.sin(rad), dx=x*11,dy=y*5;
+    const px=(u,v)=>286+dx+c*(u-286)-s*(v-205);
+    const py=(u,v)=>205+dy+s*(u-286)+c*(v-205);
+    const p=(u,v)=>px(u,v).toFixed(2)+' '+py(u,v).toFixed(2);
+    const tilt='translate('+dx+' '+dy+') rotate('+angle+' 286 205)';
+    head.setAttribute('transform',tilt);
+    ear.setAttribute('transform',tilt+' rotate(9 205 188)');
+    gaze.setAttribute('transform','translate('+(11*x)+' '+(5*y)+')');
+    beak.setAttribute('transform','translate('+(x>0?10*x:2*x)+' 0)');
+    breast.setAttribute('d','M'+p(166,219)+'C'+p(171,134)+' '+p(204,76)+' '+p(292,74)+
+      'C'+p(386,72)+' '+p(407,174)+' '+p(418,218)+'Q'+p(435,270)+' 479 277C465 347 394 390 300 388C202 387 138 322 '+p(166,219)+'Z');
+    crown.setAttribute('d','M'+p(183,162)+'Q'+p(225,93)+' '+p(314,117)+'Q'+p(341,124)+' '+p(363,179)+
+      'Q'+p(370,205)+' 342 249Q433 238 474 281C395 227 '+p(428,67)+' '+p(289,77)+'Q'+p(204,77)+' '+p(183,162));
+    wave.style.top=(py(130,220)/530*100)+'%';
+    wave.style.left=((px(130,220)-130)/640*100)+'%';
+  }
+  function step(time) {
+    if(pointer){
+      const box=svg.getBoundingClientRect();
+      if(box.width && box.bottom>0 && box.top<innerHeight) {
+        const u=(pointer.clientX-box.left)/box.width;
+        targetX=clamp(((flip===1?u:1-u)-.35)*2.2);
+        targetY=clamp(((pointer.clientY-box.top)/box.height-.37)*2.2);
+      }else targetX=targetY=0;
+      pointer=null;
+    }
+    const amount=1-Math.exp(-Math.min(48,last?time-last:16)/110);
+    last=time;
+    x+=(targetX-x)*amount; y+=(targetY-y)*amount;
+    if(Math.abs(targetX-x)+Math.abs(targetY-y)<.002 || reduce.matches){
+      x=targetX;y=targetY;frame=last=0;
+    }else frame=requestAnimationFrame(step);
+    pose();
+  }
+  function wake(){if(!frame)frame=requestAnimationFrame(step)}
+  function reset(){pointer=null;targetX=targetY=0;if(x||y)wake()}
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting;
+      if(!visible)reset();
+    }).observe(svg);
+  }
+  window.addEventListener('pointermove',e=>{
+    if(!visible||reduce.matches||e.pointerType!=='mouse')return;
+    pointer=e;wake();
+  },{passive:true});
+  document.documentElement.addEventListener('pointerleave',reset);
+  window.addEventListener('blur',reset);
+  window.addEventListener('scroll',reset,{passive:true});
+  reduce.addEventListener('change',reset);
+}
+
+// Reveal each group once, near its own scroll position. Content stays usable
+// if JavaScript, animation or intersection observation is unavailable.
+if(!reduce.matches && 'IntersectionObserver' in window && Element.prototype.animate){
+ const entrance=new IntersectionObserver(entries=>{
+   for(const {target,isIntersecting} of entries){
+     if(!isIntersecting)continue;
+     entrance.unobserve(target);
+     if(reduce.matches)continue;
+     const screens=target.matches('.pair');
+     const parts=screens?[...target.children]:[target];
+     parts.forEach((part,i)=>{
+       const anim=part.animate([
+         {opacity:0,transform:'translateY('+(screens?34:19)+'px) scale('+(screens ? .975 : 1)+')'},
+         {opacity:1,transform:'none'}
+       ],{duration:screens?780:560,delay:i*115,easing:'cubic-bezier(.18,.82,.24,1)',fill:'backwards'});
+       const finish=()=>anim.finish();
+       part.addEventListener('focusin',finish,{once:true});
+       anim.onfinish=()=>part.removeEventListener('focusin',finish);
+     });
+   }
+ },{threshold:0});
+ document.querySelectorAll('.gallery .signal,.gallery h2,.pair,.more-views,.help h3,.help details').forEach(el=>entrance.observe(el));
+}

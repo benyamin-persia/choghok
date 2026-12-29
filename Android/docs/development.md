@@ -40,6 +40,8 @@ GPL-3.0-or-later. See LICENSE. The included WebAssembly binary, VAD and six repo
 
 The language menu defaults to Persian. Select the main language manually. Each session uses one language. The app does not detect language or switch languages mid-recording.
 
-Tap Save below the transcript, choose PDF or Word and pick a destination. Share sends plain text. The source name is shown in the app. Files created for sharing are in a private cache, with read permission for the receiving app. Old shared items are eligible for cleanup during a later share after 24 hours. Saving or sharing outside the app is controlled by the user. The INTERNET permission is used for language downloads. Recognition runs locally. Voice typing inserts text into the receiving app, which may store or sync it.
+Tap Save below the transcript, choose PDF or Word and pick a destination. Share sends plain text. The source name is shown in the app. Files created for sharing are in a private cache, with read permission for the receiving app. Old shared items are eligible for cleanup during a later share after 24 hours. Saving or sharing outside the app is controlled by the user. The app uses INTERNET for language downloads and the shared update check at https://choghok.fun/updates.json. ACCESS_NETWORK_STATE lets it skip the check when offline. Recognition runs locally. Voice typing inserts text into the receiving app, which may store or sync it.
 
 </details>
+
+After publishing a stable Android APK, run `./Windows/packaging/Sign-Update.ps1 -AndroidVersion 1.4.3` from the repository root with the new version number. Commit `docs/updates.json` with the updated links. The script preserves the Windows entry and requires no Windows signing key for Android-only releases.

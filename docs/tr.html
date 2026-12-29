@@ -30,9 +30,9 @@
 <meta name="twitter:description" content="Konuşma, ses ve videoyu 73 dilde çevrimdışı metne dönüştürün. Android ve Windows için Choghok’u ücretsiz indirin.">
 <meta name="twitter:image" content="https://choghok.fun/share-tr.png?v=2">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Choghok","url":"https://choghok.fun/tr.html","description":"Konuşma, ses ve videoyu 73 dilde çevrimdışı metne dönüştürün. Android ve Windows için Choghok’u ücretsiz indirin.","operatingSystem":"Android, Windows","applicationCategory":"ProductivityApplication","screenshot":"https://choghok.fun/sample-en.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
-<link rel="stylesheet" href="site.css?v=8">
+<link rel="stylesheet" href="site.css?v=9">
 <script src="locale.js?v=1" defer></script>
-<script src="site.js?v=10" defer></script>
+<script src="site.js?v=11" defer></script>
 </head>
 <body>
 <main>
@@ -68,7 +68,7 @@
 <h1>Siz konuşun.<br><em>Choghok yazsın.</em></h1>
 <p>Konuşmaları, ses kayıtlarını ve videoları 73 dilde metne dönüştürün. Tüm işlemler cihazınızda, çevrimdışı gerçekleşir.</p>
 <div class="buttons">
-<a href="https://github.com/ohmydevops/choghok/releases/download/v1.3/Choghok-1.3.apk" class="get"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17a10 10 0 0 1 20 0Z" fill="currentColor"/><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M7 9 4 4m13 5 3-5"/><g fill="#55f0cc"><circle cx="7.6" cy="13" r="1"/><circle cx="16.4" cy="13" r="1"/></g></svg><span>Android<small dir="ltr">APK 1.3 · 44 MiB</small></span></a>
+<a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.3/Choghok-1.4.3.apk" class="get"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17a10 10 0 0 1 20 0Z" fill="currentColor"/><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M7 9 4 4m13 5 3-5"/><g fill="#55f0cc"><circle cx="7.6" cy="13" r="1"/><circle cx="16.4" cy="13" r="1"/></g></svg><span>Android<small dir="ltr">APK 1.4.3 · 37 MiB</small></span></a>
 <button type="button" class="get win" aria-haspopup="dialog" aria-controls="windows-options"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2h9v9H2zM13 2h9v9h-9zM2 13h9v9H2zM13 13h9v9h-9z"/></svg><span>Windows<small dir="ltr">EXE · ZIP</small></span></button>
 <a class="web" href="webapp/tr.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><circle cx="12" cy="12" r="10.25"/><circle cx="12" cy="12" r="4.5"/><path d="M12 7.5h9.2M8.1 14.25 3.5 6.3m12.4 7.95-4.6 7.95"/></svg><bdi>Web App</bdi><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></a>
 <button type="button" class="soon" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="1.7" width="13" height="20.6" rx="3"/><path d="M10.5 4.6h3M10 19.6h4"/></svg><span><bdi>iPhone</bdi><small>Yakında</small></span></button>
@@ -76,7 +76,7 @@
 </div>
 </div>
 <div class="art"><div class="moon" aria-hidden="true"></div><button id="sing" type="button" aria-controls="sample" aria-label="Play demo">
-<img width="640" height="530" fetchpriority="high" id="perch" src="perch.svg?v=3" alt=""><span class="wave" aria-hidden="true"></span></button>
+<img width="640" height="530" fetchpriority="high" id="perch" src="perch.svg?v=4" alt=""><span class="wave" aria-hidden="true"></span></button>
 <div id="sample" dir="ltr" lang="en" hidden>
 <button type="button" id="playDemo" aria-label="Play demo"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
 <div class="sampleText"><a href="https://www.nasa.gov/historical-sounds/" target="_blank" rel="noopener noreferrer">NASA · Apollo 8 · Frank Borman ↗</a>
@@ -94,23 +94,28 @@
 </svg>
 </section>
 <section class="wrap gallery" id="preview">
+<div class="signal" aria-hidden="true"><svg viewBox="0 0 72 32"><path d="M4 14v4"/><path d="M12 11v10"/><path d="M20 7v18"/><path d="M28 11.5v9"/><path d="M36 2v28"/><path d="M44 8.5v15"/><path d="M52 5.5v21"/><path d="M60 12v8"/><path d="M68 14v4"/></svg></div>
 <h2>Bilgisayarda ve telefonda Choghok</h2>
-<div class="pair"><a href="sample-en.png"><img loading="lazy" src="sample-en.png" width="1515" height="1065" alt="Windows’ta yazıya çevrilmiş ses kaydı"></a><a href="android-app.png?v=1.3"><img loading="lazy" src="android-app.png?v=1.3" width="1080" height="2340" alt="Android için Choghok 1.3 ile sesle yazma ve canlı altyazı"></a></div>
-<details><summary>Diğer ekran görüntüleri</summary>
+<div class="pair"><a href="sample-en.png"><img loading="lazy" src="sample-en.png" width="1515" height="1065" alt="Windows’ta yazıya çevrilmiş ses kaydı"></a><a href="android-app.png?v=1.4.3"><img loading="lazy" src="android-app.png?v=1.4.3" width="1080" height="2340" alt="Android için Choghok 1.4.3 ile sesle yazma ve canlı altyazı"></a></div>
+<details class="more-views"><summary><svg class="topic-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM3 17l6-6 4 4 3-3 5 5M16 8h.1"/></svg><span>Diğer ekran görüntüleri</span></summary><div class="answer">
 <div class="extras phones">
 <figure><a href="android/typing-en.png"><img loading="lazy" width="1080" height="2340" src="android/typing-en.png" alt="Sesle yazma"></a><figcaption>Sesle yazma</figcaption></figure>
 <figure><a href="android/video-en.png"><img loading="lazy" width="1080" height="2340" src="android/video-en.png" alt="Canlı altyazı"></a><figcaption>Canlı altyazı</figcaption></figure>
 <figure><a href="android/guide-typing-en.png"><img loading="lazy" width="1080" height="2340" src="android/guide-typing-en.png" alt="Kurulum rehberi"></a><figcaption>Kurulum rehberi</figcaption></figure>
 </div>
-<div class="extras"><a href="windows-dark.png"><img loading="lazy" width="1515" height="1065" src="windows-dark.png" alt="Ses kaydedici"></a><a href="options.png"><img loading="lazy" width="1515" height="1065" src="options.png" alt="Altyazılar"></a><a href="files.png"><img loading="lazy" width="1515" height="1065" src="files.png" alt="Dışa aktarma"></a></div></details>
-<details id="android-guide"><summary>Android’de Choghok nasıl kullanılır?</summary>
-<p><b>Önemli kayıtlar için özgün ses veya video dosyasını seçin.</b> Choghok her konuşma bölümünü bir bütün olarak işler. Böylece canlı altyazılara göre daha doğru sonuç alabilirsiniz.</p>
+<div class="extras"><a href="windows-dark.png"><img loading="lazy" width="1515" height="1065" src="windows-dark.png" alt="Ses kaydedici"></a><a href="options.png"><img loading="lazy" width="1515" height="1065" src="options.png" alt="Altyazılar"></a><a href="files.png"><img loading="lazy" width="1515" height="1065" src="files.png" alt="Dışa aktarma"></a></div></div></details>
+
+<div class="help"><h3>Kılavuz ve sık sorulan sorular</h3>
+<details id="android-guide"><summary><svg class="topic-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM11 18h2M10 5h4"/></svg><span>Choghok Android’de nasıl kullanılır?</span></summary><div class="answer">
 <p>Konuşma dilini seçin. Bir kaydı metne dönüştürmek için <b>Audio file</b> veya <b>Video</b> ile dosyayı açın. PDF veya Word olarak kaydetmek için <b>Save</b> düğmesine dokunun.</p>
+<p><b>Önemli kayıtlar için özgün ses veya video dosyasını seçin.</b> Choghok her konuşma bölümünü bir bütün olarak işler. Böylece canlı altyazılara göre daha doğru sonuç alabilirsiniz.</p>
 <p><b>Sesle yazma (Android 13 ve üzeri)</b> — Voice typing seçeneğine dokunun. Erişilebilirlik ayarlarında Choghok voice typing özelliğini açıp mikrofon izni verin. Başka bir uygulamada metin alanına, ardından Choghok logosuna dokunup konuşun. Bitirmek için kırmızı düğmeye dokunun.</p>
 <p><b>Canlı altyazı (Android 10 ve üzeri)</b> — Device audio seçeneğine dokunun, izinleri verin ve videoyu oynatın. Bazı uygulamalar ses kaydını engeller.</p>
-</details>
-<details><summary>Kurulum ve sistem gereksinimleri</summary><p>Uygulama Android 9 ve üzeri sürümlerde çalışır. Uyumlu oynatıcılarda canlı altyazı için en az Android 10, sesle yazma için en az Android 13 gerekir.</p><p>Windows 10 veya 11 (x64) için kurulum dosyasını çalıştırın ya da ZIP dosyasının tamamını çıkarın. Her iki sürüm de imzasızdır ve WebView2, .NET Framework 4.8 ve Media Foundation gerektirir.</p><a href="https://github.com/ohmydevops/choghok/releases">Sürümler ve sağlama toplamları</a></details>
-<details><summary>Diller ve gizlilik</summary><p>Farsça model uygulamayla birlikte gelir. Türkçe veya başka bir dil için modeli bir kez indirin ve kayıttan önce dili seçin. Dönüştürme çevrimdışı çalışır. Geçmiş tutulmaz. Çıkmadan önce metni kopyalayın veya PDF ya da Word dosyası olarak kaydedin. Sesle yazarken kullandığınız diğer uygulama metni kaydedebilir veya eşitleyebilir.</p></details>
+</div></details>
+<details><summary><svg class="topic-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Hangi cihazlar destekleniyor?</span></summary><div class="answer"><p>Uygulama Android 9 ve üzeri sürümlerde çalışır. Uyumlu oynatıcılarda canlı altyazı için en az Android 10, sesle yazma için en az Android 13 gerekir.</p><p>Windows 10 veya 11 (x64) için kurulum dosyasını çalıştırın ya da ZIP dosyasının tamamını çıkarın. Her iki sürüm de imzasızdır ve WebView2, .NET Framework 4.8 ve Media Foundation gerektirir.</p><a href="https://github.com/ohmydevops/choghok/releases">Sürümler ve sağlama toplamları</a></div></details>
+<details><summary><svg class="topic-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3l18 18M2 8a15 15 0 0 1 4-2M9.5 5a16 16 0 0 1 12.5 3M5 12a11 11 0 0 1 4-2M14 9.5a10 10 0 0 1 5 2.5M8.5 15.5a5 5 0 0 1 7 0M12 19h.1"/></svg><span>İnternetsiz kullanabilir miyim?</span></summary><div class="answer"><p>Farsça model uygulamayla birlikte gelir. Türkçe veya başka bir dil için modeli bir kez indirin ve kayıttan önce dili seçin. Dönüştürme çevrimdışı çalışır. Geçmiş tutulmaz. Çıkmadan önce metni kopyalayın veya PDF ya da Word dosyası olarak kaydedin. Sesle yazarken kullandığınız diğer uygulama metni kaydedebilir veya eşitleyebilir.</p><p>İnternet bağlantısı varsa uygulama açıldığında choghok.fun üzerinden güncellemeleri kontrol eder. Android indirmeden önce sorar. Windows güncellemeyi arka planda indirir ve çıkışta yükler.</p></div></details>
+<details><summary><svg class="topic-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3.5 5v6c0 5 3 8.5 8.5 11 5.5-2.5 8.5-6 8.5-11V5L12 2ZM8 12l3 3 5-6"/></svg><span>Android izinleri neden gerekli?</span></summary><div class="answer"><p>Kayıt ve dikte için mikrofon gerekir. Android, altyazı için ses ve ekran paylaşımı izni de ister. Choghok yalnızca oynatılan sesi alır ve altyazıyı videonun üzerinde gösterir.</p><p>Erişilebilirlik, dikteyi etkin alana yazar. Parola alanları hariçtir. Ayrıntılar için Ayarlar ve yardım bölümünü açın.</p><a href="https://github.com/ohmydevops/choghok/tree/main/Android">GitHub’da Android kaynak kodunu inceleyin ↗</a></div></details>
+</div>
 </section>
 <dialog id="windows-options" aria-labelledby="windows-title">
 <div class="windows-panel">
