@@ -76,7 +76,7 @@ function fail(s){
  release();statusText(s);if(test)App.report('ERROR '+s);
 }
 function metrics(){
- $('metric').textContent=!last?'':t('صدا ','Audio ')+number(last.audio,1)+t(' ثانیه · زمان ','s · Elapsed ')+number(last.elapsed,2)+t(' ثانیه','s')+(wasLive?'':' · '+number(last.audio/last.elapsed,1)+'×');
+ $('metric').textContent=last?t('مدت صدا ','Duration ')+clockText(last.audio):'';
 }
 function next(id){
  if(seq!==id)return;

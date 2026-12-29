@@ -142,7 +142,7 @@ $('language').onchange = async () => {
     if (!response.ok) throw Error(response.status);
     const doc = new DOMParser().parseFromString(await response.text(),'text/html');
     if (doc.documentElement.lang !== code) throw Error(code);
-    for (const id of ['home','title','privacy','label','action','pick','result','copy','hint']) {
+    for (const id of ['home','title','instructions','label','action','pick','result','copy','hint']) {
       $(id).replaceWith(doc.getElementById(id));
     }
     output.placeholder = doc.getElementById('text').placeholder;

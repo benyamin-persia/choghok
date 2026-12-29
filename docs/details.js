@@ -90,6 +90,7 @@
       }
     }));
     viewer.init();
+    return viewer;
   }
 
   function gallery(panel,items){
@@ -110,7 +111,11 @@
         link.addEventListener('click',event=>{
           if(event.ctrlKey || event.shiftKey || event.metaKey || event.altKey || event.button !== 0) return;
           event.preventDefault();
-          openPhoto(items,index,desktop ? select : null);
+          const viewer = openPhoto(items,index,desktop ? select : null);
+          // Changing Windows slides hides the link PhotoSwipe would focus on close.
+          if(desktop) viewer.on('destroy',()=>{
+            if(link.hidden) pictures[viewer.currIndex].focus({preventScroll:true});
+          });
         });
       }
       if(desktop){
@@ -176,7 +181,7 @@
   }
 
   async function load(){
-    const response = await fetch('./content/' + file + '?v=1');
+    const response = await fetch('./content/' + file + '?v=2');
     if(!response.ok) throw Error('Preview unavailable');
     const template = element('template');
     template.innerHTML = await response.text();

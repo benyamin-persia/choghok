@@ -97,8 +97,12 @@ function controls(){
 function stopped(){App.stop();live=false;controls();statusText(t('در حال تکمیل متن…','Finishing…'))}
 function release(){clearTimeout($('typing').typingTimer);seq++;worker?.terminate();worker=null;busy=live=false;App.cancel();controls();counts();out.scrollTop=out.scrollHeight}
 function fail(s){release();statusText(s);if(test)App.report('ERROR '+s)}
+function clockText(seconds){
+ const parts=[Math.floor(seconds/60),Math.floor(seconds%60)];
+ return parts.map(n=>n.toLocaleString(t('fa-IR','en-US'),{minimumIntegerDigits:2,useGrouping:false})).join(':');
+}
 function metrics(){
- $('metric').textContent=!last?'':t('صدا ','Audio ')+last.audio.toFixed(1)+t(' ثانیه · زمان ','s · Elapsed ')+last.elapsed.toFixed(2)+t(' ثانیه','s')+(wasLive?'':' · '+(last.audio/last.elapsed).toFixed(1)+'×');
+ $('metric').textContent=last?t('مدت صدا ','Duration ')+clockText(last.audio):'';
 }
 function next(id){
  if(seq!==id)return;
@@ -108,7 +112,7 @@ function next(id){
  const pcm=Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
  total+=pcm.byteLength/32000;
  worker.postMessage({pcm},[pcm]);
- if(!wasLive||live)statusText((live?t('در حال شنیدن','Listening'):t('در حال تبدیل','Transcribing'))+' · '+total.toFixed(1)+t(' ثانیه','s'));
+ if(!wasLive||live)statusText((live?t('در حال شنیدن','Listening'):t('در حال تبدیل','Transcribing'))+' · '+clockText(total));
 }
 async function begin(mic,kind){
  $('typing').replaceChildren();

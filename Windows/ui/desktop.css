@@ -75,8 +75,6 @@ section:nth-of-type(2)>.row:first-child{padding-bottom:13px;border-bottom:1px so
 .actions button:disabled{opacity:.62}
 #shortcut,#shortcut span{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:var(--dim)}
 #shortcut{flex-wrap:wrap;gap:8px 20px;min-height:30px;flex:none}
-#shortcut span:first-child{margin-inline-end:auto;color:var(--accent)}
-#shortcut svg{width:16px}
 kbd{font:600 11px 'Segoe UI';border:1px solid var(--line);background:var(--paper);border-bottom-width:2px;display:inline-block;padding:3px 7px;border-radius:6px}
 dialog,#files,#languages,#guide,#floatHelp,#prefs{border-radius:13px;margin:auto;inset:0;border:1px solid var(--line);max-width:min(92vw,530px);padding:22px}
 dialog::backdrop{background:#07173275;backdrop-filter:blur(4px)}
@@ -134,7 +132,7 @@ dialog label:has(>select)::after{
 }
 @media(max-width:779px){
  body{padding:14px;gap:13px}
- #langLabel,#shortcut span:first-child{display:none}
+ #langLabel{display:none}
  #floatOptions button{min-height:78px}
  #floatOptions .row button{display:grid;grid-template-columns:auto 1fr;column-gap:6px;text-align:start;padding:8px}
  #floatOptions svg{grid-row:1/3}

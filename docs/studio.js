@@ -20,6 +20,16 @@ function updatePlay(){
 }
 $('play').onclick=()=>clip.toggle();
 
+// Keep the Windows choices usable in browsers without declarative dialog controls.
+const downloads=$('windows-download');
+const windowsButton=document.querySelector('[commandfor="windows-download"]');
+if(!('commandForElement' in windowsButton)){
+ windowsButton.onclick=()=>downloads.showModal();
+}
+if(!('closedBy' in downloads)){
+ downloads.onclick=event=>{if(event.target===downloads)downloads.close()};
+}
+
 function updateText(){
  const state=clip.frame();
  if(state.playing!==wasPlaying)updatePlay();

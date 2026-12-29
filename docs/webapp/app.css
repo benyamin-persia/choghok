@@ -8,21 +8,19 @@ body{width:min(90%,1132px);margin:auto}
 body:before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(#97683b24 .8px,transparent 1px) 0 0/18px 18px;mask-image:linear-gradient(130deg,transparent 20%,#000)}
 a{text-decoration:none;color:inherit}
 a:hover{color:var(--green)}
-header,footer,.row,#home,#privacy span,button,#result,#hint{display:flex;align-items:center}
+header,footer,.row,#home,button,#result,#hint{display:flex;align-items:center}
 header,footer,.row{justify-content:space-between}
 header{padding-block:clamp(20px,4vh,50px) clamp(24px,6vh,82px)}
 #home{font-size:24px;font-weight:800;gap:10px;letter-spacing:-1.2px}
 small{font-size:12px;line-height:1.5;padding:4px 10px;background:#cef0df;color:#085c51;letter-spacing:0;border-radius:20px}
 footer{padding:22px 0;color:var(--muted);font-size:13px;font-weight:650}
 main{display:grid;grid-template-columns:minmax(320px,37%) 1fr;gap:clamp(16px,2vw,26px)}
-.intro{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:8px 20px;align-items:end;margin-bottom:4px}
+.intro{grid-column:1/-1;display:grid;gap:8px;margin-bottom:4px}
 h1,p{margin:0}
 h1{font-size:clamp(32px,3.7vw,46px);line-height:1.22;letter-spacing:-.055em;font-weight:800;text-wrap:balance}
 [dir=rtl] :is(h1,#home){letter-spacing:0}
-#privacy{display:contents}
-#privacy p{grid-column:1;color:var(--muted);font-weight:550;font-size:15px;line-height:1.7;text-wrap:pretty}
-#privacy span{font-size:14px;color:var(--green);font-weight:750;gap:7px;padding-bottom:3px}
-[dir=rtl] #privacy p{font-size:17px}
+#instructions{color:var(--muted);font-weight:550;font-size:15px;line-height:1.7;text-wrap:pretty}
+[dir=rtl] #instructions{font-size:17px}
 
 section{--pad:clamp(20px,2.4vw,32px);padding:var(--pad);min-width:0;border-radius:24px;background:#fffefb;border:1px solid #dedfd2;box-shadow:0 4px 0 #73664c0c,0 16px 44px -14px #87643c24;display:flex;flex-direction:column}
 .console{background:linear-gradient(150deg,#ddf8ed 0%,#b3edda 100%);border-color:#a1d8c4;min-height:clamp(384px,53vh,530px)}
@@ -73,8 +71,7 @@ textarea:placeholder-shown:not(:focus){text-align:center;padding-top:146px;paddi
 [dir=rtl] #hint{font-size:14px}
 
 /* Small line icons in the current control color. */
-#privacy span:before,#hint:before,#result:before,#copy:before,#pick:before,#record:not(.active):before,#download:not(:has(+ #meter:not([hidden]))):before{content:'';flex:none;width:1.25em;height:1.25em;background:currentColor;mask:var(--icon) center/contain no-repeat}
-#privacy span{--icon:url(icons.svg#privacy)}
+#hint:before,#result:before,#copy:before,#pick:before,#record:not(.active):before,#download:not(:has(+ #meter:not([hidden]))):before{content:'';flex:none;width:1.25em;height:1.25em;background:currentColor;mask:var(--icon) center/contain no-repeat}
 #hint{--icon:url(icons.svg#hint)}
 #hint:before{margin-top:.18em}
 #result{--icon:url(icons.svg#result)}
@@ -87,8 +84,6 @@ textarea:placeholder-shown:not(:focus){text-align:center;padding-top:146px;paddi
 
 @media(max-width:850px){
  body{width:93%}
- .intro{grid-template-columns:1fr}
- #privacy span{padding:0}
 }
 @media(max-width:740px){
  body{width:min(92%,530px)}
@@ -99,8 +94,7 @@ textarea:placeholder-shown:not(:focus){text-align:center;padding-top:146px;paddi
  main{display:flex;flex-direction:column;gap:14px}
  .intro{gap:6px;margin:0 3px 4px}
  h1{font-size:clamp(25px,7.6vw,33px)}
- #privacy p,[dir=rtl] #privacy p{font-size:14px;line-height:1.55}
- #privacy span{font-size:13px}
+ #instructions,[dir=rtl] #instructions{font-size:14px;line-height:1.55}
  section{--pad:18px;border-radius:19px}
  .console{min-height:0}
  .signal{min-height:78px;margin-bottom:7px}
@@ -110,7 +104,7 @@ textarea:placeholder-shown:not(:focus){text-align:center;padding-top:146px;paddi
  .row{padding-bottom:10px}
  #hint{padding-top:11px}
  .editor{flex:none;height:200px;min-height:200px}
- main:has(#record.active) :is(#privacy,#pick,#label,#speech,#speech-trigger,.signal){display:none}
+ main:has(#record.active) :is(#instructions,#pick,#label,#speech,#speech-trigger,.signal){display:none}
  main:has(#record.active) #record{margin:0}
  main:has(#record.active) .editor{height:max(200px,34vh)}
 }

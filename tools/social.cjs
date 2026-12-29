@@ -23,7 +23,7 @@ const style = `
   .brand img{width:56px;height:56px}
   .brand small{font-size:25px;color:var(--green);font-weight:700;letter-spacing:normal;
     padding-inline-start:18px;border-inline-start:2px solid #14373335;margin-inline-start:5px}
-  nav,.copy p,.actions,.meta,.player,#transcript{display:none!important}
+  nav,.copy p,.actions,.player,#transcript{display:none!important}
   .copy{position:absolute;inset-inline-start:68px;top:210px;width:490px}
   html body .copy h1{font-size:84px;font-weight:800;line-height:1.14;margin:0;width:max-content}
   html[dir=rtl] body .copy h1{font-size:88px;line-height:1.38}
