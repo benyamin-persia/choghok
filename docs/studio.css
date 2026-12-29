@@ -169,3 +169,17 @@ html[lang=ru] h1,html[lang=tr] h1{font-size:min(4.8vw,10dvh,81px)}
 canvas[tabindex]{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 canvas[tabindex]:focus{outline:none}
 canvas[tabindex]:focus-visible{outline:2px dashed var(--green,#53b9af);outline-offset:-5px;border-radius:24px}
+
+#typingSound{display:grid;place-items:center;border-radius:50%;width:35px;height:35px;flex:none;color:var(--green);background:#e1f2e9}
+#typingSound svg{fill:none;width:19px;height:19px}
+#typingSound[aria-pressed=true] .off,#typingSound[aria-pressed=false] .on{display:none}
+#typingSound[aria-pressed=false]{background:#eeeadd;color:#55685f}
+.player{gap:11px;padding-right:12px}
+.info{min-width:0}
+.caption strong{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#timer{flex:none}
+@media(max-width:410px),(max-height:590px){
+ .player{gap:7px;padding-right:7px}
+ #typingSound{width:32px;height:32px}
+ .credit{padding-left:7px}
+}

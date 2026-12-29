@@ -1,9 +1,11 @@
-import {sample} from './sample.js?v=3';
+import {installKeys} from './keystrokes.js?v=1';
+import {sample} from './sample.js?v=4';
 const lang=document.documentElement.lang, fa=lang==='fa';
 const clip=sample(fa?'shahnameh':'kennedy');
 const labels={en:['Play sample','Pause'],fa:['پخش نمونه','مکث'],ar:['تشغيل المثال','إيقاف مؤقت'],ru:['Слушать пример','Пауза'],tr:['Örneği dinle','Duraklat']}[lang];
 let wasPlaying=false;
 const $=id=>document.getElementById(id);
+installKeys(document.querySelector('.player'),$('art'),clip);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const bars=Array.from({length:51},(_,i)=>{
  const bar=document.createElement('i');$('wave').append(bar);
@@ -52,7 +54,7 @@ redirectGallery();
 function fallback(){
  document.body.classList.add('still');
 }
-import('./scene.js?v=3').then(async ({studio})=>{
+import('./scene.js?v=4').then(async ({studio})=>{
  if(fa)await document.fonts.load('700 66px V');
  studio($('art'),clip,reduced);
 }).catch(fallback);
