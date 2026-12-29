@@ -9,9 +9,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.3.2.0")]
-[assembly: AssemblyFileVersion("1.3.2.0")]
-
 partial class Choghok {
     readonly CancellationTokenSource updateStop=new CancellationTokenSource();
     static string updateFolder { get { return Path.Combine(root,".choghok-update"); } }

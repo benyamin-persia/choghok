@@ -62,7 +62,33 @@ section:nth-of-type(2)>.row:first-child{padding-bottom:13px;border-bottom:1px so
 kbd{font:600 11px 'Segoe UI';border:1px solid var(--line);background:var(--paper);border-bottom-width:2px;display:inline-block;padding:3px 7px;border-radius:6px}
 dialog,#files,#languages,#guide,#floatHelp,#prefs{border-radius:20px;margin:auto;inset:0;border:1px solid var(--line);max-width:min(92vw,530px);padding:22px}
 dialog::backdrop{background:#07173275;backdrop-filter:blur(4px)}
-dialog select{background:var(--fill);appearance:auto}
+#prefs[open]{display:flex;flex-direction:column;overflow:hidden}
+#prefs .row,#prefs #done{flex:none}
+#prefs #done{position:static;margin:14px 0 0;box-shadow:none}
+.prefsBody{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;margin-inline:-8px;padding:2px 8px 4px}
+dialog label:has(>select){position:relative}
+dialog label:has(>select)::after{
+ content:"";pointer-events:none;position:absolute;inset-inline-end:17px;top:50%;width:7px;height:7px;
+ border:solid var(--main);border-width:0 2px 2px 0;border-radius:1px;transform:translateY(-70%) rotate(45deg)
+}
+#prefs select,#files select{
+ appearance:none;background:var(--fill);width:166px;max-width:56%;min-width:0;min-height:42px;
+ text-align:start;padding-inline:14px 40px;text-overflow:ellipsis
+}
+html[dir=rtl] #files select[dir=ltr]{padding-inline:40px 14px;text-align:right}
+#prefs summary::after,#guide summary::after{margin:0 3px 4px;flex:none}
+#prefs details[open] summary::after,#guide details[open] summary::after{margin:4px 3px 0}
+#windowOptions{margin:8px 0 14px;padding:2px 0 10px;border-block:1px solid var(--line)}
+#windowOptions label{cursor:pointer}
+#windowOptions p{color:var(--dim);font-size:13px;line-height:1.7;margin:4px 0 0}
+#windowOptions #windowError{color:var(--main);font-weight:700}
+#startup{appearance:none;flex:none;width:40px;height:24px;border-radius:16px;background:var(--dim);padding:3px;margin:0;cursor:pointer}
+#startup::before{display:block;content:"";width:18px;height:18px;border-radius:50%;background:white;transition:transform .15s}
+#startup:checked{background:var(--main)}
+#startup:checked::before{transform:translateX(16px)}
+[dir=rtl] #startup:checked::before{transform:translateX(-16px)}
+#startup:disabled{opacity:.55}
+#startup:focus-visible{outline:2px solid var(--main);outline-offset:3px}
 #packs button{padding-inline:10px}
 #packs button:hover{background:var(--fill)}
 @media(min-width:780px){
@@ -88,8 +114,8 @@ dialog select{background:var(--fill);appearance:auto}
 @media(max-width:490px){
  header{gap:5px}header img{width:30px;height:30px}header h1{font-size:18px}
  #learn,header #settings{width:32px;height:34px;min-height:34px}
- header #choose{min-width:0;padding-inline:6px 20px;font-size:12px}
- header .language-picker:after{inset-inline-end:7px}
+ header #choose{min-width:0;padding-inline:9px 30px;font-size:12px}
+ header .language-picker:after{inset-inline-end:12px}
  section:nth-of-type(2){padding:12px}
  .actions button svg{display:none}
  #floatOptions .row button{display:flex;text-align:center}

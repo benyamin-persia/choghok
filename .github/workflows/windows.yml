@@ -33,6 +33,12 @@ jobs:
         run: ./package.ps1
       - name: Check staged Windows updates
         run: ./tests/Updates.ps1
+      - name: Check installer, Unicode shortcuts and preferences
+        run: |
+          & "$env:windir/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /codepage:65001 /platform:x64 /out:deps\Preferences.exe tests\Preferences.cs DesktopPreferences.cs Shortcut.cs
+          if ($LASTEXITCODE) { throw "Preference test compile failed" }
+          ./deps/Preferences.exe release/Choghok-Setup-x64.exe
+          if ($LASTEXITCODE) { throw "Preference test failed" }
       - name: Check portable payload and floating window geometry
         run: |
           Expand-Archive release/Choghok-Portable-x64.zip deps/check

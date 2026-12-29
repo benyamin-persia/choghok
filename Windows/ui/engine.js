@@ -71,8 +71,13 @@ onmessage=({data:m})=>{
     postMessage({done:true,compute:computeMs+performance.now()-start});return;
   }else{
     const a=Float32Array.from(new Int16Array(m.pcm),v=>v/32768);
-    if(S)postMessage({ev:JSON.parse(str(withPcm(a,p=>x.tinyasr_session_push(S,p,a.length))))});
-    else {withPcm(a,p=>x.tinyasr_file_push(fileHandle,p,a.length));drain();}
+    if(S){
+      const ev=JSON.parse(str(withPcm(a,p=>x.tinyasr_session_push(S,p,a.length))));
+      computeMs+=performance.now()-start;
+      postMessage({ev,next:true});
+      return;
+    }
+    withPcm(a,p=>x.tinyasr_file_push(fileHandle,p,a.length));drain();
     computeMs+=performance.now()-start;
   }
   postMessage({next:true});

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 
@@ -8,7 +9,12 @@ sealed class Audio : IDisposable {
     MediaFoundationReader reader;
     IWaveProvider pcm;
     BufferedWaveProvider queue;
-    volatile bool stopped, failed;
+    // One 40 ms recognizer frame per live read. Wake the pending read as
+    // soon as a frame arrives instead of polling the WebView on a timer.
+    const int FrameMs=40;
+    readonly object gate=new object();
+    TaskCompletionSource<bool> pending;
+    volatile bool stopped, failed, disposed;
     public void Open(string path) {
         reader=new MediaFoundationReader(path,new MediaFoundationReader.MediaFoundationReaderSettings{SingleReaderObject=true});
         ConvertSource(reader);
@@ -25,23 +31,42 @@ sealed class Audio : IDisposable {
         pcm=new SampleToWaveProvider16(s);
     }
     public void Record(bool system) {
-        capture=system?(IWaveIn)new WasapiLoopbackCapture():new WaveInEvent{WaveFormat=new WaveFormat(16000,16,1),BufferMilliseconds=60};
+        capture=system?(IWaveIn)new WasapiLoopbackCapture():new WaveInEvent{WaveFormat=new WaveFormat(16000,16,1),BufferMilliseconds=FrameMs};
         queue=new BufferedWaveProvider(capture.WaveFormat){BufferDuration=TimeSpan.FromSeconds(60),ReadFully=false};
         ConvertSource(queue);
         capture.DataAvailable+=(o,e)=>{
             try{queue.AddSamples(e.Buffer,0,e.BytesRecorded);}catch{failed=true;}
+            WakeReader();
         };
-        capture.RecordingStopped+=(o,e)=>{if(e.Exception!=null)failed=true;stopped=true;};
+        capture.RecordingStopped+=(o,e)=>{if(e.Exception!=null)failed=true;stopped=true;WakeReader();};
         capture.StartRecording();
     }
     public void Stop(){if(capture!=null)capture.StopRecording();}
-    public string Next(){
+    bool Ready(){
+        return stopped || failed || disposed || queue.BufferedDuration.TotalMilliseconds>=FrameMs;
+    }
+    void WakeReader(){
+        lock(gate){
+            if(pending!=null && Ready()){pending.TrySetResult(true);pending=null;}
+        }
+    }
+    public async Task<string> Next(){
+        if(queue!=null){
+            Task wait=null;
+            lock(gate){
+                if(!Ready()){
+                    pending=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                    wait=pending.Task;
+                }
+            }
+            if(wait!=null)await wait;
+        }
+        if(disposed)return "end";
         if(failed)throw new IOException();
-        if(queue!=null && !stopped && queue.BufferedDuration.TotalMilliseconds<100)return "";
-        var b=new byte[queue==null?64000:3200];
+        var b=new byte[queue==null?64000:FrameMs*32];
         int n=pcm.Read(b,0,b.Length);
         if(n==0)return queue==null||stopped?"end":"";
         return Convert.ToBase64String(b,0,n);
     }
-    public void Dispose(){if(capture!=null)capture.Dispose();if(reader!=null)reader.Dispose();}
+    public void Dispose(){disposed=true;WakeReader();if(capture!=null)capture.Dispose();if(reader!=null)reader.Dispose();}
 }

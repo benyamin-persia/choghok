@@ -7,7 +7,7 @@ $csc="$env:windir/Microsoft.NET/Framework64/v4.0.30319/csc.exe"
 $rsa=[Security.Cryptography.RSA]::Create(2048)
 $modulus=[Convert]::ToBase64String($rsa.ExportParameters($false).Modulus)
 "class UpdatePublicKey { public const string Modulus = `"$modulus`"; }" | Set-Content "$root\Key.cs" -Encoding ascii
-& $csc /nologo /platform:x64 /target:winexe "/out:$stage/Apply.exe" /r:System.IO.Compression.dll,System.Web.Extensions.dll packaging\Apply.cs UpdateManifest.cs "$root\Key.cs"
+& $csc /nologo /platform:x64 /target:winexe /define:UPDATE_FIXTURE "/out:$stage/Apply.exe" /r:System.IO.Compression.dll,System.Web.Extensions.dll packaging\Apply.cs packaging\PackageFiles.cs UpdateManifest.cs "$root\Key.cs"
 if($LASTEXITCODE){throw 'Test helper build failed'}
 'class Old { static void Main() {} }' | Set-Content "$root\Old.cs" -Encoding ascii
 & $csc /nologo "/out:$root/Choghok.exe" "$root\Old.cs"

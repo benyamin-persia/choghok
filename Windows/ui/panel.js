@@ -75,10 +75,10 @@ function next(){
  const sound=new Int16Array(pcm).some(n=>Math.abs(n)>40);
  document.body.classList.toggle('listening',sound);
  if(!transcript){
-  silent=sound?0:silent+1;
-  caption.textContent=device?(silent>55?t('منتظر پخش صدای سیستم…','Waiting for system audio…'):
+  silent=sound?0:silent+pcm.byteLength/32000;
+  caption.textContent=device?(silent>5.5?t('منتظر پخش صدای سیستم…','Waiting for system audio…'):
    t('یک ویدیو یا پادکست پخش کن…','Play a video or podcast…')):t('صحبت کن…','Speak now…');
-  preview(device?(silent>55?caption.textContent:t('پخش کن…','Play audio…')):caption.textContent);
+  preview(device?(silent>5.5?caption.textContent:t('پخش کن…','Play audio…')):caption.textContent);
  }
  worker.postMessage({pcm},[pcm]);
 }

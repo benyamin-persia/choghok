@@ -34,6 +34,8 @@ partial class Choghok:Form {
     CoreWebView2 web;
     Audio audio;
     NotifyIcon tray;
+    DesktopPreferences preferences;
+    bool exiting, startInTray;
     string query;
     bool floating,hot,paste;
     CancellationTokenSource download;
@@ -45,10 +47,21 @@ partial class Choghok:Form {
             panelTest=args.Length>2&&args[2]=="panel";englishTest=args.Length>2&&args[2]=="en";test=Path.GetFullPath(args[1]);data=Path.Combine(root,"TestData");models=Path.Combine(data,"models");
         }
         Directory.CreateDirectory(models);
-        using(var mutex=new Mutex(false,"Local\\ChoghokDesktop"+(test==null?"":"Test"))){
-            try{if(!mutex.WaitOne(0)){MessageBox.Show("چُغُک از قبل باز است. آیکون کنار ساعت را بررسی کن.","Choghok");return;}}catch(AbandonedMutexException){}
+        bool atLogin=args.Length==1 && args[0]==DesktopPreferences.TrayArgument;
+        string instance="Local\\ChoghokDesktop"+(test==null?"":"Test");
+        using(var mutex=new Mutex(false,instance))
+        using(var open=new EventWaitHandle(false,EventResetMode.AutoReset,instance+".Open")){
+            try{if(!mutex.WaitOne(0)){if(!atLogin)open.Set();return;}}catch(AbandonedMutexException){}
             main=new Choghok(null);
-            Application.Run(main);
+            if(atLogin){
+                main.startInTray=true;
+                main.ShowInTaskbar=false;
+                main.WindowState=FormWindowState.Minimized;
+            }
+            var context=SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
+            var listener=ThreadPool.RegisterWaitForSingleObject(open,(o,timeout)=>
+                context.Post(_=>{if(!main.IsDisposed)main.Restore();},null),null,Timeout.Infinite,false);
+            try{Application.Run(main);}finally{listener.Unregister(null);}
         }
     }
     int Px(int units){using(var g=Graphics.FromHwnd(IntPtr.Zero))return (int)(units*g.DpiX/96f);}
@@ -82,8 +95,29 @@ partial class Choghok:Form {
             Bounds=new Rectangle(area.Left+(area.Width-Px(595))/2,area.Bottom-Px(126),Px(595),Px(78));
             SizeChanged+=(o,e)=>ShapePanel();
             ShapePanel();
+        }else if(test==null){
+            preferences=new DesktopPreferences(data,Environment.GetFolderPath(Environment.SpecialFolder.Startup),Application.ExecutablePath);
+            FormClosing+=(o,e)=>{
+                if(e.CloseReason==CloseReason.UserClosing && !exiting && tray!=null && preferences.CloseToTray){
+                    e.Cancel=true;
+                    Hide();
+                }
+            };
         }
-        Controls.Add(view);Shown+=Init;
+        Controls.Add(view);
+        if(!floating && test==null){
+            var loading=new LoadingView(Icon,data);
+            BackColor=view.DefaultBackgroundColor=loading.BackColor;
+            Controls.Add(loading);
+            loading.BringToFront();
+            view.NavigationCompleted+=(o,e)=>{
+                if(loading.IsDisposed || IsDisposed)return;
+                loading.Dispose();
+                view.BringToFront();
+                if(!e.IsSuccess){Error(new IOException(e.WebErrorStatus.ToString()));ExitApp();}
+            };
+        }
+        Shown+=Init;
         FormClosed+=(o,e)=>{
             Clear();if(download!=null)download.Cancel();
             if(floating){panel=null;return;}
@@ -93,10 +127,20 @@ partial class Choghok:Form {
             FinishUpdates(e.CloseReason);
         };
     }
-    protected override bool ShowWithoutActivation{get{return floating;}}
-    void Restore(){Show();WindowState=FormWindowState.Normal;Activate();}
+    protected override bool ShowWithoutActivation{get{return floating||startInTray;}}
+    void Restore(){
+        startInTray=false;
+        ShowInTaskbar=true;
+        Show();
+        if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;
+        Activate();
+    }
+    void ExitApp(){exiting=true;Close();}
     async void Init(object sender,EventArgs args){
       try{
+        // Changing ShowInTaskbar recreates the native handle. Do it before
+        // attaching the web view and registering shortcuts on that handle.
+        if(startInTray){Hide();ShowInTaskbar=true;}
         var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(data,"WebView"));
         await view.EnsureCoreWebView2Async(env);
         web=view.CoreWebView2;
@@ -113,7 +157,7 @@ partial class Choghok:Form {
             tray=new NotifyIcon{Icon=Icon,Text=Text,Visible=true,ContextMenuStrip=new ContextMenuStrip()};
             tray.ContextMenuStrip.Items.Add("چُغُک  ·  Open",null,(o,e)=>Restore());
             tray.ContextMenuStrip.Items.Add("ضبط  ·  Record / Stop",null,(o,e)=>Toggle());
-            tray.ContextMenuStrip.Items.Add("خروج  ·  Exit",null,(o,e)=>Close());
+            tray.ContextMenuStrip.Items.Add("خروج  ·  Exit",null,(o,e)=>ExitApp());
             tray.DoubleClick+=(o,e)=>Restore();
             Resize+=(o,e)=>{if(WindowState==FormWindowState.Minimized)Hide();};
             StartUpdates();
@@ -121,7 +165,7 @@ partial class Choghok:Form {
         var config=new {catalog,installed=packs.Keys.Where(Installed).ToArray(),hot,paste,englishTest,testing=test!=null};
         await web.AddScriptToExecuteOnDocumentCreatedAsync("window.desktop="+json.Serialize(config));
         web.Navigate("https://choghok.local/"+(floating?"panel.html?"+query:"index.html"));
-      }catch(Exception ex){Error(ex);Close();}
+      }catch(Exception ex){Error(ex);ExitApp();}
     }
     void Clear(){if(audio!=null){audio.Dispose();audio=null;}}
     void Send(params object[] args){if(!IsDisposed&&web!=null)web.PostWebMessageAsJson(json.Serialize(args));}
@@ -173,15 +217,43 @@ partial class Choghok:Form {
         }
         Send("finished");
     }
+    void DesktopSettings(string[] args){
+        if(preferences==null)return;
+        bool failed=false, startup=false, available=true;
+        try{
+            if(args.Length==3){
+                if(args[1]=="startup")preferences.StartsWithWindows=Boolean.Parse(args[2]);
+                if(args[1]=="closeToTray")preferences.CloseToTray=Boolean.Parse(args[2]);
+            }
+        }catch(Exception){failed=true;}
+        try{startup=preferences.StartsWithWindows;}catch(Exception){available=false;failed=true;}
+        Send("preferences",startup,preferences.CloseToTray,available,failed);
+    }
     async void Message(CoreWebView2WebMessageReceivedEventArgs e){
       if(IsDisposed)return;
       try{
         var a=json.Deserialize<string[]>(e.WebMessageAsJson);
         switch(a[0]){
+        case "appearance":
+            if(!floating && test==null){
+                var style=(a[1]=="true"?"en":"fa")+(a[2]=="true"?"-dark":"-light");
+                try{
+                    var file=Path.Combine(data,"window-style");
+                    if(!File.Exists(file)||File.ReadAllText(file)!=style)File.WriteAllText(file,style);
+                }catch(IOException){}catch(UnauthorizedAccessException){}
+            }
+            break;
+        case "preferences":DesktopSettings(a);break;
         case "mic": Clear();audio=new Audio();if(test!=null)audio.Open(test);else audio.Record(floating&&a[1]=="true");Send("started");break;
         case "stop":if(audio!=null)audio.Stop();break;
         case "cancel":Clear();break;
-        case "read":if(audio!=null){var value=audio.Next();if(value=="")await Task.Delay(35);Send("chunk",a[1],value);}break;
+        case "read":
+            var current=audio;
+            if(current!=null){
+                var value=await current.Next();
+                if(current==audio)Send("chunk",a[1],value);
+            }
+            break;
         case "pick":
             using(var d=new OpenFileDialog{Multiselect=true,Filter=(a[1]=="true"?"Video|*.mp4;*.mkv;*.webm;*.avi;*.mov;*.wmv":"Audio|*.mp3;*.wav;*.flac;*.aac;*.m4a;*.wma;*.ogg;*.opus")+"|All|*.*"}){
                 if(d.ShowDialog(this)!=DialogResult.OK)return;

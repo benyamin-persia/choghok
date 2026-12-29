@@ -56,8 +56,16 @@ function printText(value){
  }
  document.body.append(paper);
 }
-host.addEventListener('message',({data:[cmd,a,b,key]})=>{
+host.addEventListener('message',({data:[cmd,a,b,key,failed]})=>{
  switch(cmd){
+ case 'preferences':
+  $('startup').checked=a;
+  $('startup').disabled=!key;
+  $('closing').value=b?'tray':'exit';
+  $('closing').disabled=false;
+  $('windowError').hidden=!failed;
+  windowHintText();
+  break;
  case 'chunk':if(+a===generation){waiting=false;chunk=b;const cb=resume;resume=null;cb?.()}break;
  case 'started':active=true;resume?.();if(!floating){newBatch();begin(true,'mic')}break;
  case 'toggle':

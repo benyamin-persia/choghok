@@ -11,7 +11,11 @@ Run the installer for your user account or extract the portable ZIP to a writabl
 
 Both editions check [choghok.fun](https://choghok.fun/updates.json) for updates at launch. New versions download in the background and install when you exit. Minimizing to the tray keeps Choghok running. The updater verifies the signed release information and archive checksum before replacing app files. Installed languages and settings are preserved. You can keep working offline.
 
-Minimize to the tray and double-click the bird to restore. Exit before a manual update. The installer puts the app in %LOCALAPPDATA%\Programs\Choghok and creates a Start menu shortcut. Remove both to uninstall. Settings and models remain in %LOCALAPPDATA%\Choghok. Portable mode keeps them in Data beside the executable.
+The installer adds a Start menu shortcut and offers a desktop shortcut. In Settings, both editions can start in the tray at sign-in without recording. This is off by default. Turn it off before moving the portable folder or uninstalling. It uses a shortcut in the current user's Startup folder.
+
+Minimize to the tray and double-click the icon to restore. Closing the window quits by default. Choose **Minimize to tray** to keep recordings running when you click ×. To quit or apply pending updates, right-click the tray icon and choose **Exit**.
+
+To uninstall, exit and remove %LOCALAPPDATA%\Programs\Choghok and its shortcuts. Settings and models remain in %LOCALAPPDATA%\Choghok. Portable mode keeps them in Data beside the executable.
 
 </details>
 

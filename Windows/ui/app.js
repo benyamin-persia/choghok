@@ -122,7 +122,10 @@ async function begin(mic,kind){
  }catch(e){if(seq===id)fail(String(e))}
 }
 
-window.applyTheme=night=>document.documentElement.classList.toggle('dark',night);
+window.applyTheme=night=>{
+ document.documentElement.classList.toggle('dark',night);
+ send('appearance',en,night);
+};
 applyTheme(App.night());
 const heights=[6,14,25,10,34,54,19,10,33,62,42,16,35,19,8];
 for(const wave of document.querySelectorAll('.wave')){
@@ -146,6 +149,12 @@ function preferences(){
  $('pTheme').textContent=t('ظاهر','Appearance');
  [t('خودکار','Auto'),t('روشن','Light'),t('تیره','Dark')].forEach((label,i)=>$('theme').options[i].text=label);
  $('theme').value=App.setting('theme')||'auto';
+ $('pStartup').textContent=t('اجرای چغک با شروع ویندوز','Start Choghok with Windows');
+ $('pClosing').textContent=t('با بستن پنجره','When I close the window');
+ $('closing').options[0].text=t('خروج کامل','Quit Choghok');
+ $('closing').options[1].text=t('انتقال کنار ساعت','Minimize to tray');
+ $('windowError').textContent=t('تنظیمات ویندوز در دسترس نیست. دوباره تلاش کن.','Could not access this setting. Please try again.');
+ windowHintText();
  $('helpTitle').textContent=t('چطور یه ویس رو به متن تبدیل کنم؟','How do I transcribe a voice message?');
  $('help').textContent=t('اول ویس رو روی رایانه ذخیره کن. زبان ویس رو انتخاب کن، بعد روی «فایل صوتی» بزن و ویس رو باز کن. برای فیلم هم همین کار رو با دکمه «ویدیو» انجام بده.','Save the message to your PC. Choose the language you hear, tap Audio file and open the recording. For a movie, choose Video instead.');
  $('limitsTitle').textContent=t('چرا بعضی کلمه‌ها اشتباه نوشته می‌شن؟','Why are some words wrong?');
@@ -155,13 +164,21 @@ function preferences(){
  $('recordTitle').textContent=t('اگه از برنامه خارج بشم چی می‌شه؟','Can I switch apps?');
  $('recordHelp').textContent=t('ضبط در پس‌زمینه ادامه دارد. با کوچک کردن پنجره، چُغُک کنار ساعت می‌ماند. برای درج متن، کادر مقصد را فعال کن و Ctrl+Alt+V بزن. متن جای محتوای کلیپ‌بورد را می‌گیرد.','Minimize to the tray to keep recording. Focus a text field and press Ctrl+Alt+V to insert the transcript, replacing your clipboard.');
  $('aboutTitle').textContent=t('درباره چُغُک','About Choghok');
- $('about').textContent=t('چُغُک ۱٫۳','Choghok 1.3')+'\nTinyASR · GPL-3.0-or-later\nVazirmatn · OFL 1.1\ngithub.com/ohmydevops/choghok';
+ $('about').textContent=t('چُغُک ۱٫۴','Choghok 1.4')+'\nTinyASR · GPL-3.0-or-later\nVazirmatn · OFL 1.1\ngithub.com/ohmydevops/choghok';
  $('done').textContent=t('انجام شد','Done');
  $('interface').disabled=busy;
 }
-function openPrefs(){preferences();$('prefs').showModal()}
+function windowHintText(){
+ $('windowHint').hidden=!$('startup').checked && $('closing').value!=='tray';
+ $('windowHint').textContent=$('closing').value==='tray'
+   ?t('ضبط ادامه پیدا می‌کنه. برای بستن کامل، روی آیکون کنار ساعت راست‌کلیک کن و «خروج» رو بزن.','Recording continues in the tray. To quit, right-click the tray icon and choose Exit.')
+   :t('با شروع ویندوز، چغک کنار ساعت باز می‌شه و ضبط نمی‌کنه.','At sign-in, Choghok opens in the tray without recording.');
+}
+function openPrefs(){preferences();send('preferences');$('prefs').showModal();$('prefs').querySelector('.prefsBody').scrollTop=0}
+$('startup').onchange=e=>{e.target.disabled=true;send('preferences','startup',e.target.checked)};
+$('closing').onchange=e=>{e.target.disabled=true;send('preferences','closeToTray',e.target.value==='tray')};
 $('prefs').onclick=e=>{if(e.target===$('prefs')&&e.clientY<$('prefs').getBoundingClientRect().top)$('prefs').close()};
-$('interface').onchange=e=>{save('ui',e.target.value);en=isEnglish(e.target.value);render()};
+$('interface').onchange=e=>{save('ui',e.target.value);en=isEnglish(e.target.value);render();applyTheme(App.night())};
 $('theme').onchange=e=>save('theme',e.target.value);
 const packs={}, labels={}, priority=['fa','en','tr','ar','de','fr','ru','es','it','pt','az','uk'];
 for(const pack of JSON.parse(Models.languages())){

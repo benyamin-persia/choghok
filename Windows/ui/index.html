@@ -185,14 +185,22 @@ button{user-select:none;-webkit-user-select:none}
 <div class="row actions"><button id="copy" disabled onclick="App.copy(out.value)">کپی</button><button id="share" disabled onclick="App.share(out.value)">ارسال</button><button id="saveText" disabled onclick="openExport()">ذخیره</button></div></section>
 <dialog id="prefs">
 <div class="row"><h2 id="pt"></h2><button id="close" onclick="$('prefs').close()">✕</button></div>
+<div class="prefsBody">
 <label><span id="pLang"></span><select id="interface"><option value="auto"></option><option value="fa">فارسی</option><option value="en">English</option></select></label>
 <label><span id="pTheme"></span><select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></label>
+<div id="windowOptions">
+ <label><span id="pStartup"></span><input id="startup" type="checkbox" role="switch" disabled></label>
+ <label><span id="pClosing"></span><select id="closing" disabled><option value="exit"></option><option value="tray"></option></select></label>
+ <p id="windowHint"></p>
+ <p id="windowError" role="alert" hidden></p>
+</div>
 <details><summary id="helpTitle"></summary><p id="help"></p></details>
 <details><summary id="limitsTitle"></summary><p id="limits"></p></details>
 <details><summary id="privacyTitle"></summary><p id="privacy"></p></details>
 <details><summary id="recordTitle"></summary><p id="recordHelp"></p></details>
 <details><summary id="aboutTitle"></summary><p id="about"></p>
 <button type="button" dir="ltr" onclick="send('website')" style="display:block;margin:8px auto;padding:10px 18px">choghok.fun ↗</button></details>
+</div>
 <button id="done" onclick="$('prefs').close()"></button></dialog>
 <dialog id="files">
 <div class="row"><h2 id="exportTitle"></h2><button id="fileClose" onclick="$('files').close()">✕</button></div>

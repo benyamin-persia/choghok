@@ -40,7 +40,7 @@ function drawLive(el,state,onFrame){
   el.replaceChildren(document.createTextNode(current.slice(0,fixed.length)),draft);
   el.scrollTop=follow?el.scrollHeight:before;
   onFrame?.(current);
-  if(current!==full)el.typingTimer=setTimeout(frame,50);
+  if(current!==full)el.typingTimer=setTimeout(frame,25);
  }
  frame();
 }
