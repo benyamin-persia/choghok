@@ -1,11 +1,11 @@
 {
   "android": {
-    "version": "1.4.3"
+    "version": "1.4.4"
   },
   "windows": {
-    "version": "1.4.3",
-    "size": 38839771,
-    "sha256": "3836a5b5a0c44dabb5d261f434e53bb5244609c76ac6114d8f1fe92259881887",
-    "signature": "a1+aYPn9dpoJ0VYv5AMA4S2/QVdXHsbWM1K8HcvdrDYfzcZtxrgXDl6UKadWrly1DJBdP6EUpYShIdVVfxlQysBD62to7bpWbJiMnhzN5/yeJriX6M6jemW0HiD3UWtioWH0QcLgRSk6GUouKB/PQvmylH2RM0rZRfKy15bwYaTqNK/7g94h97fRNn2TnCbPdO5CnRQRKNmdZESDSTvBjmeyNl3aCOUSD4cb5343WX6Watl4Z4j7B1T4w+WtTY6a6ea9p8ILA0tVTpefuwGSKfvgenkfCmcZI4P47LlgA6zSHbeHijjpK+mhOac2DBueXlp7BGFYZeqZlQAaTK1UzBYitBuD4RKVKTaN+uEa54a8WAiEVqjfQI2UPIRvN9oXtMo3U5u32N6TZGh37XND3y1nGxphrBF+CzDrFKkUfQ9XHx1tQZ/wBB1SUcQuqeqvSc+P+XKpyoKLKNd57nZQTb0uIYMa7NTsthGj7vnCJaVgjPGliOQByYsuF8LAaw1H"
+    "version": "1.4.4",
+    "size": 38840039,
+    "sha256": "17ced4814ff40777f8f86066286acdd8a3f6b1ca0837cd26a0922556bdc7a8d3",
+    "signature": "IWOfWjGm4tnjyErs6/dLTezCGJAQGfERsdSjYIPxTFDNmRQ171XFeXMoMoa694Sb2AlhB+eoJaqKLytUD+8oABWQnvQ/H1pYZrEcv2yRFraSuD+94C9+Vm8NtPMuaYGy2TqoA1TOyBHpzViT1L/uJCrK888I5li94xPtptpUk5HL8Eyjma1yqsKNhVdCNndKdNXeAMkc2s8Ntnvs0E9kLRZZ7q+S4LhsgGEBp9LcZDizb7jaJaWIGRfF4b6VMmImPUao5V/0GWPFRamFUI0hSl/FRz1YX4uHf+qJjx04BonOuEsVAgTJTKTqssyuTxuzSAgZjuS7leO+IYhiF0ZiPM1M5AyAjz7Y/xjUvvbJac+e8mP92IgbyxFqvmp9LZT1uC/AlU4b6zLwIQ5VdtOQ/5Mburhi0oyrVD3yq4lrCVym4bOXBdEZ5Vdxm6ujMkFkMgGsSmne7K18wWhkfRar+X3h5wDOC9XJhvMmA/5VFy3vZGY4+bur19l2HnBZmCJy"
   }
 }

@@ -16,7 +16,7 @@ document.addEventListener('keydown', e => {
 });
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 // Only cover pending artwork. Cached images and text are visible immediately.
-for (const img of document.querySelectorAll('#perch, .gallery img')) {
+for (const img of document.querySelectorAll('#perch, .shots img')) {
   if (img.complete) continue;
   const frame = img.parentElement;
   const reveal = () => frame.classList.remove('loading-art');
@@ -262,79 +262,55 @@ if(!reduce.matches && 'IntersectionObserver' in window && Element.prototype.anim
      });
    }
  },{threshold:0});
- document.querySelectorAll('.gallery .signal,.gallery h2,.pair,.more-views,.help h3,.help details').forEach(el=>entrance.observe(el));
+ document.querySelectorAll('.gallery .signal,.gallery h2,.help h3,.help details').forEach(el=>entrance.observe(el));
 }
 
-// Keep the links usable without scripting and for opening the original in a new tab.
+// Without JavaScript both sets remain visible as ordinary image links.
 function setupGallery(){
- const links=[...document.querySelectorAll('.gallery :is(.pair,.extras) a')];
- if(!links.length || !window.HTMLDialogElement)return;
- const [close,prev,next,zoom,fit,loading,error,original]=({
-  fa:['بستن','قبلی','بعدی','بزرگ‌نمایی','اندازهٔ پنجره','در حال بارگذاری تصویر…','تصویر بارگذاری نشد.','باز کردن فایل اصلی'],
-  ar:['إغلاق','السابق','التالي','تكبير','ملاءمة الشاشة','جارٍ تحميل الصورة…','تعذر تحميل الصورة.','فتح الصورة الأصلية'],
-  ru:['Закрыть','Назад','Далее','Увеличить','По размеру окна','Загрузка…','Не удалось загрузить изображение.','Открыть оригинал'],
-  tr:['Kapat','Önceki','Sonraki','Yakınlaştır','Ekrana sığdır','Görsel yükleniyor…','Görsel yüklenemedi.','Orijinali aç']
- })[document.documentElement.lang]||['Close','Previous','Next','Zoom in','Fit to window','Loading image…','Image failed to load.','Open original'];
- const viewer=document.createElement('dialog');
- viewer.id='viewer';
- viewer.setAttribute('aria-labelledby','imageTitle');
- viewer.innerHTML='<div class="viewerTools"><strong id="imageTitle" aria-live="polite"></strong><button class="magnify"></button><button class="dismiss" autofocus>×</button></div>'+
-  '<div class="imageStage"></div><div class="viewerNav"><button>‹</button><bdi dir="ltr"></bdi><button>›</button></div>';
- document.body.append(viewer);
- const stage=viewer.querySelector('.imageStage');
- const [scale,exit,back,forward]=viewer.querySelectorAll('button');
- for(const [button,label] of [[exit,close],[back,prev],[forward,next]]) {
-  button.title=label;
-  button.setAttribute('aria-label',label);
+ const platforms=document.querySelector('.platforms');
+ if(!platforms)return;
+ const buttons=[...platforms.children];
+ function select(active){
+  for(const button of buttons){
+   button.setAttribute('aria-pressed',button===active);
+   $(button.getAttribute('aria-controls')).hidden=button!==active;
+  }
  }
- let index;
- function resize(large){
-  stage.classList.toggle('large',large);
-  scale.textContent=large?'−':'+';
-  scale.title=large?fit:zoom;
-  scale.setAttribute('aria-label',scale.title);
-  stage.scrollTo(0,0);
- }
- function show(i){
-  index=(i+links.length)%links.length;
-  const link=links[index],img=new Image(),status=document.createElement('div');
-  img.alt=link.querySelector('img').alt;
-  $('imageTitle').textContent=img.alt;
-  viewer.querySelector('bdi').textContent=(index+1)+' / '+links.length;
-  status.setAttribute('role','status');
-  status.textContent=loading;
-  stage.replaceChildren(status);
-  resize(false);
-  scale.disabled=true;
-  if(!viewer.open)viewer.showModal();
-  img.onload=()=>{
-   if(!stage.contains(status))return;
-   stage.replaceChildren(img);
-   scale.disabled=false;
-  };
-  img.onerror=()=>{
-   const file=document.createElement('a');
-   file.href=link.href;file.textContent=original;
-   status.replaceChildren(error+' ',file);
-  };
-  img.onclick=scale.onclick=()=>resize(!stage.classList.contains('large'));
-  img.src=link.href;
- }
- links.forEach((link,i)=>{
-  link.setAttribute('aria-haspopup','dialog');
-  link.addEventListener('click',e=>{
-   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
-   e.preventDefault();show(i);
+ buttons.forEach(button=>button.onclick=()=>select(button));
+ select(buttons[matchMedia('(max-width:740px)').matches?0:1]);
+ platforms.hidden=false;
+ if(!window.PhotoSwipe)return;
+ const [closeTitle,arrowPrevTitle,arrowNextTitle,zoomTitle,errorMsg]=({
+  fa:['بستن','قبلی','بعدی','تغییر بزرگ‌نمایی','تصویر بارگذاری نشد.'],
+  ar:['إغلاق','السابق','التالي','تكبير وتصغير','تعذر تحميل الصورة.'],
+  ru:['Закрыть','Назад','Далее','Масштаб','Не удалось загрузить изображение.'],
+  tr:['Kapat','Önceki','Sonraki','Yakınlaştır','Görsel yüklenemedi.']
+ })[document.documentElement.lang]||['Close','Previous','Next','Zoom','Image failed to load.'];
+ for(const group of document.querySelectorAll('.shots')){
+  const links=[...group.querySelectorAll('a')];
+  const dataSource=links.map(element=>{
+   const img=element.querySelector('img');
+   return {element,src:element.href,alt:img.alt,width:+img.getAttribute('width'),height:+img.getAttribute('height')};
   });
- });
- exit.onclick=()=>viewer.close();
- viewer.onclick=e=>{if(e.target===viewer||e.target===stage)viewer.close()};
- back.onclick=()=>show(index-1);
- forward.onclick=()=>show(index+1);
- viewer.onkeydown=e=>{
-  if(!['ArrowLeft','ArrowRight'].includes(e.key)||stage.classList.contains('large'))return;
-  e.preventDefault();show(index+(e.key==='ArrowLeft'?-1:1));
- };
- viewer.onclose=()=>stage.replaceChildren();
+  links.forEach((link,index)=>{
+   link.setAttribute('aria-haspopup','dialog');
+   link.addEventListener('click',event=>{
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
+    event.preventDefault();
+    const viewer=new PhotoSwipe({
+     dataSource,index,closeTitle,arrowPrevTitle,arrowNextTitle,zoomTitle,errorMsg,
+     bgOpacity:.96,showHideAnimationType:'fade',padding:{top:56,bottom:48,left:8,right:8}
+    });
+    viewer.on('uiRegister',()=>viewer.ui.registerElement({
+     name:'caption',appendTo:'root',onInit(el){
+      el.dir='auto';
+      el.setAttribute('aria-live','polite');
+      viewer.on('change',()=>el.textContent=links[viewer.currIndex].textContent);
+     }
+    }));
+    viewer.init();
+   });
+  });
+ }
 }
 setupGallery();

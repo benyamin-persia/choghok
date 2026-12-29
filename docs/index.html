@@ -30,9 +30,11 @@
 <meta name="twitter:description" content="Transcribe speech, audio and video offline in 73 languages. Download Choghok free for Android and Windows.">
 <meta name="twitter:image" content="https://choghok.fun/share-en.png?v=2">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Choghok","url":"https://choghok.fun/","description":"Transcribe speech, audio and video offline in 73 languages. Download Choghok free for Android and Windows.","operatingSystem":"Android, Windows","applicationCategory":"ProductivityApplication","screenshot":"https://choghok.fun/sample-en.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
-<link rel="stylesheet" href="site.css?v=11">
+<link rel="stylesheet" href="vendor/photoswipe-5.4.4/photoswipe.css">
+<link rel="stylesheet" href="site.css?v=12">
 <script src="locale.js?v=1" defer></script>
-<script src="site.js?v=13" defer></script>
+<script src="vendor/photoswipe-5.4.4/photoswipe.umd.min.js" defer></script>
+<script src="site.js?v=14" defer></script>
 </head>
 <body>
 <main>
@@ -68,7 +70,7 @@
 <h1>You speak.<br><em>Choghok writes.</em></h1>
 <p>Turn speech, audio and video into text offline in 73 languages. Your audio stays on your device.</p>
 <div class="buttons">
-<a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.3/Choghok-1.4.3.apk" class="get"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17a10 10 0 0 1 20 0Z" fill="currentColor"/><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M7 9 4 4m13 5 3-5"/><g fill="#55f0cc"><circle cx="7.6" cy="13" r="1"/><circle cx="16.4" cy="13" r="1"/></g></svg><span>Android<small dir="ltr">APK 1.4.3 · 37 MiB</small></span></a>
+<a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.4/Choghok-1.4.4.apk" class="get"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17a10 10 0 0 1 20 0Z" fill="currentColor"/><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M7 9 4 4m13 5 3-5"/><g fill="#55f0cc"><circle cx="7.6" cy="13" r="1"/><circle cx="16.4" cy="13" r="1"/></g></svg><span>Android<small dir="ltr">APK 1.4.4 · 37 MiB</small></span></a>
 <button type="button" class="get win" aria-haspopup="dialog" aria-controls="windows-options"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2h9v9H2zM13 2h9v9h-9zM2 13h9v9H2zM13 13h9v9h-9z"/></svg><span>Windows<small dir="ltr">EXE · ZIP</small></span></button>
 <a class="web" href="webapp/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><circle cx="12" cy="12" r="10.25"/><circle cx="12" cy="12" r="4.5"/><path d="M12 7.5h9.2M8.1 14.25 3.5 6.3m12.4 7.95-4.6 7.95"/></svg><bdi>Web App</bdi><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></a>
 <button type="button" class="soon" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="1.7" width="13" height="20.6" rx="3"/><path d="M10.5 4.6h3M10 19.6h4"/></svg><span><bdi>iPhone</bdi><small>Coming soon</small></span></button>
@@ -97,15 +99,22 @@
 <section class="wrap gallery" id="preview">
 <div class="signal" aria-hidden="true"><svg viewBox="0 0 72 32"><path d="M4 14v4"/><path d="M12 11v10"/><path d="M20 7v18"/><path d="M28 11.5v9"/><path d="M36 2v28"/><path d="M44 8.5v15"/><path d="M52 5.5v21"/><path d="M60 12v8"/><path d="M68 14v4"/></svg></div>
 <h2>Choghok on desktop and mobile</h2>
-<div class="pair"><a href="sample-en.png"><img loading="lazy" src="sample-en.png" width="1515" height="1065" alt="Windows sample transcript"></a><a href="android-app.png?v=1.4.3"><img loading="lazy" src="android-app.png?v=1.4.3" width="1080" height="2340" alt="Choghok 1.4.3 on Android with voice typing and live captions"></a></div>
-<details class="more-views"><summary><svg class="topic-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM3 17l6-6 4 4 3-3 5 5M16 8h.1"/></svg><span>More screenshots</span></summary><div class="answer">
-<div class="extras phones">
-<figure><a href="android/typing-en.png"><img loading="lazy" width="1080" height="2340" src="android/typing-en.png" alt="Voice typing"></a><figcaption>Voice typing</figcaption></figure>
-<figure><a href="android/video-en.png"><img loading="lazy" width="1080" height="2340" src="android/video-en.png" alt="Live captions"></a><figcaption>Live captions</figcaption></figure>
-<figure><a href="android/guide-typing-en.png"><img loading="lazy" width="1080" height="2340" src="android/guide-typing-en.png" alt="Setup guide"></a><figcaption>Setup guide</figcaption></figure>
+<div class="platforms" hidden>
+<button aria-controls="android-shots">Android</button>
+<button aria-controls="windows-shots">Windows</button>
 </div>
-<div class="extras"><a href="windows-dark.png"><img loading="lazy" width="1515" height="1065" src="windows-dark.png" alt="Recorder"></a><a href="options.png"><img loading="lazy" width="1515" height="1065" src="options.png" alt="Captions"></a><a href="files.png"><img loading="lazy" width="1515" height="1065" src="files.png" alt="Export"></a></div></div></details>
-
+<div class="shots" id="android-shots" aria-label="Android">
+<a href="android-app.png?v=144"><img loading="lazy" src="android-app.png?v=144" width="1080" height="2340" alt="Choghok 1.4.4 on Android with voice typing and live captions"><span>Home</span></a>
+<a href="android/typing-en.png?v=144"><img loading="lazy" src="android/typing-en.png?v=144" width="1080" height="2340" alt="Voice typing"><span>Voice typing</span></a>
+<a href="android/video-en.png?v=144"><img loading="lazy" src="android/video-en.png?v=144" width="1080" height="2340" alt="Live captions"><span>Live captions</span></a>
+<a href="android/guide-typing-en.png?v=144"><img loading="lazy" src="android/guide-typing-en.png?v=144" width="1080" height="2340" alt="Setup guide"><span>Setup guide</span></a>
+</div>
+<div class="shots" id="windows-shots" aria-label="Windows">
+<a href="sample-en.png?v=144"><img loading="lazy" src="sample-en.png?v=144" width="1515" height="1065" alt="Windows sample transcript"><span>Transcript</span></a>
+<a href="windows-dark.png?v=144"><img loading="lazy" src="windows-dark.png?v=144" width="1515" height="1065" alt="Recorder"><span>Recorder</span></a>
+<a href="options.png?v=144"><img loading="lazy" src="options.png?v=144" width="1515" height="1065" alt="Captions"><span>Captions</span></a>
+<a href="files.png?v=144"><img loading="lazy" src="files.png?v=144" width="1515" height="1065" alt="Export"><span>Save PDF</span></a>
+</div>
 <div class="help"><h3>Guides & questions</h3>
 <details id="android-guide"><summary><svg class="topic-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM11 18h2M10 5h4"/></svg><span>How do I use Choghok on Android?</span></summary><div class="answer">
 <p>Choose the spoken language. To transcribe a recording, open <b>Audio file</b> or <b>Video</b> and tap <b>Save</b> for PDF or Word.</p>
@@ -123,8 +132,8 @@
 <form method="dialog"><button aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button></form>
 <h2 id="windows-title">Download for Windows</h2>
 <p><bdi>Windows 10 / 11 · x64 · 37 MiB</bdi></p>
-<a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.3/Choghok-Setup-x64.exe"><bdi class="format">EXE</bdi><span><strong>Installer</strong><small>Run the EXE to install Choghok.</small></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg></a>
-<a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.3/Choghok-Portable-x64.zip"><bdi class="format">ZIP</bdi><span><strong>Portable</strong><small>Extract the ZIP and run Choghok without installing.</small></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg></a>
+<a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.4/Choghok-Setup-x64.exe"><bdi class="format">EXE</bdi><span><strong>Installer</strong><small>Run the EXE to install Choghok.</small></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg></a>
+<a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.4/Choghok-Portable-x64.zip"><bdi class="format">ZIP</bdi><span><strong>Portable</strong><small>Extract the ZIP and run Choghok without installing.</small></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg></a>
 </div>
 </dialog>
 </main>

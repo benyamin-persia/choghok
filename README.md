@@ -3,23 +3,38 @@
 <p align="center"><strong><a href="https://choghok.fun/webapp/">Web App</a></strong> · <a href="https://choghok.fun/">Website</a> · <a href="README.fa.md">فارسی</a></p>
 
 <p align="center">
-  <a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.3/Choghok-1.4.3.apk"><img width="150" height="35" alt="Download Android APK" src="https://choghok.fun/android.svg"></a>
+  <a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.4/Choghok-1.4.4.apk"><img width="150" height="35" alt="Download Android APK" src="https://choghok.fun/android.svg"></a>
   &nbsp;
-  <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.3/Choghok-Setup-x64.exe"><img width="150" height="35" alt="Download Windows installer" src="https://choghok.fun/windows.svg"></a>
+  <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.4/Choghok-Setup-x64.exe"><img width="150" height="35" alt="Download Windows installer" src="https://choghok.fun/windows.svg"></a>
 </p>
-<p align="center"><a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.3/Choghok-Portable-x64.zip">Portable Windows ZIP</a> · <a href="https://github.com/ohmydevops/choghok/releases">All releases</a></p>
+<p align="center"><a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.4/Choghok-Portable-x64.zip">Portable Windows ZIP</a> · <a href="https://github.com/ohmydevops/choghok/releases">All releases</a></p>
 
-<table align="center">
-  <tr><td align="center"><a href="https://choghok.fun/sample-en.png"><img alt="Transcribed recording on Windows" src="https://choghok.fun/sample-en.png" width="73%"></a> <a href="https://choghok.fun/android-app.png?v=1.4.3"><img alt="Recording, captions and voice typing on Android" src="https://choghok.fun/android-app.png?v=1.4.3" width="23.7%"></a></td></tr>
-  <tr><th align="center">View full size · <a href="https://choghok.fun/sample-en.png">Windows</a> &nbsp; · &nbsp; <a href="https://choghok.fun/android-app.png?v=1.4.3">Android 1.4.3</a></th></tr>
-</table>
+<h3 align="center">Choghok on Windows and Android</h3>
+
+<p align="center" dir="ltr">
+  <a href="docs/sample-en.png"><img src="docs/sample-en.png" width="72%" alt="Windows transcript"></a>
+  <a href="docs/android-app.png"><img src="docs/android-app.png" width="23.35%" alt="Recording and voice typing on Android"></a>
+</p>
+
+<p align="center"><a href="https://choghok.fun/#preview">View gallery</a></p>
 
 <details>
 <summary>More screenshots</summary>
 
-<img src="https://choghok.fun/windows-dark.png" width="74%" alt="Windows"> <a href="https://choghok.fun/android/typing-en.png"><img src="https://choghok.fun/android/typing-en.png" width="24%" alt="Voice typing in another app"></a>
-<img src="https://choghok.fun/options.png" width="74%" alt="Caption preview"> <a href="https://choghok.fun/android/video-en.png"><img src="https://choghok.fun/android/video-en.png" width="24%" alt="Live video captions"></a>
-<img src="https://choghok.fun/files.png" width="74%" alt="Export"> <a href="https://choghok.fun/android/guide-typing-en.png"><img src="https://choghok.fun/android/guide-typing-en.png" width="24%" alt="Voice typing setup"></a>
+<p align="center" dir="ltr">
+  <a href="docs/windows-dark.png"><img src="docs/windows-dark.png" width="72%" alt="Windows recorder in dark mode"></a>
+  <a href="docs/android/typing-en.png"><img src="docs/android/typing-en.png" width="23.35%" alt="Android voice typing"></a>
+</p>
+
+<p align="center" dir="ltr">
+  <a href="docs/options.png"><img src="docs/options.png" width="72%" alt="Windows live captions"></a>
+  <a href="docs/android/video-en.png"><img src="docs/android/video-en.png" width="23.35%" alt="Android live captions"></a>
+</p>
+
+<p align="center" dir="ltr">
+  <a href="docs/files.png"><img src="docs/files.png" width="72%" alt="Save a PDF on Windows"></a>
+  <a href="docs/android/guide-typing-en.png"><img src="docs/android/guide-typing-en.png" width="23.35%" alt="Android voice typing setup"></a>
+</p>
 
 </details>
 
@@ -32,7 +47,7 @@ When online, Choghok checks [choghok.fun](https://choghok.fun/updates.json) for 
 
 For important meetings or interviews, choose the original audio or video file. Choghok processes each speech segment in context, so the transcript may be more accurate than live captions.
 
-- **Recording and files** — Choose the spoken language. Select **Tap to record**, **Audio file** or **Video**. Use **Save** for PDF or Word.
+- **Recording and files** — Choose the spoken language. Record speech or open an audio or video file. On Windows, choose **Word** or **PDF** below the transcript. On Android, tap **Save** and choose a format.
 - **Live captions (Android 10+)** — Tap **Device audio**, grant the requested permissions and play a video. Some apps block audio capture.
 - **Voice typing (Android 13+)** — Tap **Voice typing**, enable **Choghok voice typing** in Accessibility and allow the microphone. Tap a text field in another app, tap the Choghok logo and speak. Tap the red button to finish.
 

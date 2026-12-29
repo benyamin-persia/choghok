@@ -1,13 +1,13 @@
 # Choghok for Android
 
-[Download APK 1.4.3](https://github.com/ohmydevops/choghok/releases/download/v1.4.3/Choghok-1.4.3.apk) · Android 9+ · 37 MiB · [فارسی](README.fa.md)
+[Download APK 1.4.4](https://github.com/ohmydevops/choghok/releases/download/v1.4.4/Choghok-1.4.4.apk) · Android 9+ · 37 MiB · [فارسی](README.fa.md)
 
 Transcribe offline, caption videos or dictate directly into other apps.
 
 <p align="center">
-<a href="https://choghok.fun/android-app.png?v=1.4.3"><img src="https://choghok.fun/android-app.png?v=1.4.3" width="30%" alt="Recording, captions and voice typing on Android"></a>
-<a href="https://choghok.fun/android/typing-en.png"><img src="https://choghok.fun/android/typing-en.png" width="30%" alt="Voice typing in another app"></a>
-<a href="https://choghok.fun/android/video-en.png"><img src="https://choghok.fun/android/video-en.png" width="30%" alt="Live video captions"></a>
+<a href="../docs/android-app.png"><img src="../docs/android-app.png" width="30%" alt="Recording, captions and voice typing on Android"></a>
+<a href="../docs/android/typing-en.png"><img src="../docs/android/typing-en.png" width="30%" alt="Voice typing in another app"></a>
+<a href="../docs/android/video-en.png"><img src="../docs/android/video-en.png" width="30%" alt="Live video captions"></a>
 </p>
 
 ## Getting started
@@ -16,7 +16,7 @@ Persian is included. Download other languages once. To change the interface, go 
 
 When online, Choghok checks [choghok.fun](https://choghok.fun/updates.json) for updates at launch. On Android, choose **Download** or **Later**.
 
-Open **Settings & help → Which permissions does Choghok need and why?** to see what each permission does or review [the Android source for this version](https://github.com/ohmydevops/choghok/tree/v1.4.3/Android).
+Open **Settings & help → Which permissions does Choghok need and why?** to see what each permission does or review [the Android source for this version](https://github.com/ohmydevops/choghok/tree/v1.4.4/Android).
 
 For important meetings or interviews, choose the original audio or video file. Choghok processes each speech segment in context, so the transcript may be more accurate than live captions.
 
@@ -26,7 +26,7 @@ For important meetings or interviews, choose the original audio or video file. C
 
 The logo shows the speech language, for example FA or EN. Some fields insert text only at the end. Password fields are excluded. Tap **Voice typing** again in Choghok to turn it off.
 
-[Voice typing walkthrough](https://choghok.fun/android/guide-typing-en.png) · [Settings](https://choghok.fun/android/settings.png?v=1.4.3) · [Languages](https://choghok.fun/android/lang.png?v=1.4.3) · [Permissions](https://choghok.fun/android/permissions-en.png)
+[Voice typing walkthrough](../docs/android/guide-typing-en.png) · [Settings](../docs/android/settings.png) · [Languages](../docs/android/lang.png) · [Permissions](../docs/android/permissions-en.png)
 
 <details>
 <summary>Developer resources</summary>
