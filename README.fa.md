@@ -1,6 +1,6 @@
 <h1 align="center"><img src="https://choghok.fun/bird.svg" width="38" height="38" alt=""> چُغُک</h1>
 <p align="center" dir="rtl">صدای کلاس را به متن تبدیل کن یا برای ویدیو زیرنویس زنده بگیر.<br>چُغُک ۷۳ زبان را می‌شناسد و آفلاین روی دستگاهت کار می‌کند.</p>
-<p align="center" dir="rtl"><strong><a href="https://choghok.fun/webapp/fa.html">Web App · تبدیل گفتار به متن را در مرورگر امتحان کن</a></strong> · <a href="https://choghok.fun/fa.html">وب‌سایت</a> · <a href="README.md">English</a></p>
+<p align="center" dir="rtl"><strong><a href="https://choghok.fun/webapp/fa.html">وب‌اپ</a></strong> · <a href="https://choghok.fun/fa.html">وب‌سایت</a> · <a href="README.md">English</a></p>
 
 <p align="center">
   <a href="https://github.com/ohmydevops/choghok/releases/download/v1.2/Choghok-1.2.apk"><img width="150" height="35" alt="دانلود اندروید" src="https://choghok.fun/android.svg"></a>

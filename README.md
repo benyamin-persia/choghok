@@ -1,6 +1,6 @@
 <h1 align="center"><img src="https://choghok.fun/bird.svg" width="38" height="38" alt=""> Choghok</h1>
 <p align="center">Transcribe a lecture or follow a video with live captions.<br>Choghok turns speech into text offline in 73 languages, right on your device.</p>
-<p align="center"><strong><a href="https://choghok.fun/webapp/">Web App · Try speech to text in your browser</a></strong> · <a href="https://choghok.fun/">Website</a> · <a href="README.fa.md">فارسی</a></p>
+<p align="center"><strong><a href="https://choghok.fun/webapp/">Web App</a></strong> · <a href="https://choghok.fun/">Website</a> · <a href="README.fa.md">فارسی</a></p>
 
 <p align="center">
   <a href="https://github.com/ohmydevops/choghok/releases/download/v1.2/Choghok-1.2.apk"><img width="150" height="35" alt="Download Android APK" src="https://choghok.fun/android.svg"></a>
