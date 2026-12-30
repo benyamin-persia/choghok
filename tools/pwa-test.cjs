@@ -132,10 +132,7 @@ const server = http.createServer((req,res)=>{
     await greeting.evaluate(el=>el.getAnimations()[0].finish());
     await greeting.waitFor({state:'hidden'});
     assert(await fitsStudio());
-    await page.click('#replayWelcome');
-    await greeting.waitFor({state:'visible'});
-    await page.click('#replayWelcome');
-    assert(await greeting.isHidden());
+    assert.equal(await page.locator('#replayWelcome').count(),0);
     await page.setViewportSize({width:390,height:844});
     await page.click('#birdMode');
     await page.click('#birdMode');
@@ -211,7 +208,7 @@ const server = http.createServer((req,res)=>{
     await direct.waitForSelector('#speechReady');
     assert.equal(direct.url(),base+'/webapp/choghoki-fa.html?speech=fa');
     assert.equal(await direct.evaluate(()=>!!navigator.serviceWorker.controller),false);
-    assert.equal(await direct.getAttribute('#replayWelcome','aria-label'),'پیام جوجو');
+    assert.equal(await direct.locator('#replayWelcome').count(),0);
     assert(await page.isVisible('#record.active'));
     await direct.close();
     await page.bringToFront();

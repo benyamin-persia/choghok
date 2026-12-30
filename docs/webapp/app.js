@@ -463,13 +463,6 @@ share.onclick = async () => {
 };
 const welcome=$('birdWelcome'), stage=$('stage');
 const welcomeKey='choghok-bird-welcome-v2';
-const replay=document.createElement('button');
-replay.id='replayWelcome';
-replay.type='button';
-replay.setAttribute('aria-controls',welcome.id);
-replay.setAttribute('aria-expanded','false');
-replay.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a9 8 0 0 1-9 8 11 11 0 0 1-3-.5L4 21l1.2-4.8A8 8 0 0 1 3 11a9 8 0 0 1 18 0Z"/><path d="M8 11h.1m3.9 0h.1m3.9 0h.1"/></svg>';
-share.after(replay);
 let welcomed=false, layout;
 const caption={
   get visible(){return !!layout},
@@ -507,20 +500,18 @@ function hideWelcome(){
   welcomeObserver.disconnect();
   layout=null;
   welcome.hidden=true;
-  replay.setAttribute('aria-expanded','false');
   stage.style.removeProperty('scale');
 }
-function showWelcome(manual=false){
-  if((welcomed && !manual) || $('typewriter').hidden || document.hidden || !languagesReady ||
+function showWelcome(){
+  if(welcomed || $('typewriter').hidden || document.hidden || !languagesReady ||
      document.documentElement.classList.contains('loading-studio'))return;
   welcomed=true;
   try{
-    if(!manual && !document.documentElement.hasAttribute('data-show-welcome') &&
+    if(!document.documentElement.hasAttribute('data-show-welcome') &&
        sessionStorage.getItem(welcomeKey))return;
   }catch{}
   dismissTip();
   welcome.hidden=false;
-  replay.setAttribute('aria-expanded','true');
   fitWelcome();
   for(const node of [welcome,stage,$('typewriter')])welcomeObserver.observe(node);
   // Don't consume a session while the page is still loading or in the background.
@@ -530,7 +521,6 @@ function markWelcomeSeen(){
   if(document.hidden)return;
   try{sessionStorage.setItem(welcomeKey,'1')}catch{}
 }
-replay.onclick=()=>welcome.hidden?showWelcome(true):hideWelcome();
 document.addEventListener('visibilitychange',()=>{
   welcome.style.animationPlayState=document.hidden?'paused':'';
   if(!welcome.hidden && !document.hidden)requestAnimationFrame(markWelcomeSeen);
@@ -575,8 +565,6 @@ document.addEventListener('visibilitychange',showTip);
 speech.addEventListener('change',dismissTip);
 for(const button of [record,$('download')])button.addEventListener('click',dismissTip);
 function modeLabel() {
-  replay.title={fa:'پیام جوجو',en:'Choghok’s message',ar:'رسالة تشغوك',ru:'Сообщение Чогока',tr:'Çogok’un mesajı'}[locale];
-  replay.setAttribute('aria-label',replay.title);
   const [message,close]=tips[locale];
   tip.firstChild.textContent=message;
   tip.lastChild.setAttribute('aria-label',close);

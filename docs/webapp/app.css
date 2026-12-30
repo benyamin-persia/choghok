@@ -139,7 +139,7 @@ html:has(#typewriter:not([hidden])){
  background:radial-gradient(ellipse at 50% 42%,#23413f,transparent 58%) fixed,#060d13;
  color:#f8f6df;--muted:#aec6c5;--green:#82efca;--line:#ffffff26;--field:#13282c;
 }
-#clearPaper,#replayWelcome{display:none}
+#clearPaper{display:none}
 body:has(#typewriter:not([hidden])){
  width:min(95%,1200px);
  display:flex;flex-direction:column;height:100svh;height:100dvh;
@@ -151,13 +151,6 @@ body:has(#typewriter:not([hidden])){
  #home img{width:29px;height:29px}
  #home small{display:none}
  .modes{gap:4px;padding:4px;border-radius:15px;background:#102125bd;border:1px solid #a3d8d326}
- #replayWelcome{display:flex;width:34px;min-height:34px;padding:0;border-radius:9px;color:#b1c9c6;background:transparent;border:0}
- #replayWelcome svg{width:19px;height:19px}
- @media(min-width:1000px){
-  #replayWelcome{width:auto;padding:4px 9px;gap:6px;font-size:13px;font-weight:600}
-  #replayWelcome:after{content:attr(aria-label)}
- }
- #replayWelcome:is(:hover,[aria-expanded=true]){color:#91f2ce;background:#81dabb18}
  #birdMode img{display:none}
  #birdMode[aria-checked=true]{background:#76e3bd12;color:#afdfd0;border-color:#76e3bd38}
  #birdMode:after{width:25px;height:15px;background:#48ac90 radial-gradient(circle at 8px 50%,#ecfff7 4px,transparent 5px)}
@@ -246,7 +239,7 @@ body:has(#typewriter:not([hidden])){
   .studioDock:has(#copy:enabled) #voiceLanguage{max-width:100%}
   #voiceLanguage :is(#speech-trigger,#speech){min-height:44px;font-size:15px}
   #voiceLanguage #download{min-height:44px;font-size:12px;padding-inline:2px}
-  #language-trigger,#shareMode,#typingSound,#birdMode,#replayWelcome{
+  #language-trigger,#shareMode,#typingSound,#birdMode{
    order:2;flex:0 0 44px;width:44px;min-height:44px;gap:0;padding:0;font-size:0;
    justify-content:center;background:transparent;border:0;color:#b4d3cf
   }
