@@ -75,6 +75,13 @@ for (const lang of Object.keys(locales)) {
   const image = tags.match(/property="og:image" content="([^"]+)"/)[1];
   const studio = read('webapp/'+(lang==='en'?'index':lang)+'.html')
     .replace('<html ', '<html data-choghoki ')
+    // Load the renderer while the studio starts instead of waiting for
+    // app.js → writer.js → scene.js. Leave the regular editor lightweight.
+    .replace(/<script type="importmap">.*<\/script>/, map => [
+      map,
+      '<link rel="modulepreload" href="../vendor/three/three.module.js">',
+      '<link rel="modulepreload" href="../vendor/three/addons/geometries/RoundedBoxGeometry.js">'
+    ].join('\n'))
     .replace('../locale.js?v=1','../locale.js?v=2')
     .replace(/<title>.*<\/title>/,'<title>'+studioTitle+'</title>')
     .replace(/<meta name="description".*/,'<meta name="description" content="'+studioDescription+'">')
