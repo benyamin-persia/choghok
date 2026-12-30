@@ -426,7 +426,7 @@ async function setMode(enabled) {
   syncModeUrl();
   if (enabled && !writer) {
     try {
-      loadingWriter ??= import('./writer.js?v=4').then(m=>m.createWriter(output,speech));
+      loadingWriter ??= import('./writer.js?v=5').then(m=>m.createWriter(output,speech));
       writer = await loadingWriter;
       writer.ready.finally(()=>{sceneReady=true;refreshSkeleton()});
     } catch {

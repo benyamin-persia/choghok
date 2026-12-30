@@ -31,7 +31,7 @@ export function createWriter(output,speech) {
     document.fonts.load('20px Vazir','پښتو'),
     document.fonts.load('650 20px Caveat','Hello Привет')
   ]);
-  const ready=Promise.all([import('../scene.js?v=9'),document.fonts.ready,handwriting]).then(([{studio}])=>{
+  const ready=Promise.all([import('../scene.js?v=10'),document.fonts.ready,handwriting]).then(([{studio}])=>{
     studio(stage,clip,reduced);
     stage.classList.remove('flat');
     return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
