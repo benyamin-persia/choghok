@@ -2,7 +2,15 @@
 
 [فارسی](CHANGELOG.fa.md)
 
-<details open><summary>Version 1.4.5</summary>
+<details open><summary>Version 1.4.6</summary>
+
+- Add the quick recording widget from **Settings & help** or your home screen’s widget picker.
+- Tap the bird to open Choghok and start listening. The first time, allow microphone access if prompted.
+- The widget shows the selected speech language and updates when you change it. The bird blinks and moves gently.
+
+</details>
+
+<details><summary>Version 1.4.5</summary>
 
 - Short permission guides adapt to your Android version, device and current access.
 - If microphone access was denied, Choghok shows how to allow it and resumes your task when you return from Settings.
