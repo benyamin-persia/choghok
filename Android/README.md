@@ -12,7 +12,7 @@ Transcribe offline, caption videos or dictate directly into other apps.
 
 ## Getting started
 
-Persian is included. Download other languages once. To change the interface, go to **Settings → App language**.
+Persian is included. Download other languages once. To change the interface, go to **Settings & help → App language**.
 
 When online, Choghok checks [choghok.fun](https://choghok.fun/updates.json) for updates at launch. On Android, choose **Download** or **Later**.
 

@@ -1,6 +1,6 @@
 <h1 align="center"><img src="https://choghok.fun/bird.svg" width="38" height="38" alt=""> چُغُک</h1>
 <p align="center" dir="rtl">صدای کلاس را به متن تبدیل کن یا برای ویدیو زیرنویس زنده بگیر.<br>چُغُک ۷۳ زبان را می‌شناسد و آفلاین روی دستگاهت کار می‌کند.</p>
-<p align="center" dir="rtl"><strong><a href="https://choghok.fun/webapp/fa.html">وب‌اپ</a></strong> · <a href="https://choghok.fun/fa.html">وب‌سایت</a> · <a href="README.md">English</a></p>
+<p align="center" dir="rtl"><strong><a href="https://choghok.fun/webapp/fa.html">وب‌اپ</a></strong> · <a href="https://choghok.fun/webapp/choghoki-fa.html">حالت چُغُکی</a> · <a href="https://choghok.fun/fa.html">وب‌سایت</a> · <a href="README.md">English</a></p>
 
 <p align="center">
   <a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.6/Choghok-1.4.6.apk"><img width="150" height="35" alt="دانلود اندروید" src="https://choghok.fun/android.svg"></a>
@@ -56,7 +56,7 @@
 
 در اندروید، راهنمای هر قابلیت فقط مراحل باقی‌مانده را نشان می‌دهد. اگر گزینه‌ای کم‌رنگ است، آن را بزن تا دلیل و راه جایگزین را ببینی.
 
-**ویندوز** — با `Ctrl+Alt+Space` ضبط شناور را شروع یا متوقف کن و با `Ctrl+Alt+V` متن را در کادر فعال بچسبان.
+**ویندوز** — برای تایپ مستقیم در کادر مقصد، `Ctrl+Alt+D` را قبل و بعد از صحبت بزن. با `Ctrl+Alt+Space` ضبط شناور را شروع یا متوقف کن و با `Ctrl+Alt+V` متن را در کادر فعال بچسبان.
 
 اندروید ۹ به بالا و ویندوز ۱۰ یا ۱۱ نسخه ۶۴ بیتی. فایل‌های ویندوز امضای دیجیتال ندارند.
 

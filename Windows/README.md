@@ -4,6 +4,8 @@
 
 Offline transcription, live captions and dictation for Windows 10/11 x64.
 
+![Transcript in Choghok for Windows](../docs/sample-en.png)
+
 <details>
 <summary>Install and run</summary>
 

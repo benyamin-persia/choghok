@@ -60,7 +60,11 @@ async function capture(browser, platform, lang) {
     });
     await shot('android/guide-typing-' + lang);
     await page.keyboard.press('Escape');
+    await page.evaluate(() => openLanguages());
+    await shot(fa ? 'android/lang-fa' : 'android/lang');
+    await page.keyboard.press('Escape');
     await page.click('#settings');
+    await shot(fa ? 'android/settings-fa' : 'android/settings');
     await page.click('#accessTitle');
     await shot('android/permissions-' + lang);
   } else {

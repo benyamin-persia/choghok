@@ -1,6 +1,6 @@
 <h1 align="center"><img src="https://choghok.fun/bird.svg" width="38" height="38" alt=""> Choghok</h1>
 <p align="center">Transcribe a lecture or follow a video with live captions.<br>Choghok turns speech into text offline in 73 languages, right on your device.</p>
-<p align="center"><strong><a href="https://choghok.fun/webapp/">Web App</a></strong> · <a href="https://choghok.fun/">Website</a> · <a href="README.fa.md">فارسی</a></p>
+<p align="center"><strong><a href="https://choghok.fun/webapp/">Web App</a></strong> · <a href="https://choghok.fun/webapp/choghoki-en.html">Choghoki mode</a> · <a href="https://choghok.fun/">Website</a> · <a href="README.fa.md">فارسی</a></p>
 
 <p align="center">
   <a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.6/Choghok-1.4.6.apk"><img width="150" height="35" alt="Download Android APK" src="https://choghok.fun/android.svg"></a>
@@ -56,7 +56,7 @@ For important meetings or interviews, choose the original audio or video file. C
 
 On Android, each tool shows only the setup steps you still need. Tap a dimmed tool to see why it’s unavailable and what you can do instead.
 
-**Windows** — Press `Ctrl+Alt+Space` to toggle floating dictation and `Ctrl+Alt+V` to paste into the active field.
+**Windows** — Press `Ctrl+Alt+D` in the destination field to start dictating and again to insert the text without changing the clipboard. Press `Ctrl+Alt+Space` to toggle floating dictation and `Ctrl+Alt+V` to paste into the active field.
 
 Android 9+ · Windows 10/11 x64. Windows downloads are unsigned.
 
