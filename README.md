@@ -3,13 +3,13 @@
 <p align="center"><strong><a href="https://choghok.fun/webapp/">Web App</a></strong> · <a href="https://choghok.fun/webapp/ios-en.html">Install on iPhone</a> · <a href="https://choghok.fun/webapp/choghoki-en.html">Choghoki mode</a> · <a href="https://choghok.fun/">Website</a> · <a href="README.fa.md">فارسی</a></p>
 
 <p align="center">
-  <a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.7/Choghok-1.4.7.apk"><img width="150" height="35" alt="Download Android APK" src="https://choghok.fun/android.svg"></a>
+  <a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.8/Choghok-1.4.8.apk"><img width="150" height="35" alt="Download Android APK" src="https://choghok.fun/android.svg"></a>
   &nbsp;
-  <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.5.1/Choghok-Setup-x64.exe"><img width="150" height="35" alt="Download Windows installer" src="https://choghok.fun/windows.svg"></a>
+  <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.5.2/Choghok-Setup-x64.exe"><img width="150" height="35" alt="Download Windows installer" src="https://choghok.fun/windows.svg"></a>
   &nbsp;
   <a href="Linux/README.md"><img width="150" height="35" alt="Install Linux preview" src="docs/linux.svg"></a>
 </p>
-<p align="center"><a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.5.1/Choghok-Portable-x64.zip">Portable Windows ZIP</a> · <a href="https://github.com/ohmydevops/choghok/releases">All releases</a></p>
+<p align="center"><a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.5.2/Choghok-Portable-x64.zip">Portable Windows ZIP</a> · <a href="https://github.com/ohmydevops/choghok/releases">All releases</a></p>
 
 <h3 align="center">Choghok on Windows and Android</h3>
 

@@ -3,13 +3,13 @@
 <p align="center" dir="rtl"><strong><a href="https://choghok.fun/webapp/fa.html">وب‌اپ</a></strong> · <a href="https://choghok.fun/webapp/ios-fa.html">نصب روی آیفون</a> · <a href="https://choghok.fun/webapp/choghoki-fa.html">حالت چُغُکی</a> · <a href="https://choghok.fun/fa.html">وب‌سایت</a> · <a href="README.md">English</a></p>
 
 <p align="center">
-  <a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.7/Choghok-1.4.7.apk"><img width="150" height="35" alt="دانلود اندروید" src="https://choghok.fun/android.svg"></a>
+  <a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.8/Choghok-1.4.8.apk"><img width="150" height="35" alt="دانلود اندروید" src="https://choghok.fun/android.svg"></a>
   &nbsp;
-  <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.5.1/Choghok-Setup-x64.exe"><img width="150" height="35" alt="دانلود نصاب ویندوز" src="https://choghok.fun/windows.svg"></a>
+  <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.5.2/Choghok-Setup-x64.exe"><img width="150" height="35" alt="دانلود نصاب ویندوز" src="https://choghok.fun/windows.svg"></a>
   &nbsp;
   <a href="Linux/README.md"><img width="150" height="35" alt="نصب نسخه آزمایشی لینوکس" src="docs/linux.svg"></a>
 </p>
-<p align="center"><a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.5.1/Choghok-Portable-x64.zip">ویندوز پرتابل</a> · <a href="https://github.com/ohmydevops/choghok/releases">همه نسخه‌ها</a></p>
+<p align="center"><a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.5.2/Choghok-Portable-x64.zip">ویندوز پرتابل</a> · <a href="https://github.com/ohmydevops/choghok/releases">همه نسخه‌ها</a></p>
 
 <h3 align="center">چُغُک در ویندوز و اندروید</h3>
 

@@ -167,7 +167,7 @@
   }
 
   async function load(){
-    const response = await fetch('./content/' + file + '?v=147.3');
+    const response = await fetch('./content/' + file + '?v=152');
     if(!response.ok) throw Error('Preview unavailable');
     const template = element('template');
     template.innerHTML = await response.text();
