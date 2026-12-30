@@ -97,7 +97,10 @@ const server = http.createServer((req,res)=>{
     await wait(()=>!document.querySelector('#pick').disabled && document.querySelector('#text').value.length>0);
     assert.match(await page.inputValue('#text'),/[آ-ی]/);
     console.log('Offline file ASR:',(await page.inputValue('#text')).length,'characters');
-    await page.fill('#text','');
+    await page.click('#clearPaper');
+    assert.equal(await page.inputValue('#text'),'');
+    assert(await page.isHidden('#clearPaper'));
+    assert(await page.isDisabled('#copy'));
     await page.click('#record');
     await wait(()=>document.querySelector('#record').classList.contains('active'));
     await page.click('#record');

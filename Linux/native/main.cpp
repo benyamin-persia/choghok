@@ -16,7 +16,7 @@ class Window : public QWidget {
     QComboBox *languages=new QComboBox;
     QPlainTextEdit *editor=new QPlainTextEdit;
     QPushButton *record=new QPushButton, *file=new QPushButton("انتخاب فایل صوتی"),
-        *copy=new QPushButton("کپی متن"),*save=new QPushButton("ذخیره"), *clear=new QPushButton("پاک کردن");
+        *copy=new QPushButton("کپی متن"),*save=new QPushButton("ذخیره"), *clear=new QPushButton;
     QLabel *status=new QLabel, *shortcut=new QLabel("Ctrl + Alt + D");
     QString store=QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/models";
     QString prefix,source;
@@ -186,7 +186,19 @@ public:
         layout->addLayout(bottom);
         copy->setStyleSheet("background:#8ee0c4");
         for(auto b:{record,file,copy,clear,save})b->setCursor(Qt::PointingHandCursor);
-        connect(clear,&QPushButton::clicked,editor,&QPlainTextEdit::clear);
+        clear->setIcon(QIcon::fromTheme("edit-clear",style()->standardIcon(QStyle::SP_LineEditClearButton)));
+        clear->setToolTip("خالی کردن صفحه");
+        clear->setAccessibleName(clear->toolTip());
+        clear->hide();
+        connect(editor,&QPlainTextEdit::textChanged,this,[this]{
+            clear->setVisible(!editor->toPlainText().trimmed().isEmpty());
+        });
+        connect(clear,&QPushButton::clicked,this,[this]{
+            prefix.clear();
+            source.clear();
+            editor->clear();
+            status->setText("تبدیل آفلاین روی همین دستگاه");
+        });
         connect(copy,&QPushButton::clicked,this,[this]{
             if(!editor->toPlainText().isEmpty()){QApplication::clipboard()->setText(editor->toPlainText());status->setText("متن کپی شد");}
         });

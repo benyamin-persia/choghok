@@ -140,6 +140,11 @@ html:has(#typewriter:not([hidden])){
  color:#f8f6df;--muted:#aec6c5;--green:#82efca;--line:#ffffff26;--field:#13282c;
 }
 #clearPaper{display:none}
+#result{margin-inline-end:auto}
+.row:has(#copy:enabled) #clearPaper{display:flex;flex:none;margin-inline-start:6px;width:43px;min-height:42px;padding:0;border:0;border-radius:8px;background:#fce9e6;color:#a52c37}
+.row #clearPaper svg{width:19px;height:19px}
+.row #clearPaper:hover{background:#ffd9d5}
+@media(max-width:420px){.row #result{font-size:15px;gap:5px}.row #copy{padding-inline:7px;gap:5px}}
 body:has(#typewriter:not([hidden])){
  width:min(95%,1200px);
  display:flex;flex-direction:column;height:100svh;height:100dvh;

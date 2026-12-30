@@ -41,6 +41,7 @@ function render(){
  $('transcriptTitle').textContent=t('متن گفتار','Transcript');
  $('audio').lastChild.textContent=t(' فایل صوتی',' Audio file');
  $('video').lastChild.textContent=t(' ویدیو',' Video');
+ $('clearText').title=$('clearText').ariaLabel=t('خالی کردن صفحه','Clear transcript');
  $('share').textContent=t('ارسال','Share');$('copy').textContent=t('کپی','Copy');
  $('cancel').textContent=t('لغو','Cancel');
  out.placeholder=t('متن رو اینجا می‌بینی…','Your transcript will appear here…');
@@ -51,9 +52,21 @@ function render(){
 function pdfResult(ok){
  statusText(ok?t('فایل ذخیره شد','File saved'):t('فایل ساخته نشد','Could not create file'));
 }
+$('clearText').onclick=()=>{
+ if(busy||batch||!out.value.trim())return;
+ newBatch();currentFile=text='';
+ out.value=originKind='';
+ last=null;total=0;
+ $('typing').replaceChildren();
+ showSource('');metrics();statusText('');
+ window.studioMode?.clearPaper();
+ counts();
+};
 function counts(){updatePaper();
  window.studioMode?.sync();
  const n=out.value.trim()?out.value.trim().split(/\s+/).length:0;
+ $('clearText').hidden=!n;
+ $('clearText').disabled=busy||batch;
  $('count').textContent=n?n.toLocaleString(t('fa','en'))+t(' واژه',n===1?' word':' words'):'';
  $('saveWord').disabled=$('savePdf').disabled=busy||!n; $('share').disabled=$('copy').disabled=!n;
 }

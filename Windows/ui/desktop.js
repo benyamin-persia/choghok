@@ -194,7 +194,7 @@ host.addEventListener('message',({data:[cmd,a,b,key,size,received,speed]})=>{
   break;
  case 'skip':skipped.push(a);break;
  case 'finished':
-  batch=false;updateNotice();
+  batch=false;updateNotice();counts();
   if(results.length>1){
    out.value=results.map(r=>r.name+'\n'+(r.value||t('بدون گفتار','No speech'))).join('\n\n');
    showSource(number(results.length)+t(' فایل',' files'));last=null;metrics();counts();out.scrollTop=0;

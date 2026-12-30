@@ -30,7 +30,8 @@ window.studioMode=(()=>{
   mic.querySelector('span').textContent=busy&&!wasLive?$('cancel').textContent:$('label').textContent;
   const empty=!out.value.trim();
   copy.disabled=empty;
-  clear.disabled=busy||empty;
+  clear.hidden=empty;
+  clear.disabled=busy||batch||empty;
  }
  function sync(){
   if(!enabled())return;
@@ -111,12 +112,7 @@ window.studioMode=(()=>{
   $(busy&&!wasLive?'cancel':'mic').click();
  };
  copy.onclick=()=>$('copy').click();
- clear.onclick=()=>{
-  if(busy||!out.value)return;
-  out.value=text=originKind='';
-  last=null;showSource('');metrics();statusText('');
-  writer?.clear();counts();
- };
+ clear.onclick=()=>$('clearText').click();
  localize();
- return {sync,state,listen,status,localize,language:()=>writer?.reset(),enabled};
+ return {clearPaper:()=>writer?.clear(),sync,state,listen,status,localize,language:()=>writer?.reset(),enabled};
 })();

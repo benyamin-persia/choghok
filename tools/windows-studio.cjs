@@ -85,6 +85,12 @@ async function check(browser,flat){
  assert.equal(await toggle.getAttribute('aria-checked'),'false');
  assert(!await loader.isVisible());
  await checkLayout(page,1010,710,false);
+ assert(await page.isHidden('#clearText'));
+ await page.evaluate(value=>{out.value=value;originKind='mic';showSource('');counts()},sample);
+ await page.click('#clearText');
+ assert(await page.isHidden('#clearText'));
+ assert(await page.isHidden('#source'));
+ assert.equal(await page.inputValue('#out'),'');
  const faPosition=await toggle.boundingBox();
  await page.evaluate(value=>{out.value=value;counts()},sample);
  await toggle.click();
@@ -143,6 +149,7 @@ async function check(browser,flat){
  await checkLayout(page,1010,710);
  assert.deepEqual(await toggle.boundingBox(),enPosition,'Switch moved when entering Choghoki mode in English');
  await page.click('#studioClear');
+ assert(await page.isHidden('#studioClear'));
  assert.equal(await page.inputValue('#out'),'');
  assert(await page.isDisabled('#studioCopy'));
  await page.click('#studioMic');

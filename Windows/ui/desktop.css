@@ -84,7 +84,7 @@ section:nth-of-type(2)>.row:first-child{padding-bottom:13px;border-bottom:1px so
 .row.actions{padding-top:14px;gap:7px;flex:none;flex-wrap:nowrap;container-type:inline-size}
 .actions #savePdf{color:light-dark(#b5273c,#ff9ba9);background:color-mix(in srgb,#ed4157 11%,var(--paper))}
 .actions :is(#saveWord,#savePdf) svg{width:21px;height:21px}
-@container (max-width:365px){
+@container (max-width:415px){
  .actions :is(#copy,#share) span{display:none}
  .actions :is(#copy,#share){flex:0 0 42px}
  .actions :is(#saveWord,#savePdf){gap:3px;font-size:13px}
