@@ -127,7 +127,7 @@ partial class Choghok:Form {
             if(floating){panel=null;return;}
             if(panel!=null)panel.Close();
             if(tray!=null)tray.Dispose();
-            UnregisterHotKey(Handle,1);UnregisterHotKey(Handle,2);
+            UnregisterHotKey(Handle,1);UnregisterHotKey(Handle,2);UnregisterHotKey(Handle,3);
         };
     }
     protected override bool ShowWithoutActivation{get{return floating;}}
@@ -156,6 +156,7 @@ partial class Choghok:Form {
             tray.ContextMenuStrip.Items.Add("چُغُک  ·  Open",null,(o,e)=>Restore());
             tray.ContextMenuStrip.Items.Add("ضبط  ·  Record / Stop",null,(o,e)=>Toggle());
             tray.ContextMenuStrip.Items.Add("خروج  ·  Exit",null,(o,e)=>ExitApp());
+            if(RegisterHotKey(Handle,3,0x4003,68))tray.ContextMenuStrip.Items.Insert(2,new ToolStripMenuItem("تایپ مستقیم  ·  Dictate   Ctrl+Alt+D"){Enabled=false});
             tray.DoubleClick+=(o,e)=>Restore();
             Resize+=(o,e)=>{if(WindowState==FormWindowState.Minimized)Hide();};
         }
@@ -177,6 +178,7 @@ partial class Choghok:Form {
     protected override void WndProc(ref Message m){
         if(m.Msg==0x312 && !UpdateLocked){
             if(m.WParam.ToInt32()==1)Toggle();
+            else if(m.WParam.ToInt32()==3)Dictate();
             else (panel??this).RequestInsert();
         }
         base.WndProc(ref m);
@@ -264,6 +266,8 @@ partial class Choghok:Form {
         case "overlay":
             if(panel==null){
               panel=new Choghok("device="+a[1]+"&en="+a[2]+"&code="+Uri.EscapeDataString(a[3])+"&model="+Uri.EscapeDataString(a[4]));
+              if(a.Length==6&&a[5]==dictation&&a[1]=="false"){panel.destination=destination;panel.control=control;}
+              dictation=null;
               panel.Show();
             }else panel.Activate();break;
         case "resize":if(floating){int bottom=Bottom;Height=Px(a[1]=="2"?338:78);Top=Math.Max(Screen.FromControl(this).WorkingArea.Top,bottom-Height);}break;
@@ -272,6 +276,7 @@ partial class Choghok:Form {
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://choghok.fun/"){UseShellExecute=true});
             break;
         case "copy":Clipboard.SetText(a[1]);break;
+        case "final":if(floating)await TypeFinal(a[1]);break;
         case "insert":await Insert(a[1],a[2]);break;
         case "share":
             sharingOrExporting=true;

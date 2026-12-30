@@ -153,6 +153,9 @@ host.addEventListener('message',({data:[cmd,a,b,key,size]})=>{
   break;
  case 'chunk':if(+a===generation){waiting=false;chunk=b;const cb=resume;resume=null;cb?.()}break;
  case 'started':active=true;resume?.();if(!floating){newBatch();begin(true,'mic')}break;
+ case 'dictate':
+  if(!floating&&!busy&&!document.querySelector('dialog[open]'))App.overlay(false,en,lang.value,packFor(lang.value),a);
+  break;
  case 'toggle':
   if(floating){if(!done&&!stopping)stopBtn.click();else if(done)expand()}
   else if(live)stopped();

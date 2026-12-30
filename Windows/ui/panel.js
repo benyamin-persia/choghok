@@ -108,7 +108,7 @@ async function run(){
    caption.textContent=transcript||t('گفتاری شنیده نشد','No speech detected');
    caption.scrollTop=follow?caption.scrollHeight:before;
    updateCount();
-   stopBtn.textContent=t('بستن','Close');stopBtn.disabled=false;if(desktop.testing)send('panelResult',transcript);
+   stopBtn.textContent=t('بستن','Close');stopBtn.disabled=false;if(desktop.testing)send('panelResult',transcript);else send('final',transcript);
   }
  };
  worker.postMessage({wasm,vad,model,lang:params.get('code'),live:true},[wasm,vad,model]);

@@ -1,0 +1,30 @@
+cmake_minimum_required(VERSION 3.21)
+project(Choghok VERSION 0.2.0 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_AUTOMOC ON)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets DBus Network)
+find_package(X11 REQUIRED COMPONENTS Xtst)
+find_package(ZLIB REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(AUDIO REQUIRED IMPORTED_TARGET libpulse sndfile samplerate)
+find_program(CARGO cargo REQUIRED)
+set(ASR "${CMAKE_CURRENT_SOURCE_DIR}/cache/tiny" CACHE PATH "TinyASR source")
+file(GLOB_RECURSE RUST_SRC CONFIGURE_DEPENDS "${ASR}/src/*.rs")
+set(ARCHIVE "${CMAKE_BINARY_DIR}/cargo/release/libtinyasr.a")
+add_custom_command(OUTPUT "${ARCHIVE}" COMMAND "${CARGO}" build --offline --release --features c-api
+    --manifest-path "${ASR}/Cargo.toml" --target-dir "${CMAKE_BINARY_DIR}/cargo"
+    DEPENDS ${RUST_SRC} "${ASR}/Cargo.toml" VERBATIM)
+add_executable(choghok native/microphone.cpp native/main.cpp native/engine.cpp native/desktop.cpp "${ARCHIVE}")
+target_include_directories(choghok PRIVATE "${ASR}/include")
+target_link_libraries(choghok PRIVATE Qt6::Widgets PkgConfig::AUDIO Qt6::DBus Qt6::Network
+    X11::X11 X11::Xtst ZLIB::ZLIB "${ARCHIVE}" dl pthread)
+install(TARGETS choghok DESTINATION bin)
+install(FILES ../docs/bird.svg ../docs/vazir.ttf ../docs/vazir-license.txt
+    ../docs/webapp/languages.json ../docs/webapp/fa.tzf.pack ../docs/webapp/silero_vad.onnx.pack
+    ../LICENSE DESTINATION share/choghok)
+pkg_check_modules(IBUS IMPORTED_TARGET ibus-1.0)
+if(IBUS_FOUND)
+    add_library(choghok_ibus MODULE native/ibus.cpp)
+    target_link_libraries(choghok_ibus PRIVATE PkgConfig::IBUS)
+    install(TARGETS choghok_ibus DESTINATION lib/choghok)
+endif()
