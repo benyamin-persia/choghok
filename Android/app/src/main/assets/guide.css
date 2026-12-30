@@ -56,3 +56,8 @@ header #settings{background:transparent;border:0;width:38px}
 #mic[aria-disabled=true] svg{filter:grayscale(1)}
 #floatOptions button[aria-disabled=true] small{text-decoration:underline;text-underline-offset:3px}
 @media(max-height:500px){#accessHelp .row{padding-block:8px}.helpBody{padding-block:10px}}
+
+#pinWidget{display:flex;align-items:center;text-align:start;padding:9px 12px;width:100%;margin-block:8px;gap:10px;font-size:14px}
+#pinWidget span:first-of-type{flex:1}
+#pinWidget span:last-child{font-size:20px}
+#pinHelp{margin:8px 0;font-size:13px;line-height:1.75;color:var(--dim)}

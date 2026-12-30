@@ -133,7 +133,22 @@ function level(peak){
  bars.forEach((bar,i)=>bar.style.height=live?(5+Math.min(1,peak/34)*heights[i%15]*(0.5+Math.random()))+'px':'');
 }
 
+function widgetHelp(){
+ $('pinHelp').hidden=false;
+ $('pinHelp').textContent=t('روی جای خالی صفحهٔ اصلی نگه دار، «ویجت‌ها» رو بزن و «چغک» رو انتخاب کن.','Touch and hold an empty spot on your home screen, tap Widgets and choose Choghok.');
+}
+function recordFromWidget(){
+ if(busy||loading||accessPending)return;
+ const dialog=document.querySelector('dialog[open]');
+ if(dialog){
+  if(dialog.id==='permissions')dialog.onclose=null;
+  dialog.close();
+ }
+ openAccessHelp('mic');
+}
 function preferences(){
+ $('pinLabel').textContent=t('افزودن ویجت ضبط سریع','Add quick recording widget');
+ $('pinHelp').hidden=true;
  $('settings').ariaLabel=$('pt').textContent=t('تنظیمات و راهنما','Settings & help');
  $('close').ariaLabel=t('بستن','Close');
  $('pLang').textContent=t('زبان برنامه','App language');

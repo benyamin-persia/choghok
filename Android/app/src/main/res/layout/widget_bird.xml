@@ -1,0 +1,40 @@
+<!-- The launcher replays each entry animation on its single child. Both rest
+     on the original bird, even when the host pauses the flippers. -->
+<ViewFlipper xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/widget_bird"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="noHideDescendants"
+    android:animateFirstView="false"
+    android:autoStart="true"
+    android:flipInterval="@integer/widget_bob_interval"
+    android:inAnimation="@anim/widget_bob">
+    <!-- The outer flipper must animate both eye layers as a single child. -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        tools:ignore="UselessParent"
+        android:layout_height="match_parent">
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerInside"
+            android:contentDescription="@null"
+            android:src="@drawable/widget_bird_asleep" />
+        <ViewFlipper
+            android:id="@+id/widget_eye"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:animateFirstView="false"
+            android:autoStart="true"
+            android:flipInterval="@integer/widget_blink_interval"
+            android:inAnimation="@anim/widget_blink">
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerInside"
+                android:contentDescription="@null"
+                android:src="@drawable/bird" />
+        </ViewFlipper>
+    </FrameLayout>
+</ViewFlipper>

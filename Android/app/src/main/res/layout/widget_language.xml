@@ -1,0 +1,34 @@
+<!-- Both widget layouts size this caption as one unit, including during resize. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="MergeRootFrame"
+    android:id="@+id/widget_caption"
+    android:layout_width="wrap_content"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="noHideDescendants">
+    <!-- The widget picker inflates this layout before any RemoteViews update. -->
+    <TextView
+        android:id="@+id/widget_language"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:autoSizeTextType="uniform"
+        android:autoSizeMinTextSize="11sp"
+        android:autoSizeMaxTextSize="18sp"
+        android:autoSizeStepGranularity="1sp"
+        android:includeFontPadding="false"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:text="@string/widget_default_language" />
+    <ImageView
+        android:id="@+id/widget_label"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:scaleType="centerInside"
+        android:tint="#FFFFFF"
+        android:contentDescription="@null" />
+</FrameLayout>

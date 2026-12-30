@@ -25,6 +25,18 @@ class ModelStore(private val ctx:Context,private val event:(String,Int)->Unit) {
             for(n in 0 until languages.length())codes.add(languages.getJSONObject(n).getString("code"))
         }
     }
+    fun widgetLanguage(code:String,english:Boolean):Pair<String,String>{
+        for(i in 0 until catalog.length()){
+            val pack=catalog.getJSONObject(i)
+            val languages=pack.getJSONArray("languages")
+            for(n in 0 until languages.length()){
+                val item=languages.getJSONObject(n)
+                if(item.getString("code")==code && installed(pack.getString("key")))
+                    return code to item.getString(if(english)"en" else "fa")
+            }
+        }
+        return "fa" to if(english)"Persian" else "فارسی"
+    }
     @JavascriptInterface fun languages():String=catalogText
     private val folder=File(ctx.filesDir,"languages").apply{mkdirs()}
     private val bundled=ctx.assets.list("").orEmpty().toSet()

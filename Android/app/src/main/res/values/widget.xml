@@ -1,0 +1,8 @@
+<resources>
+    <integer name="widget_bob_interval">7200</integer>
+    <integer name="widget_blink_interval">4800</integer>
+    <string name="widget_name">Choghok quick recording</string>
+    <string name="widget_description">Open Choghok and start recording in the selected language</string>
+    <string name="widget_default_language">Persian</string>
+    <string name="widget_record_in">Start recording in %1$s with Choghok</string>
+</resources>

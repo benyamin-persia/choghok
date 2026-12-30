@@ -234,6 +234,8 @@ button{user-select:none;-webkit-user-select:none}
 <div class="row"><h2 id="pt"></h2><button id="close" onclick="$('prefs').close()">✕</button></div>
 <label><span id="pLang"></span><select id="interface"><option value="auto"></option><option value="fa">فارسی</option><option value="en">English</option></select></label>
 <label><span id="pTheme"></span><select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></label>
+<button id="pinWidget" type="button" onclick="App.pinWidget()"><img src="bird.svg" width="32" height="32" alt=""><span id="pinLabel"></span><span aria-hidden="true">＋</span></button>
+<p id="pinHelp" role="status" hidden></p>
 <details><summary id="helpTitle"></summary><p id="help"></p></details>
 <details><summary id="limitsTitle"></summary><p id="limits"></p></details>
 <details><summary id="privacyTitle"></summary><p id="privacy"></p></details>

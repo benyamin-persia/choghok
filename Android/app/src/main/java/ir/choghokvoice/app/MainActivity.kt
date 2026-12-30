@@ -21,6 +21,18 @@ class MainActivity : Activity() {
     private val store by lazy { ModelStore(this){code,value->js("transfer('$code',$value)")} }
     private val releases by lazy { ReleaseCheck(applicationContext) }
     private var pageReady = false
+    private var widgetTap=false
+    private var foreground=false
+    private fun dispatchWidget(){
+        if(!widgetTap || !pageReady || !foreground)return
+        widgetTap=false
+        js("recordFromWidget()")
+    }
+    override fun onNewIntent(intent:Intent){
+        super.onNewIntent(intent)
+        widgetTap=VoiceWidget.isTap(this,intent)
+        dispatchWidget()
+    }
     private var importKey=""
     private lateinit var web: WebView
     private lateinit var root: FrameLayout
@@ -50,6 +62,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        widgetTap=state==null && VoiceWidget.isTap(this,intent)
         androidx.core.content.ContextCompat.registerReceiver(this,panelReady,
             IntentFilter(FloatingService.READY).apply { addAction(FloatingService.CHANGED) },androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
         if(android.os.Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
@@ -110,6 +123,7 @@ class MainActivity : Activity() {
         }
     }
     override fun onPause(){
+        foreground=false
         access.onPause()
         super.onPause()
     }
@@ -117,6 +131,8 @@ class MainActivity : Activity() {
         super.onPostResume()
         if(pageReady)js("window.refreshAccess?.()")
         access.onResume()
+        foreground=true
+        dispatchWidget()
         checkRelease()
     }
     private fun checkRelease() {
@@ -131,6 +147,7 @@ class MainActivity : Activity() {
     inner class Bridge {
         @JavascriptInterface fun pageReady() = runOnUiThread {
             pageReady = true
+            dispatchWidget()
             checkRelease()
         }
         @JavascriptInterface fun versionName() = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
@@ -143,6 +160,9 @@ class MainActivity : Activity() {
             } catch (_: ActivityNotFoundException) {
                 android.widget.Toast.makeText(this@MainActivity, "مرورگری پیدا نشد · No browser found", android.widget.Toast.LENGTH_SHORT).show()
             }
+        }
+        @JavascriptInterface fun pinWidget()=runOnUiThread{
+            if(!VoiceWidget.pin(this@MainActivity))js("widgetHelp()")
         }
         @JavascriptInterface fun accessState()=access.snapshot()
         @JavascriptInterface fun appInfo()=runOnUiThread { access.appInfo() }
@@ -167,8 +187,11 @@ class MainActivity : Activity() {
         @JavascriptInterface fun setting(key:String): String = prefs.getString(key,"").orEmpty()
         @JavascriptInterface fun save(key:String, value:String): Boolean {
             if(validOptions[key]?.contains(value)!=true)return false
+            val changed=prefs.getString(key,null)!=value
             val saved=prefs.edit().putString(key,value).commit()
             if(saved && key=="theme")runOnUiThread{themeColors()}
+            if(saved && changed && (key=="ui" || key=="speech"))
+                runCatching { VoiceWidget.refresh(applicationContext) }
             return saved
         }
         @JavascriptInterface fun importModel(key:String)=runOnUiThread{
@@ -341,6 +364,7 @@ class MainActivity : Activity() {
         }finally{rec.release()}
     }
     override fun onStop(){
+        widgetTap=false
         super.onStop()
         if(recording){recording=false;js("stopped()")}
     }

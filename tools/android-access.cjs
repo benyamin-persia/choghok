@@ -18,7 +18,7 @@ async function check(browser,lang,width,height){
    accessState:()=>JSON.stringify(window.state),startAccess:kind=>calls.push(kind),
    appInfo:()=>calls.push('info'),stopFloating:kind=>calls.push('stop '+kind),
    cancelAccess:()=>calls.push('cancel'),night:()=>false,versionName:()=>'test',
-   setting:key=>key==='ui'?lang:'',save:()=>true
+   setting:key=>key==='ui'?lang:'',save:()=>true,pinWidget:()=>widgetHelp()
   };
   window.Models={languages:()=>catalog,installed:key=>key==='fa'};
  },{lang,catalog});
@@ -45,6 +45,15 @@ async function check(browser,lang,width,height){
   await click('accessCancel');
  }
  assert.deepEqual(await page.evaluate(()=>calls),[]);
+ await click('settings');
+ await click('pinWidget');
+ assert.match(await page.innerText('#pinHelp'),lang==='fa'?/ویجت‌ها/:/Widgets/);
+ await page.evaluate(()=>recordFromWidget());
+ assert(!await page.isVisible('#prefs'));
+ await checkDialog();
+ assert.equal(await page.evaluate(()=>accessKind),'mic');
+ assert.deepEqual(await page.evaluate(()=>calls),[]);
+ await click('accessCancel');
  await update({sdk:33,release:'13',typingBlock:'',micBlock:'',deviceBlock:''});
  await click('voiceType');
  await checkDialog();
@@ -82,8 +91,10 @@ async function check(browser,lang,width,height){
  await checkDialog();
  await click('accessCancel');
  await update({muted:false});
- // Flush any queued close events from the previous sheet after starting the mic.
- await click('mic');
+ // A tap while busy is ignored. A repeated tap must not duplicate the mic request.
+ await page.evaluate(()=>{busy=true;recordFromWidget();busy=false});
+ assert(!await page.evaluate(()=>accessPending));
+ await page.evaluate(()=>{recordFromWidget();recordFromWidget()});
  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
  assert.deepEqual(await page.evaluate(()=>calls),['info','typing','typing','stop typing','device','mic']);
  assert.deepEqual(errors,[]);
