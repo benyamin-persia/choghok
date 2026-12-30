@@ -26,8 +26,7 @@ export function createWriter(output,speech) {
   installKeys(document.querySelector('.modes'),stage,clip,true);
   const sound = document.getElementById('typingSound');
   clip.localize();
-  clip.fallback();
-  const ready=Promise.all([import('../scene.js?v=7'),document.fonts.ready]).then(([{studio}])=>{
+  const ready=Promise.all([import('../scene.js?v=8'),document.fonts.ready]).then(([{studio}])=>{
     studio(stage,clip,reduced);
     stage.classList.remove('flat');
     return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
@@ -52,7 +51,7 @@ export function createWriter(output,speech) {
   function print(text) {
     state.text = text;
     paper.textContent = text.slice(-115);
-    clip.rtl = /^[^\p{L}]*[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(text);
+    clip.rtl = !text ? /^(fa|ar|he|ur|ps)(-|$)/.test(speech.value) : /^[^\p{L}]*[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(text);
   }
   function reset() {
     cancelAnimationFrame(frame);

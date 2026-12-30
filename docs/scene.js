@@ -1,9 +1,9 @@
-import {turntable} from './turn.js?v=3';
+import {turntable} from './turn.js?v=4';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 export function studio(container,clip,reduced){
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.55));
+ renderer.setPixelRatio(Math.min(devicePixelRatio,clip.dictation?1.3:1.55));
  renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=T.PCFSoftShadowMap;
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-3.95,3.95,3.402,-3.402,.1,60);
@@ -15,6 +15,7 @@ export function studio(container,clip,reduced){
  if(night){
    const key=add(scene,new T.SpotLight('#ffedc5',260,22,.69,.94,2),-3.1,9,3.8);
    key.target=add(scene,new T.Object3D(),0,1.3,0);
+   renderer.shadowMap.autoUpdate=false;
    key.castShadow=true;
    renderer.shadowMap.type=T.PCFShadowMap;
    key.shadow.mapSize.set(1024,1024);key.shadow.radius=3.6;
@@ -171,9 +172,12 @@ export function studio(container,clip,reduced){
        key.scale.set(.86,1,.68);
      }
      keys.push(key);
-     cyl(key,0,0,0,.106,.132,sea);
-     cyl(key,0,.055,0,.135,.075,color);
-     ball(key,0,.087,0,.135,.032,.135,color);
+     if(night)key.userData.color=color;
+     else{
+       cyl(key,0,0,0,.106,.132,sea);
+       cyl(key,0,.055,0,.135,.075,color);
+       ball(key,0,.087,0,.135,.032,.135,color);
+     }
      const cap=new T.PlaneGeometry(.228,.228,6,6);
      const {uv,position}=cap.attributes;
      for(let k=0;k<uv.count;k++){
@@ -183,6 +187,37 @@ export function studio(container,clip,reduced){
      }
      add(key,new T.Mesh(cap,enamel),0,.087,0).rotation.x=-pi/2;
    }
+ }
+ // Batch the repeated solids. Keys remain independent for wing contact,
+ // animation and the individually mapped printed legends.
+ let syncKeys=()=>{};
+ if(night){
+   const batches=[
+     new T.CylinderGeometry(.106,.106,.132,16),
+     new T.CylinderGeometry(.135,.135,.075,20).translate(0,.055,0),
+     new T.SphereGeometry(1,16,8).scale(.135,.032,.135).translate(0,.087,0)
+   ].map((geometry,part)=>{
+     const batch=add(keyboard,new T.InstancedMesh(geometry,mat('#ffffff'),keys.length));
+     batch.castShadow=batch.receiveShadow=true;
+     batch.frustumCulled=false;
+     keys.forEach((key,i)=>batch.setColorAt(i,new T.Color(part?key.userData.color:sea)));
+     return batch;
+   });
+   const previous=[];
+   const count=keys.length;
+   syncKeys=()=>{
+     for(let i=0;i<count;i++){
+       const key=keys[i];
+       if(previous[i]===key.position.y)continue;
+       previous[i]=key.position.y;
+       key.updateMatrix();
+       for(const batch of batches){
+         batch.setMatrixAt(i,key.matrix);
+         batch.instanceMatrix.needsUpdate=true;
+       }
+     }
+   };
+   syncKeys();
  }
  const space=group(keyboard,0,.146,.543);
  box(space,0,.049,0,1.62,.14,.279,.066,coral);
@@ -304,7 +339,7 @@ export function studio(container,clip,reduced){
  // headroom is taken only from empty space already above the illustration.
  const bounds=[],view=new T.Matrix4();
  model.traverse(obj=>{
-   if(!obj.isMesh||!obj.castShadow||(night&&obj.parent===sheet))return;
+   if(!obj.isMesh||obj.isInstancedMesh||!obj.castShadow||(night&&obj.parent===sheet))return;
    const g=obj.geometry;
    if(g.type==='TubeGeometry'){
      // Swept curves (especially the cable and headband) have large empty
@@ -362,7 +397,7 @@ export function studio(container,clip,reduced){
        }
      }
      const x=(left+right)*.38,y=(bottom+top)/2;
-     const z=Math.min(camera.zoom*1.12,Math.min(3.65,3.8*innerWidth/container.clientWidth)/Math.max(right-x,x-left),6.23/(top-bottom));
+     const z=camera.zoom*Math.min(1.12,Math.min(3.65,3.8*innerWidth/container.clientWidth)/Math.max(right-x,x-left),6.23/(top-bottom));
      camera.left=(x-3.95/z)*camera.zoom;camera.right=(x+3.95/z)*camera.zoom;
      camera.top=(y+3.402/z)*camera.zoom;camera.bottom=(y-3.402/z)*camera.zoom;
      camera.updateProjectionMatrix();return;
@@ -496,19 +531,20 @@ export function studio(container,clip,reduced){
    return contact?.text||'';
  }
  let lastSequence;
+ let lastShadow=-Infinity;
  const fps=[];
  let resolution=renderer.getPixelRatio();
  function animate(now){
   requestAnimationFrame(animate);
   if(!active||document.hidden||(clip.dictation&&!container.clientWidth))return;
-  const state=clip.frame(), moving=controls.update(), language=document.documentElement.lang;
+  const state=clip.frame(), moving=controls.update(now,!night||container.getAttribute('aria-busy')!=='true'), language=document.documentElement.lang;
   const dt=last?Math.min(.067,(now-last)*.001):.016;
-  if(clip.dictation&&!moving&&!state.playing&&state.rows===oldLang&&now-last<100)return;
+  if(clip.dictation&&!moving&&!state.playing&&state.rows===oldLang&&now-last<(reduced.matches?250:30))return;
   if(!clip.dictation&&reduced.matches&&!moving&&!state.playing&&now-last<500&&oldLang===language)return;
   // Limit pixel cost on high-DPI devices with slow GPUs without throttling motion.
-  if(last&&now-last<100&&fps.length<90&&!reduced.matches){
+  if(last&&(!night||moving||state.playing)&&now-last<150&&fps.length<30){
     fps.push(now-last);
-    if(fps.length===90 && fps.reduce((a,b)=>a+b,0)/90>26 && resolution>1){
+    if(fps.length===30 && fps.reduce((a,b)=>a+b,0)/30>26 && resolution>1){
       renderer.setPixelRatio(1);resolution=1;
     }
   }
@@ -574,6 +610,13 @@ export function studio(container,clip,reduced){
     pp.needsUpdate=true;pg.computeVertexNormals();
   }
   carriage.position.x=reduced.matches?carriageTarget:smooth(carriage.position.x,carriageTarget,19,dt);
+  if(night){
+    syncKeys();
+    if(now-lastShadow>=(play?48:95)){
+      renderer.shadowMap.needsUpdate=true;
+      lastShadow=now;
+    }
+  }
   fit();
   renderer.render(scene,camera);
  }

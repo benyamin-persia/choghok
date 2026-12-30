@@ -10,31 +10,45 @@
     };
     if (!('closedBy' in linux)) linux.onclick = e => { if (e.target === linux) linux.close(); };
   }
-  const frames = new Map();
+  const pending = new Map();
   document.addEventListener('click', event => {
     const link = event.target.closest('a[download]');
     if (!link || event.defaultPrevented || event.button !== 0 ||
         !link.href.startsWith('https://github.com/ohmydevops/choghok/releases/download/')) return;
     event.preventDefault();
-    if (link.classList.contains('download-pending')) return;
-    link.classList.add('download-pending');
-    link.setAttribute('aria-busy','true');
     const url = link.href;
-    let frame = frames.get(url);
-    if (!frame) {
-      frame = document.createElement('iframe');
-      frame.hidden = true;
-      frame.title = link.textContent.trim();
-      frame.referrerPolicy = 'no-referrer';
-      frames.set(url,frame);
-      document.body.append(frame);
+    if (pending.has(url)) return;
+    // The attachment itself has no load event. A same-origin wrapper waits
+    // for the nested navigation to resolve (download handoff or failure).
+    const frame = document.createElement('iframe');
+    frame.hidden = true;
+    frame.title = link.textContent.trim();
+    const child = document.createElement('iframe');
+    child.referrerPolicy = 'no-referrer';
+    child.src = url;
+    function refresh() {
+      const waiting = pending.has(link.href);
+      link.classList.toggle('download-pending',waiting);
+      if (waiting) link.setAttribute('aria-busy','true');
+      else link.removeAttribute('aria-busy');
     }
-    // Attachment responses do not fire a reliable load or completion event.
-    // Indicate the handoff only, without claiming that the file was saved.
-    frame.src = url;
-    setTimeout(() => {
-      link.classList.remove('download-pending');
-      link.removeAttribute('aria-busy');
-    }, 2400);
+    const observer = new MutationObserver(refresh);
+    function release() {
+      clearTimeout(watchdog);
+      observer.disconnect();
+      pending.delete(url);
+      refresh();
+      frame.onload = frame.onerror = null;
+      // Let the browser finish handing off the attachment before cleanup.
+      setTimeout(() => frame.remove(), 10000);
+    }
+    pending.set(url,frame);
+    observer.observe(link,{attributes:true,attributeFilter:['href']});
+    refresh();
+    // Recover if the network stalls or the browser never settles the frame.
+    const watchdog = setTimeout(release,90000);
+    frame.onload = frame.onerror = release;
+    frame.srcdoc = child.outerHTML;
+    document.body.append(frame);
   });
 })();

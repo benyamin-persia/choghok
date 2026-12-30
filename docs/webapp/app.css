@@ -148,7 +148,7 @@ body:has(#typewriter:not([hidden])){
  main,.console,.intro{display:contents}
  .modes{z-index:1;position:absolute;top:14px;left:50%;transform:translateX(-50%);margin:0;justify-content:center;width:max-content;max-width:100%;flex-wrap:wrap}
  #title,#instructions,#label{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
- #typewriter{width:min(100%,max(470px,calc((100svh - 192px)*1.16)));margin:auto;overflow:clip}
+ #typewriter{position:relative;width:min(100%,max(410px,calc((100svh - 204px)*1.16)));margin:auto;overflow:clip}
  @media(max-width:600px){
   #typewriter{width:100vw;margin-inline:calc(50% - 50vw);margin-block:max(0px,calc((100svh - 118vw - 245px)/2))}
   #typewriter #stage:not(.flat){width:136%;margin-inline:-18%}
@@ -166,8 +166,17 @@ body:has(#typewriter:not([hidden])){
  #download:before,#record:before{color:inherit}
  #status,#amount{color:#b4dcd2;margin-top:10px}
  #meter{width:min(90%,420px);margin:12px auto}
- .sheet,footer{display:none}
- #copy{color:#103532;border-radius:13px;min-height:45px}
+ .sheet,footer,#pick{display:none}
+ #status[data-model]{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:20px;width:fit-content;margin:13px auto 0;padding:3px 10px;font-size:12px;line-height:1.55;border:1px solid #ffc37338;background:#f8bc6212;color:#ffd69b}
+ #status[data-model]:before{content:'↓';display:grid;place-items:center;width:14px;height:14px;line-height:1;border-radius:50%;background:#ffcb7a;color:#122425;font:900 11px Arial}
+ #status[data-model=ready]{color:#a5ebc7;background:#45d99212;border-color:#45d99236}
+ #status[data-model=ready]:before{content:'✓';background:#53e199}
+ .tools #record{min-width:146px;border-radius:30px}
+ #typewriter #copy{position:absolute;inset-inline-end:6%;bottom:5%;border-radius:24px;border:1px solid #629a8a66;color:#bcf5dc;background:#10292e;min-height:36px;font-size:13px;padding:6px 12px}
+ #typewriter #copy:hover{background:#1b4446}
+ @media(max-width:480px){#typewriter #copy{inset-inline-end:3%;gap:0;font-size:0;width:38px;padding:0}#typewriter #copy:before{width:18px;height:18px}}
+
+
  #copy:disabled{display:none}
  .tools{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin:6px auto}
  .tools :is(#record,#download,#pick){margin:0;width:auto;min-height:48px;max-width:100%;font-size:15px}
@@ -186,19 +195,26 @@ body:has(#typewriter:not([hidden])){
  }
 }
 
-/* Reserve the layout before scripts, fonts and the WebGL scene are ready. */
-html.loading-studio{background:#071115}
-.loading-studio body{visibility:hidden}
-.loading-studio body:after{
- z-index:999;content:'';visibility:visible;position:fixed;inset:0;pointer-events:none;
- background:linear-gradient(110deg,transparent 36%,#ffffff10 49%,transparent 62%) 100% 0/250% 100%,
- radial-gradient(ellipse closest-side,#254044 98%,transparent) center 26%/min(39vw,31vh) min(39vw,31vh) no-repeat,
- linear-gradient(#1b3338,#1b3338) center 56%/min(55vw,42vh) 15vh no-repeat,
- linear-gradient(#173035,#173035) center 71%/min(42vw,31vh) 10vh no-repeat,
- linear-gradient(#183035,#183035) center 94%/min(69vw,340px) 44px no-repeat,
- linear-gradient(#15272e,#15272e) center 4%/min(80vw,420px) 36px no-repeat,#071115;
+
+/* Use a light first-frame render while WebGL loads. Keep real controls in place. */
+html.loading-studio{background-color:#071115}
+.loading-studio body:not(:has(#typewriter:not([hidden]))){visibility:hidden}
+.loading-studio body:not(:has(#typewriter:not([hidden])))::after,
+.loading-studio #stage::before{
+ content:'';position:absolute;inset:0;visibility:visible;
+ background:url(intro.webp) center/contain no-repeat;
+ mask-image:radial-gradient(ellipse closest-side,#000 76%,transparent 100%);
 }
-@media(prefers-reduced-motion:no-preference){
- .loading-studio body:after{animation:loading 1.6s linear infinite}
- @keyframes loading{to{background-position:0 0,center 26%,center 56%,center 71%,center 94%,center 4%}}
+.loading-studio body:not(:has(#typewriter:not([hidden])))::after{
+ position:fixed;inset:72px 0 124px;background-size:contain;background-color:#071115;mask:none
 }
+html.loading-studio:has(#typewriter[hidden]){background:#071115}
+.loading-studio #stage>*{visibility:hidden}
+.loading-studio #stage:after{
+ content:'';position:absolute;bottom:1%;left:50%;margin-left:-38px;
+ width:76px;height:3px;border-radius:3px;
+ background:linear-gradient(90deg,#46867d,#aefce0,#46867d) 0 0/200% 100%;
+ animation:studio-load 1.15s ease infinite alternate;
+}
+@keyframes studio-load{to{background-position:100% 0}}
+.loading-studio .tools,.loading-studio #status{visibility:hidden}

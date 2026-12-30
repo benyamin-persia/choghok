@@ -10,12 +10,17 @@ export function turntable(canvas,camera,centerY=0,tap=()=>{},desk=false){
  let zoom=1,need=true,dragged=false,previous=0;
  // Start the idle delay on the last input or after all fingers have lifted.
  const fromView=new Quaternion(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let opening=desk,openedAt;
+ const startView=new Quaternion();
+ const inverseHome=home.clone().invert();
+ const homePitch=Math.asin(new Vector3(0,0,1).applyQuaternion(home).y);
  let deadline=Infinity,returnAt=null,fromZoom=1;
  function interact(){
+   if(opening){opening=false;target.copy(view);zoom=camera.zoom}
    if(returnAt!==null){
      target.copy(view);zoom=camera.zoom;returnAt=null;
    }
-   deadline=pointers.size?Infinity:performance.now()+3000;
+   deadline=(desk||pointers.size)?Infinity:performance.now()+3000;
  }
  function rotate(x,y){
    interact();
@@ -33,9 +38,9 @@ export function turntable(canvas,camera,centerY=0,tap=()=>{},desk=false){
    spin.setFromAxisAngle(axis.set(-y,-x,0).normalize(),len);
    target.multiply(spin).normalize();need=true;
  }
- function magnify(factor){interact();zoom=Math.max(.8,Math.min(1.13,zoom*factor));need=true}
+ function magnify(factor){interact();zoom=Math.max(desk ? .48 : .8,Math.min(desk?2.6:1.13,zoom*factor));need=true}
  function reset(now=performance.now()){
-   deadline=Infinity;
+   opening=false;deadline=Infinity;
    fromView.copy(view);fromZoom=camera.zoom;
    target.identity();zoom=1;need=true;returnAt=now;
  }
@@ -89,11 +94,21 @@ export function turntable(canvas,camera,centerY=0,tap=()=>{},desk=false){
    else return;
    e.preventDefault();
  };
- const update=(now=performance.now())=>{
+ const update=(now=performance.now(),ready=true)=>{
    const dt=Math.min(.055,(now-previous)/1000);previous=now;
    if(!pointers.size&&now>=deadline)reset(deadline);
-   if(!need)return false;
-   if(returnAt!==null){
+   if(!need&&!opening)return false;
+   if(opening){
+     if(ready)openedAt??=now;
+     const p=openedAt===undefined?0:Math.min(1,(now-openedAt)/3000);
+     const ease=1-(1-p)**3*(1+3*p);
+     const yaw=-1.08*(1-ease);
+     const pitch=.36+(homePitch-.36)*ease;
+     startView.setFromAxisAngle(up,yaw).multiply(spin.setFromAxisAngle(right,-pitch));
+     view.copy(inverseHome).multiply(startView);
+     camera.zoom=.91+.09*ease;
+     if(p===1){opening=false;view.identity()}
+   }else if(returnAt!==null){
      const p=reduced.matches?1:Math.min(1,Math.max(0,(now-returnAt)/700));
      const ease=p*p*(3-2*p);
      view.slerpQuaternions(fromView,target,ease);

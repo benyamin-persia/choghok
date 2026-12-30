@@ -9,14 +9,34 @@ const autoOption = ui && new Option(ui.labels[locale],'auto');
 if (autoOption) $('language').add(autoOption);
 let t = messages[locale], startLabel = $('action').textContent;
 let busy = false, stopLive = null;
-const statusMessage = message => $('status').textContent = message;
+const studioLabels = {
+  fa:['شروع','نیاز به دانلود','مدل آماده'],
+  en:['Start','Download required','Model ready'],
+  ar:['ابدأ','يلزم التنزيل','النموذج جاهز'],
+  tr:['Başlat','İndirme gerekli','Model hazır'],
+  ru:['Начать','Нужна загрузка','Модель готова']
+};
+function statusMessage(message) {
+  const status=$('status');
+  delete status.dataset.model;
+  status.textContent=message;
+}
+function showModelState(){
+  const studio=!$('typewriter').hidden;
+  const labels=studioLabels[locale];
+  statusMessage(studio ? labels[prepared?2:1] : prepared ? '✓ '+downloadLabels[locale][4] : t.size);
+  $('status').dataset.model=prepared?'ready':'missing';
+}
+function resetAction(){
+  $('action').textContent=$('typewriter').hidden?startLabel:studioLabels[locale][0];
+}
 function setBusy(value) {
   busy = value;
   $('language').disabled = speech.disabled = output.readOnly = busy;
   $('pick').disabled = busy || !prepared;
   record.disabled = busy || !prepared || !navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode;
   record.classList.remove('active');
-  $('action').textContent = startLabel;
+  resetAction();
   $('copy').disabled = !output.value.trim();
 }
 const downloadLabels = {
@@ -58,7 +78,7 @@ async function showSize() {
   }
   $('download').textContent = labels[0]+' · \u2066'+megabytes(pack.size)+'\u2069';
   $('download').hidden = !!prepared;
-  statusMessage(prepared ? '✓ '+labels[4] : t.size);
+  showModelState();
   setBusy(false);
 }
 async function downloadModel(pack,signal) {
@@ -381,11 +401,13 @@ async function setMode(enabled) {
   $('typewriter').hidden = !enabled;
   mode.setAttribute('aria-checked', String(enabled));
   share.hidden = !enabled;
+  if(!record.classList.contains('active'))resetAction();
+  if($('status').dataset.model)showModelState();
   document.querySelector('meta[name=theme-color]').content = enabled ? '#071115' : '#f8f6ed';
   const tools=document.querySelector('.tools');
   if(enabled){
     document.querySelector('header').append($('voiceLanguage'));
-    tools.append($('copy'));
+    $('typewriter').append($('copy'));
   }else{
     tools.prepend($('voiceLanguage'));
     document.querySelector('.row').append($('copy'));
@@ -394,7 +416,7 @@ async function setMode(enabled) {
   syncModeUrl();
   if (enabled && !writer) {
     try {
-      loadingWriter ??= import('./writer.js?v=2').then(m=>m.createWriter(output,speech));
+      loadingWriter ??= import('./writer.js?v=3').then(m=>m.createWriter(output,speech));
       writer = await loadingWriter;
       writer.ready.finally(()=>{sceneReady=true;refreshSkeleton()});
     } catch {
