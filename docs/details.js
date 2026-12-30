@@ -40,8 +40,8 @@
   $('#zip').textContent = zip;
   $('.support span').textContent = contact;
   const downloadURLs = {
-    android: ['v1.4.6/Choghok-1.4.6.apk','1.4.6'],
-    windows: ['windows-v1.4.6/Choghok-Setup-x64.exe','1.4.6']
+    android: ['v1.4.7/Choghok-1.4.7.apk','1.4.7'],
+    windows: ['windows-v1.4.7/Choghok-Setup-x64.exe','1.4.7']
   };
 
   function showPlatform(button){

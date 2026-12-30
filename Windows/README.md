@@ -1,6 +1,6 @@
 # Choghok for Windows
 
-[Download installer](https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.6/Choghok-Setup-x64.exe) · [Portable ZIP](https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.6/Choghok-Portable-x64.zip) · [فارسی](README.fa.md)
+[Download installer](https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.7/Choghok-Setup-x64.exe) · [Portable ZIP](https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.7/Choghok-Portable-x64.zip) · [فارسی](README.fa.md)
 
 Offline transcription, live captions and dictation for Windows 10/11 x64.
 
@@ -31,7 +31,7 @@ Select the spoken language before recording. Persian is included. Other packs do
 For important meetings or interviews, choose the original audio or video file. Choghok processes each speech segment in context, so the transcript may be more accurate than live captions.
 
 - **Ctrl + Alt + Space** starts or stops floating dictation.
-- In build 1.4.6 press **Ctrl + Alt + D** in the destination, speak and press again. The final text is typed without replacing the clipboard. If focus changes or the app ignores Unicode input, use manual copy.
+- In build 1.4.7 press **Ctrl + Alt + D** in the destination, speak and press again. The final text is typed without replacing the clipboard. If focus changes or the app ignores Unicode input, use manual copy.
 - **Ctrl + Alt + V** pastes the full transcript into the focused field, replacing the clipboard. Use manual copy if a shortcut is unavailable.
 - Live captions capture the default playback device. Get permission before transcribing a meeting.
 
@@ -48,7 +48,7 @@ Run ./build.ps1 in PowerShell 7 on Windows x64. Run ./package.ps1 to create and 
 
 Run dist\Choghok.exe --test "C:\path\sample.wav" on a nonprivate Persian fixture. Test mode writes logs, a screenshot, a Word file and a PDF in TestData beside the executable. It transcribes the fixture twice, then feeds it through the live caption pipeline. It does not capture device audio. For English, place the matching en-ru-uk.tzf.pack under TestData\models and append en to the command. Use only test fixtures.
 
-The Windows host uses C# and WebView2, NAudio and Windows Media Foundation. The UI, Persian model, language manifest, VAD and WebAssembly are local copies of the Choghok Android assets. See LICENSE and ui/licenses for notices. The Windows binaries are unsigned.
+The Windows host uses C# and WebView2, NAudio and Windows Media Foundation. For each file or live session, Windows samples CPU idle time and available physical RAM and selects 1–6 recognition threads. Beam width stays at 4. If shared memory or worker startup is unavailable, the single-thread engine runs instead. The threaded engine and helper code come from [TinyASR](https://github.com/dkaraush/tinyasr/tree/39021c5372df3d311c9968583c60331e03ab097b/web). Run `./tests/RecognitionResources.ps1` after building to check the selection rules. See LICENSE and ui/licenses for notices. The Windows binaries are unsigned.
 
 </details>
 
@@ -57,8 +57,8 @@ The Windows host uses C# and WebView2, NAudio and Windows Media Foundation. The 
 
 [Windows build](https://github.com/ohmydevops/choghok/actions/workflows/windows.yml) runs when Windows sources change on main, on manual dispatch, and on Windows version tags. Open a successful run and download **Choghok-Windows-x64** from Artifacts. It contains the installer, portable archive and checksums.
 
-To prepare a release, push a tag such as `windows-v1.4.6` from the reviewed commit. The owner’s tag creates a draft for review. Existing releases stay unchanged. Verify the files, update the root download links and publish the draft. Android uses its own tags.
+To prepare a release, push a tag such as `windows-v1.4.7` from the reviewed commit. The owner’s tag creates a draft for review. Existing releases stay unchanged. Verify the files, update the root download links and publish the draft. Android uses its own tags.
 
-After publishing a stable version, run `./packaging/Sign-Update.ps1 -Version 1.4.6` with its version number in PowerShell 7. Commit the resulting `docs/updates.json` with the website download links. This publishes the update to existing clients. The signing key is protected by Windows DPAPI under the release owner’s profile at `%LOCALAPPDATA%\ChoghokSigning\windows-update-v1.dpapi`. Preserve that profile and its recovery material. Never commit the private key.
+After publishing a stable version, run `./packaging/Sign-Update.ps1 -Version 1.4.7` with its version number in PowerShell 7. Commit the resulting `docs/updates.json` with the website download links. This publishes the update to existing clients. The signing key is protected by Windows DPAPI under the release owner’s profile at `%LOCALAPPDATA%\ChoghokSigning\windows-update-v1.dpapi`. Preserve that profile and its recovery material. Never commit the private key.
 
 </details>

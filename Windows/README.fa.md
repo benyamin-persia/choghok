@@ -1,6 +1,6 @@
 # چُغُک برای ویندوز
 
-[دانلود نصاب](https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.6/Choghok-Setup-x64.exe) · [نسخه پرتابل](https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.6/Choghok-Portable-x64.zip) · [English](README.md)
+[دانلود نصاب](https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.7/Choghok-Setup-x64.exe) · [نسخه پرتابل](https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.7/Choghok-Portable-x64.zip) · [English](README.md)
 
 تبدیل آفلاین گفتار به متن، زیرنویس زنده و تایپ صوتی برای ویندوز ۱۰ و ۱۱ نسخه ۶۴ بیتی.
 
@@ -44,10 +44,10 @@
 <details dir="rtl">
 <summary>ساخت و آزمون</summary>
 
-در پوشه Windows با PowerShell 7 دستور ./build.ps1 را اجرا کنید. برای ساخت نصاب و ZIP از ./package.ps1 استفاده کنید. اولین بار وابستگی‌ها از NuGet دریافت می‌شوند. بخش ویندوز با سی‌شارپ و WebView2 ساخته شده است.
+در پوشه Windows با PowerShell 7 دستور ./build.ps1 را اجرا کنید. برای ساخت نصاب و ZIP از ./package.ps1 استفاده کنید. اولین بار وابستگی‌ها از NuGet دریافت می‌شوند. بخش ویندوز با سی‌شارپ و WebView2 ساخته شده است. پیش از هر فایل یا ضبط زنده، برنامه بر اساس ظرفیت آزاد پردازنده و رم در دسترس، ۱ تا ۶ رشته انتخاب می‌کند. عرض جست‌وجو (Beam) همیشه ۴ است. اگر حافظهٔ مشترک در دسترس نباشد یا رشته‌های کمکی راه نیفتند، پردازش با یک رشته انجام می‌شود.
 
 برای آزمون از فایل عمومی فارسی و دستور dist\Choghok.exe --test sample.wav استفاده کنید. خروجی‌ها و گزارش آزمون در TestData ذخیره می‌شوند. از صدای شخصی برای این آزمون استفاده نکنید.
 
-[ساخت ویندوز در گیت‌هاب](https://github.com/ohmydevops/choghok/actions/workflows/windows.yml) با تغییر سورس، اجرای دستی یا تگ ویندوز فعال می‌شود. تگ‌هایی مانند windows-v1.4.6 پیش‌نویس انتشار را برای بازبینی آماده می‌کنند. پس از انتشار، در حساب صاحب کلید امضا دستور `./packaging/Sign-Update.ps1 -Version 1.4.6` را با شماره نسخه اجرا و فایل `docs/updates.json` را همراه با پیوندهای جدید روی سایت منتشر کنید.
+[ساخت ویندوز در گیت‌هاب](https://github.com/ohmydevops/choghok/actions/workflows/windows.yml) با تغییر سورس، اجرای دستی یا تگ ویندوز فعال می‌شود. تگ‌هایی مانند windows-v1.4.7 پیش‌نویس انتشار را برای بازبینی آماده می‌کنند. پس از انتشار، در حساب صاحب کلید امضا دستور `./packaging/Sign-Update.ps1 -Version 1.4.7` را با شماره نسخه اجرا و فایل `docs/updates.json` را همراه با پیوندهای جدید روی سایت منتشر کنید.
 
 </details>
