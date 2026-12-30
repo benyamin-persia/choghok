@@ -10,12 +10,43 @@ if (autoOption) $('language').add(autoOption);
 let t = messages[locale], startLabel = $('action').textContent;
 let busy = false, stopLive = null;
 const studioLabels = {
-  fa:['شروع','نیاز به دانلود','مدل آماده'],
-  en:['Start','Download required','Model ready'],
-  ar:['ابدأ','يلزم التنزيل','النموذج جاهز'],
-  tr:['Başlat','İndirme gerekli','Model hazır'],
-  ru:['Начать','Нужна загрузка','Модель готова']
+  fa:['شروع','زبان گفتار شما','زبان گفتار','دانلود زبان','آمادهٔ استفاده'],
+  en:['Start','Your spoken language','Spoken language','Download language','Ready to use'],
+  ar:['ابدأ','لغة التحدث','لغة الكلام','تنزيل اللغة','جاهزة للاستخدام'],
+  tr:['Başlat','Konuşma diliniz','Konuşma dili','Dili indir','Kullanıma hazır'],
+  ru:['Начать','Язык вашей речи','Язык речи','Скачать язык','Можно начинать']
 };
+const readyMark=document.createElement('span');
+readyMark.id='speechReady';
+readyMark.setAttribute('role','img');
+readyMark.textContent='✓';
+readyMark.hidden=true;
+$('voiceLanguage').prepend(readyMark);
+
+function layoutSpeech(){
+  const studio=!$('typewriter').hidden;
+  const [,title,normal,download,ready]=studioLabels[locale];
+  const button=$('download');
+  const pack=selectedPack();
+  $('label').textContent=studio?title+':':normal;
+  readyMark.hidden=!studio || !prepared;
+  readyMark.title=ready;
+  readyMark.setAttribute('aria-label',ready);
+  if(studio && !transfer){
+    readyMark.after(button);
+    if(pack){
+      button.textContent=megabytes(pack.size);
+      button.title=download+' · '+button.textContent;
+      button.setAttribute('aria-label',button.title);
+    }
+  }else{
+    record.before(button);
+    button.removeAttribute('title');
+    button.removeAttribute('aria-label');
+    if(pack && !transfer)button.textContent=downloadLabels[locale][0]+' · \u2066'+megabytes(pack.size)+'\u2069';
+  }
+  if(!busy)updateRecord();
+}
 function statusMessage(message) {
   const status=$('status');
   delete status.dataset.model;
@@ -23,25 +54,28 @@ function statusMessage(message) {
 }
 function showModelState(){
   const studio=!$('typewriter').hidden;
-  const labels=studioLabels[locale];
-  statusMessage(studio ? labels[prepared?2:1] : prepared ? '✓ '+downloadLabels[locale][4] : t.size);
+  layoutSpeech();
+  statusMessage(studio ? '' : prepared ? '✓ '+downloadLabels[locale][4] : t.size);
   $('status').dataset.model=prepared?'ready':'missing';
 }
 function resetAction(){
   $('action').textContent=$('typewriter').hidden?startLabel:studioLabels[locale][0];
 }
+function updateRecord(){
+  record.disabled = busy || (!prepared && $('typewriter').hidden) || !selectedPack() || !navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode;
+}
 function setBusy(value) {
   busy = value;
   $('language').disabled = speech.disabled = output.readOnly = busy;
   $('pick').disabled = busy || !prepared;
-  record.disabled = busy || !prepared || !navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode;
+  updateRecord();
   record.classList.remove('active');
   resetAction();
   $('copy').disabled = !output.value.trim();
 }
 const downloadLabels = {
  en:['Download model','Downloading','remaining','Verifying model…','Model ready','Cancel','Checking model…'],
- fa:['دانلود مدل','در حال دانلود','باقی‌مانده','در حال بررسی مدل…','مدل آماده است','لغو','بررسی مدل…'],
+ fa:['دانلود مدل','در حال دانلود','باقی‌مانده','در حال بررسی زبان…','مدل آماده است','لغو','بررسی زبان…'],
  ru:['Скачать модель','Загрузка','осталось','Проверка модели…','Модель готова','Отмена','Проверка модели…'],
  ar:['تنزيل النموذج','جارٍ التنزيل','متبقٍ','جارٍ التحقق من النموذج…','النموذج جاهز','إلغاء','جارٍ فحص النموذج…'],
  tr:['Modeli indir','İndiriliyor','kaldı','Model doğrulanıyor…','Model hazır','İptal','Model kontrol ediliyor…']
@@ -63,6 +97,7 @@ async function showSize() {
   const labels = downloadLabels[locale];
   setBusy(true);
   $('download').hidden = true;
+  readyMark.hidden=true;
   statusMessage(labels[6]);
   if (prepared?.hash !== pack.hash) {
     prepared = null;
@@ -76,7 +111,6 @@ async function showSize() {
       }
     } catch (e) { console.warn(e.message); }
   }
-  $('download').textContent = labels[0]+' · \u2066'+megabytes(pack.size)+'\u2069';
   $('download').hidden = !!prepared;
   showModelState();
   setBusy(false);
@@ -119,12 +153,12 @@ async function downloadModel(pack,signal) {
   }
   throw Error('Model unavailable');
 }
-$('download').onclick = async () => {
+async function fetchLanguage() {
   if (transfer) return transfer.abort();
-  if (busy) return;
   const pack = selectedPack();
   transfer = new AbortController();
   setBusy(true);
+  layoutSpeech();
   $('download').textContent = downloadLabels[locale][5];
   $('meter').hidden = false;
   let failure = false;
@@ -142,7 +176,8 @@ $('download').onclick = async () => {
     await showSize();
     if (failure) statusMessage(t.model);
   }
-};
+}
+$('download').onclick=()=>{if(!busy || transfer)return fetchLanguage()};
 function localizeLanguages() {
   const names = new Intl.DisplayNames([locale], {type:'language'});
   for (const option of speech.options) {
@@ -223,6 +258,12 @@ async function recognize(blob) {
     if (live) {
       context = new AudioContext({sampleRate:16000});
       await Promise.all([context.resume(),context.audioWorklet.addModule('microphone.js?v=2')]);
+      if(!prepared){
+        if(abandoned || $('typewriter').hidden)return;
+        await fetchLanguage();
+        if(!prepared || abandoned || $('typewriter').hidden)return;
+        setBusy(true);
+      }
     } else {
       statusMessage(t.read);
       const decoder = new OfflineAudioContext(1,1,16000);
@@ -328,7 +369,7 @@ async function recognize(blob) {
 record.onclick = () => {
   writer?.resumeSound();
   if (stopLive) stopLive();
-  else if (!busy && prepared) recognize();
+  else if (!busy && (prepared || !$('typewriter').hidden)) recognize();
 };
 $('file').onchange = e=>{
   const audio = e.target.files[0];
@@ -412,10 +453,12 @@ async function setMode(enabled) {
   share.hidden = !enabled;
   if(!record.classList.contains('active'))resetAction();
   if($('status').dataset.model)showModelState();
+  else layoutSpeech();
   document.querySelector('meta[name=theme-color]').content = enabled ? '#071115' : '#f8f6ed';
   const tools=document.querySelector('.tools');
   if(enabled){
-    document.querySelector('header').append($('voiceLanguage'),mode.parentElement);
+    document.querySelector('header').append(mode.parentElement);
+    tools.after($('voiceLanguage'));
     placeCopy();
   }else{
     document.querySelector('.intro').prepend(mode.parentElement);
