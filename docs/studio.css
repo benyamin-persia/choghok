@@ -9,17 +9,40 @@ header,main{width:min(88vw,1490px);margin:0 auto}header,nav,.brand,.web,.kicker,
 header{justify-content:space-between;padding-top:clamp(16px,3.8dvh,50px);position:relative;z-index:5}
 .brand{font-size:25px;font-weight:800;letter-spacing:-1.3px;gap:10px}
 nav{font-size:14px;gap:clamp(18px,3vw,55px);font-weight:700}.web{gap:8px}.web{border:1.5px solid var(--ink);border-radius:50px;padding:12px 19px}.web svg{width:16px}
-a:hover{color:var(--green)}.web:hover,.actions>*:hover,#play:hover{transform:translateY(-3px)}
+a:hover{color:var(--green)}.web:hover,#play:hover{transform:translateY(-3px)}
 main{display:grid;grid-template-columns:47% 53%;align-items:center;grid-template-rows:minmax(0,1fr);padding-block:1dvh clamp(12px,4dvh,58px)}
 .copy{position:relative;z-index:2}.kicker{gap:9px;font-size:clamp(12px,1.03vw,16px);font-weight:800;color:var(--green);letter-spacing:1.3px;text-transform:uppercase}.kicker svg{width:24px;height:24px}
 h1{font-size:min(5.64vw,11dvh,97px);letter-spacing:-.069em;word-spacing:.086em;line-height:1.09;margin:.29em 0 .43em;font-weight:800;white-space:nowrap}em,.dot{font-style:normal;color:var(--green);position:relative}em svg{width:102%;height:.22em;position:absolute;left:0;bottom:-.09em;z-index:-1;overflow:visible}
 .copy p{font-size:clamp(15px,min(1.38vw,2.65dvh),22px);font-weight:500;line-height:1.67;color:#4b615e;max-width:min(92%,25em);margin:0}
-.actions{align-items:stretch;gap:clamp(8px,.86vw,14px);margin:clamp(18px,min(3vw,4.7dvh),46px) 0 20px}
-.actions>*{justify-content:center;gap:7px;font-size:clamp(15px,min(1.22vw,2.5dvh),20px);font-weight:800;border-radius:16px;padding:1em clamp(10px,1.15vw,24px);background:var(--ink);color:white;box-shadow:0 4px 0 #0e2425,0 8px 20px #2539321c}
-.actions>a[download]{color:#103537;background:#77dec0;box-shadow:0 4px 0 #37ae93,0 8px 20px #2f836521}
+.actions{align-items:stretch;gap:clamp(8px,.75vw,12px);margin:clamp(18px,min(2.4vw,3.5dvh),34px) 0 20px}
+.actions>*{justify-content:center;gap:7px;font-size:clamp(15px,min(1.13vw,2.25dvh),17px);font-weight:800;line-height:1.5;border-radius:13px;min-height:46px;padding:12px clamp(12px,1vw,18px);background:var(--ink);color:white;box-shadow:0 3px 0 #0e2425,0 6px 15px #25393218}
+.actions>a[download]{color:#103537;background:#77dec0;box-shadow:0 3px 0 #37ae93,0 6px 15px #2f83651a}
 .actions>a[download] svg{width:1.6em;height:1.5em}
-.actions .ios{background:#fffef9;color:var(--ink);box-shadow:inset 0 0 0 1px #dedcd0,0 4px 0 #bebeb1,0 8px 20px #25393218}
-.actions .linux{background:#ffb677;color:#243b38;box-shadow:0 4px 0 #ce763c,0 8px 20px #ac62201a}
+.actions .ios{background:#fffef9;color:var(--ink);box-shadow:inset 0 0 0 1px #dedcd0,0 3px 0 #bebeb1,0 6px 15px #25393214}
+.actions .linux{background:#ffb677;color:#243b38;box-shadow:0 3px 0 #ce763c,0 6px 15px #ac622016}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .actions>:is(:hover,:focus-visible){transform:translateY(-2px)}
+ .actions>a[download]:is(:hover,:focus-visible) svg{animation:android-hop .54s ease-in-out}
+ .actions .ios:is(:hover,:focus-visible) svg{animation:apple-tip .55s ease-in-out;transform-origin:50% 85%}
+ .actions .ios:is(:hover,:focus-visible) .leaf{animation:leaf-flick .55s ease-in-out;transform-origin:50% 26%}
+ .actions .linux:is(:hover,:focus-visible) svg{animation:penguin-step .62s ease-in-out;transform-origin:50% 90%}
+ .actions [commandfor="windows-download"]:is(:hover,:focus-visible) path{animation:tile-pop .34s ease-in-out;transform-box:fill-box;transform-origin:center}
+ .actions [commandfor="windows-download"] path:nth-child(2){animation-delay:65ms}
+ .actions [commandfor="windows-download"] path:nth-child(3){animation-delay:130ms}
+ .actions [commandfor="windows-download"] path:nth-child(4){animation-delay:195ms}
+ @keyframes android-hop{
+  18%,76%{transform:translateY(1px) scale(1.06,.9)}
+  45%{transform:translateY(-4px) scale(.97,1.07) rotate(-7deg)}
+ }
+ @keyframes apple-tip{35%{transform:rotate(-9deg) scale(1.05)}70%{transform:rotate(4deg)}}
+ @keyframes leaf-flick{35%{transform:rotate(24deg)}70%{transform:rotate(-12deg)}}
+ @keyframes tile-pop{45%{transform:translateY(-1px) scale(.68)}75%{transform:scale(1.06)}}
+ @keyframes penguin-step{
+  23%{transform:translateY(-1px) rotate(-12deg)}
+  52%{transform:translateY(-2px) rotate(10deg)}
+  78%{transform:rotate(-5deg)}
+ }
+}
 .actions>*:active,#play:active{transform:translateY(2px)}
 .stage{position:relative;display:flex;align-items:center;flex-direction:column;justify-content:center;width:100%;height:100%;container-type:size;direction:ltr;--controls:78px}
 .detecting #fallback{display:none}
