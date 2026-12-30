@@ -13,7 +13,7 @@ function reasonFor(key){
   busy:t('اول ضبط یا ابزار شناور قبلی رو متوقف کن.','Stop the current recording or floating tool first.'),
   model:t('مدل زبان در دسترس نیست. زبان گفتار رو دوباره انتخاب کن.','Speech model unavailable. Select your spoken language again.'),
   audio:t('مجوز ضبط صدا داده نشد. بدون این مجوز می‌تونی فایل باز کنی.','Audio permission was not granted. You can still open a file.'),
-  accessibility:t('تایپ صوتی هنوز وصل نشده. اگر اندروید اخطار محدودیت نشون داد، راهنمای پایین رو ببین.','Voice typing is not connected yet. If Android showed a restriction, see the help below.'),
+  accessibility:t('تایپ شناور هنوز وصل نشده. اگه خودت اجازه ندادی، می‌تونی «لغو» رو بزنی.','Voice typing is not connected yet. If you declined access, you can tap Cancel.'),
   overlay:t('نمایش روی برنامه‌ها هنوز خاموشه. اگر گوشی اجازه نمی‌ده، فایل ویدیو رو در چغک باز کن.','Overlay access is still off. If your device blocks it, open the video in Choghok.'),
   projection:t('اشتراک صفحه لغو شد. برای هر بار زیرنویس باید دوباره تأییدش کنی.','Screen sharing was cancelled. Android needs your approval for each caption session.'),
   missing:t('این صفحه مستقیم باز نشد. گزینهٔ زیر رو در تنظیمات گوشی جست‌وجو کن و برگرد.','Could not open this page. Search for the option below in Settings and return.'),
@@ -68,8 +68,10 @@ function phoneGuide(s){
  const version=en?s.release:s.release.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
  return {
   title:[brand,t('اندروید ','Android ')+version].filter(Boolean).join('  ·  '),
-  accessibility:t('دسترس‌پذیری ← «'+section+'»','Accessibility → '+section),
+  accessibility:menu((samsung?'قابلیت دسترسی':'دسترس‌پذیری')+' ← «'+section+'»','Accessibility → '+section),
   enable:t('«'+s.service+'» رو روشن کن و برگرد.','Enable “'+s.service+'” and return.'),
+  denied:menu('','App was denied access'),
+  restricted:menu('مجاز کردن تنظیمات محدودشده','Allow restricted settings'),
   overlay:s.sdk<30?t('«'+overlay+'» رو برای «'+s.app+'» روشن کن و برگرد.','Allow “'+overlay+'” for '+s.app+' and return.'):
    t('در «'+overlay+'»، «'+s.app+'» رو روشن کن و برگرد.','In “'+overlay+'”, turn on '+s.app+' and return.'),
   appMic:t('مجوزها ← میکروفون رو باز کن، اجازه بده و برگرد.','Open Permissions → Microphone, allow access and return.'),
@@ -80,6 +82,15 @@ function phoneGuide(s){
  };
 }
 let accessKind='',accessError='',accessPending=false;
+function configureTypingGuideLink(button,restricted=false){
+ button.type='button';
+ button.className='typingGuideLink';
+ button.setAttribute('aria-haspopup','dialog');
+ button.setAttribute('aria-controls','typingGuide');
+ button.textContent=restricted?t('راهنمای تصویری رفع محدودیت','Restriction guide'):t('راهنمای تصویری','Visual guide');
+ button.onclick=()=>window.showTypingGuide(accessState(),restricted?'restricted':'setup',en);
+}
+document.getElementById('restricted').ontoggle=()=>configureTypingGuideLink($('accessGuide'),$('restricted').open);
 function openFloat(){openAccessHelp('device')}
 function toggleTyping(){openAccessHelp('typing')}
 function openAccessHelp(kind,error=''){
@@ -92,15 +103,19 @@ function openAccessHelp(kind,error=''){
  if(!error && !s.active && !s[kind+'Block'] && s.mic && !s.muted &&
    (kind==='mic'||kind==='typing'&&s.connected))return continueAccess();
  const dialog=$('accessHelp');
- $('restricted').open=false;
+ $('restricted').open=kind==='typing'&&error==='accessibility'&&!s.connected;
  $('usage').open=false;
  paintAccessHelp(s);
+ // On return from Settings, show the relevant help before repeating the setup steps.
+ if($('restricted').open)$('accessSteps').before($('restricted'));
+ else $('accessSteps').after($('restricted'));
  if(!dialog.open)dialog.showModal();
  dialog.querySelector('.helpBody').scrollTop=0;
 }
 function paintAccessHelp(s){
  const kind=accessKind,device=kind==='device',typing=kind==='typing';
  const phone=phoneGuide(s),block=s[kind+'Block'];
+ if(typing && s.connected && accessError==='accessibility')accessError='';
  const reason=block||accessError||(!device&&s.muted?'muted':'');
  const stop=!!block||['busy','model','picker','save','share'].includes(reason);
  $('phone').textContent=phone.title;
@@ -125,8 +140,14 @@ function paintAccessHelp(s){
   li.append(num,document.createTextNode(text));return li;
  }));
  $('restricted').hidden=stop||!typing||s.connected;
- $('restrictedTitle').textContent=t('گزینه قفله یا «تنظیمات محدود» دیدی؟','Is the switch locked or restricted?');
- $('restrictedText').textContent=t('فقط اگر پیام «تنظیمات محدود» رو دیدی و به منبع نصب اعتماد داری، در اطلاعات برنامه از منوی ⋮ «اجازه دادن به تنظیمات محدود» رو بزن. برگرد و دوباره ادامه بده.','Only if Android shows a restriction and you trust the installation source, open App info → ⋮ → Allow restricted settings. Return here and continue.');
+ if($('restricted').hidden)$('restricted').open=false;
+ $('accessGuide').hidden=$('restricted').hidden;
+ configureTypingGuideLink($('accessGuide'),$('restricted').open);
+ $('restrictedTitle').textContent=phone.denied?
+  t('پیام «'+phone.denied+'» رو دیدی یا گزینه قفله؟','Is the switch locked or did you see “'+phone.denied+'”?'):
+  t('گزینه قفله یا اندروید دسترسی رو محدود کرده؟','Is the switch locked or did Android restrict access?');
+ const where=phone.xiaomi?t('پایین صفحه «اطلاعات برنامه» یا در منوی ⋮','at the bottom of App info or in the ⋮ menu'):t('در منوی ⋮ «اطلاعات برنامه»','in App info → ⋮');
+ $('restrictedText').textContent=t('فقط اگه اندروید دسترسی رو محدود کرده و به منبع نصب اعتماد داری، دنبال «'+phone.restricted+'» '+where+' بگرد.','Only if Android restricted access and you trust the source, look for “'+phone.restricted+'” '+where+'.');
  $('infoButton').textContent=t('اطلاعات برنامه','App info');
  $('usage').hidden=stop||!typing;
  $('usageTitle').textContent=t('چطور تایپ کنم؟','How do I dictate?');

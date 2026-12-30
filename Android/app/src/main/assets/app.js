@@ -8,7 +8,8 @@ function save(key,value){
  if(!App.save(key,String(value)))statusText(t('تنظیم ذخیره نشد','Could not save preference'));
 }
 const isEnglish=mode=>mode==='auto'?App.systemLanguage()!=='fa':mode==='en';
-let en=isEnglish(App.setting('ui')), live=false, busy=false, worker=null, seq=0, total=0, start=0, text='', last=null, wasLive=false;
+let en=isEnglish(App.setting('ui')), live=false, busy=false, worker=null, seq=0, total=0, start=0, last=null, wasLive=false;
+let previousTranscript=null;
 const t=(fa,eng)=>en?eng:fa;
 function statusText(s){$('state').textContent=s}
 let originKind='';
@@ -60,7 +61,17 @@ function controls(){
  for(const id of ['audio','video','lang','choose','learn'])$(id).disabled=busy;
 }
 function stopped(){App.stop();live=false;controls();statusText(t('در حال تکمیل متن…','Finishing…'))}
-function release(){clearTimeout($('typing').typingTimer);seq++;worker?.terminate();worker=null;busy=live=false;App.cancel();controls();counts();out.scrollTop=out.scrollHeight}
+function release(){
+ clearTimeout($('typing').typingTimer);seq++;worker?.terminate();worker=null;busy=live=false;App.cancel();
+ if(!out.value && previousTranscript){
+  out.value=previousTranscript.value;
+  last=previousTranscript.last;
+  originKind=previousTranscript.kind;
+  showSource(previousTranscript.name);
+ }
+ previousTranscript=null;
+ statusText('');metrics();controls();counts();out.scrollTop=out.scrollHeight;
+}
 function fail(s){release();statusText(s);if(test)App.report('ERROR '+s)}
 function clockText(seconds){
  const parts=[Math.floor(seconds/60),Math.floor(seconds%60)];
@@ -80,9 +91,11 @@ function next(id){
  if(!wasLive||live)statusText((live?t('در حال شنیدن','Listening'):t('در حال تبدیل','Transcribing'))+' · '+clockText(total));
 }
 async function begin(mic,kind){
+ // A draft may be withdrawn. Keep the unsaved result until speech is committed.
+ if(out.value)previousTranscript={value:out.value,kind:originKind,name:$('origin').textContent,last};
  $('typing').replaceChildren();
  originKind=kind;showSource('');
- const id=++seq;busy=true;wasLive=live=mic;start=performance.now();total=0;last=null;text=out.value='';metrics();controls();counts();
+ const id=++seq;busy=true;wasLive=live=mic;start=performance.now();total=0;last=null;out.value='';metrics();controls();counts();
  statusText(t('در حال آماده‌سازی…','Preparing…'));
  const code=lang.value;
  const model=packFor(code);
@@ -99,7 +112,7 @@ async function begin(mic,kind){
   if(m.error)return error(m.error);
   if(m.ev?.length){
    out.value=state.update(m.ev);
-   text=state.committed;
+   if(state.committed)previousTranscript=null;
    if(mic){
     drawLive($('typing'),state);
     if(state.draft.trim())partialUpdates++;
@@ -108,10 +121,11 @@ async function begin(mic,kind){
   }
   if(m.next)next(id);
   if(m.done){
-    last={audio:total,elapsed:(performance.now()-start)/1000,compute:m.compute/1000};
-    out.value=text.trim()||out.value;metrics();release();
-    statusText(out.value?t('متن آماده است','Transcript ready'):t('گفتاری تشخیص داده نشد','No speech detected'));
-    if(test)App.report(JSON.stringify({...last,threads:m.threads,beam:m.beam,steps:m.steps,code,partialUpdates,text:out.value}));
+    const result={audio:total,elapsed:(performance.now()-start)/1000,compute:m.compute/1000};
+    const text=state.committed.trim()||out.value;
+    last=result;out.value=text;release();
+    statusText(text?t('متن آماده است','Transcript ready'):t('گفتاری تشخیص داده نشد','No speech detected'));
+    if(test)App.report(JSON.stringify({...result,threads:m.threads,beam:m.beam,steps:m.steps,code,partialUpdates,text}));
   }
  };
  worker.postMessage({...parallel,wasm,vad,model:buf,lang:code,live:mic},[wasm,vad,buf]);
@@ -139,6 +153,7 @@ function widgetHelp(){
 }
 function recordFromWidget(){
  if(busy||loading||accessPending)return;
+ $('typingGuide')?.close();
  const dialog=document.querySelector('dialog[open]');
  if(dialog){
   if(dialog.id==='permissions')dialog.onclose=null;
@@ -303,7 +318,13 @@ function transfer(state,value){
  }
  if(state==='idle'||previous!==loading)paintLanguages();
 }
-$('importBtn').onclick=()=>{transfer('checking',0);App.importModel(packFor(target))};
+function resumeImport(code){
+ if(loading || !Object.hasOwn(packs,code))return;
+ target=code;
+ transfer('checking',0);
+ if(!$('languages').open)openLanguages();
+}
+$('importBtn').onclick=()=>{transfer('checking',0);App.importModel(packFor(target),target)};
 const preferred=App.setting('speech');
 selectLanguage(Object.hasOwn(packs,preferred)&&Models.installed(packFor(preferred))?preferred:'fa');
 render();if(test)App.fixture();

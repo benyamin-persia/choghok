@@ -33,6 +33,10 @@ header #settings{background:transparent;border:0;width:38px}
 #accessHelp{padding:0;max-height:92dvh;overflow:hidden}
 #accessHelp[open]{display:flex;flex-direction:column}
 .helpBody{overflow:auto;overscroll-behavior:contain;padding:18px 18px 12px}
+.helpHeading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.typingGuideLink{flex:none;background:none;min-height:44px;font-size:14px;padding:5px 0;text-decoration:underline;text-underline-offset:4px}
+.helpHeading .typingGuideLink{max-width:62%;margin-block:-6px}
+#restrictedText{text-wrap:balance}
 #phone{display:block;color:var(--main);font-size:13px;margin-bottom:3px}
 #accessHelp p,#accessSteps{font-size:14px;line-height:1.75}
 #accessMessage{margin:8px 0;color:var(--dim)}

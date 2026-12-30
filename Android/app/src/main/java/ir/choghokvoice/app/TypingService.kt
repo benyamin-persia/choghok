@@ -13,6 +13,7 @@ import android.text.InputType
 import android.view.*
 import android.view.accessibility.AccessibilityEvent
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.SurroundingText
 import android.widget.ImageButton
 import androidx.annotation.RequiresApi
 
@@ -103,20 +104,48 @@ class TypingService : AccessibilityService() {
     override fun onCreateInputMethod()=object:InputMethod(this){
         override fun onStartInput(attribute:EditorInfo,restarting:Boolean){
             super.onStartInput(attribute,restarting)
-            changeEditor(attribute)
+            changeEditor(attribute,restarting)
         }
         override fun onFinishInput(){
             changeEditor(null)
             super.onFinishInput()
         }
+        override fun onUpdateSelection(oldSelStart:Int,oldSelEnd:Int,newSelStart:Int,newSelEnd:Int,
+                                       candidatesStart:Int,candidatesEnd:Int){
+            val next=selectionOf(newSelStart,newSelEnd)
+            if(next!=selection){
+                button.removeCallbacks(unconfirmed)
+                if(finalOnly)session?.cancelTyping(fieldChanged=true)
+                selection=next
+            }
+        }
     }
-    private fun changeEditor(info:EditorInfo?){
-        session?.cancelTyping()
+    private fun selectionOf(start:Int,end:Int):IntRange? =
+        if(start<0 || end<0)null else minOf(start,end)..maxOf(start,end)
+    private var selection:IntRange?=null
+    private val unconfirmed=Runnable { session?.typingUnconfirmed() }
+    private fun changeEditor(info:EditorInfo?,restarting:Boolean=false){
+        button.removeCallbacks(unconfirmed)
+        val previous=editor
+        val next=info?.let{selectionOf(it.initialSelStart,it.initialSelEnd)}
+        val sameField=restarting && previous!=null && info!=null &&
+            previous.packageName==info.packageName && previous.fieldId==info.fieldId &&
+            previous.fieldName==info.fieldName && allowed(previous) && allowed(info)
+        // A restart is not a focus change. The new connection may still be
+        // starting up, so check the actual caret and suffix at the next write.
+        if(!sameField || (finalOnly && (next==null || next!=selection))){
+            session?.cancelTyping(fieldChanged=true)
+            endTyping()
+        }
+        selection=next
         editor=info
         refresh()
     }
     fun attach(owner:FloatingService?){
-        if(owner==null)endTyping()
+        if(owner==null){
+            button.removeCallbacks(unconfirmed)
+            endTyping()
+        }
         session=owner
         refresh()
     }
@@ -168,13 +197,33 @@ class TypingService : AccessibilityService() {
     }
     private var cursor:Int?=null
     private var written=""
+    private var finalOnly=false
 
-    fun beginTyping(){
+    private fun SurroundingText.absoluteSelection():IntRange? {
+        if(offset<0 || offset>Int.MAX_VALUE-text.length ||
+            selectionStart !in 0..text.length || selectionEnd !in 0..text.length)return null
+        return selectionOf(offset+selectionStart,offset+selectionEnd)
+    }
+
+    fun beginTyping():Boolean {
+        if(!allowed(editor))return false
+        val connection=inputMethod?.currentInputConnection ?:return false
+        button.removeCallbacks(unconfirmed)
         written=""
         // Only ask for the cursor position. Some editors don't report absolute offsets.
-        val range=inputMethod?.currentInputConnection?.getSurroundingText(0,0,0)
-        cursor=range?.takeIf{it.offset>=0 && it.selectionStart==it.selectionEnd}
-            ?.let{it.offset+it.selectionStart}
+        val range=connection.getSurroundingText(0,0,0)?.absoluteSelection()
+        if(range!=null)selection=range
+        cursor=range?.takeIf{it.first==it.last}?.first
+        finalOnly=cursor==null
+        return true
+    }
+
+    private fun matchesDictation(replace:Int=0):Boolean {
+        val end=cursor ?:return false
+        val checkLength=maxOf(replace,minOf(written.length,32))
+        val range=inputMethod?.currentInputConnection?.getSurroundingText(checkLength,0,0) ?:return false
+        return range.absoluteSelection()==end..end && range.selectionStart>=checkLength &&
+            range.text.subSequence(range.selectionStart-checkLength,range.selectionStart).toString()==written.takeLast(checkLength)
     }
 
     fun writeSpeech(text:String,final:Boolean):Boolean {
@@ -183,22 +232,25 @@ class TypingService : AccessibilityService() {
         val end=cursor
         if(end==null){
             // Preserve single-commit behavior for selections and unsupported editors.
-            if(final && text.isNotEmpty())connection.commitText(text,1,null)
+            if(!finalOnly)return false
+            if(final && text.isNotEmpty()){
+                val current=connection.getSurroundingText(0,0,0)?.absoluteSelection()
+                if(current!=null && selection!=null && current!=selection)return false
+                connection.commitText(text,1,null)
+                // commitText has no result. A selection update normally acknowledges
+                // it. Never retry blindly, as that could insert the text twice.
+                button.postDelayed(unconfirmed,1000)
+            }
             return true
         }
-        if(text==written)return true
+        if(text==written)return !final || text.isEmpty() || matchesDictation()
 
         // Verify both the caret and the dictated suffix before changing any text.
         // Never request text from before this dictation.
         var common=written.commonPrefixWith(text).length
         if(common in 1 until written.length && written[common-1].isHighSurrogate())common--
         val replace=written.length-common
-        val checkLength=maxOf(replace,minOf(written.length,32))
-        val range=connection.getSurroundingText(checkLength,0,0) ?:return false
-        if(range.offset<0 || range.selectionStart!=range.selectionEnd ||
-            range.offset+range.selectionStart!=end || range.selectionStart<checkLength ||
-            range.text.subSequence(range.selectionStart-checkLength,range.selectionStart).toString()!=written.takeLast(checkLength))
-            return false
+        if(!matchesDictation(replace))return false
         if(replace>0)connection.setSelection(end-replace,end)
         connection.commitText(text.substring(common),1,null)
         cursor=end-replace+text.length-common
@@ -208,6 +260,7 @@ class TypingService : AccessibilityService() {
     fun endTyping(){
         cursor=null
         written=""
+        finalOnly=false
     }
     override fun onServiceConnected(){connected=this}
     override fun onAccessibilityEvent(event:AccessibilityEvent?) {}

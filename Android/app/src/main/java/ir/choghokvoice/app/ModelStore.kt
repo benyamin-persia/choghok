@@ -66,7 +66,8 @@ class ModelStore(private val ctx:Context,private val event:(String,Int)->Unit) {
         if(task!=null){event("busy",0);return}
         if(installed(key)){event("done",100);return}
         task=thread(start=false,name="ModelTransfer"){
-            val tmp=File(folder,"$key.part")
+            // A cancelled activity may still be closing its stream during a retry.
+            val tmp=File(ctx.cacheDir,"$key-${java.util.UUID.randomUUID()}.part")
             var result="network"
             try {
                 if(folder.usableSpace<pack.size+2097152)throw Problem("storage")

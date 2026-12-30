@@ -1,0 +1,25 @@
+#typingGuide{width:100%;max-width:470px;padding:0;max-height:92dvh;border-radius:26px 26px 0 0;overflow:hidden}
+#typingGuide[open]{display:flex;flex-direction:column}
+.tgTop,.tgNav{display:flex;align-items:center;gap:12px;padding:12px 20px;flex-shrink:0}
+.tgTop{justify-content:space-between;font-size:18px}
+#typingGuide .tgClose{flex:none;padding:0;width:44px;height:44px;background:var(--bg);color:var(--ink);border-radius:50%;font:24px/1 sans-serif}
+.tgBody{padding:0 20px;overflow:auto;overscroll-behavior:contain}
+.tgCount{color:var(--dim);font-size:14px}
+.tgMeter{display:flex;gap:6px;margin:9px 0 17px}
+.tgMeter i{background:var(--line);border-radius:8px;height:4px;flex:1}
+.tgMeter .tgDone{background:var(--main)}
+svg.tgArt{display:block;width:100%;height:auto;margin:0;stroke:none;fill:none;stroke-linecap:round;stroke-linejoin:round;font-family:v,Arial,sans-serif}
+.tgBody h3{margin:18px 0 5px;font-size:19px;line-height:1.55}
+.tgBody p{margin:0 0 9px;font-size:15px;line-height:1.8;color:var(--dim)}
+#typingGuide .tgBranch{background:transparent;min-height:44px;padding:5px 0;text-decoration:underline;text-underline-offset:4px}
+.tgNav{padding-block:14px 20px}
+.tgNav button{min-height:48px}
+.tgNav .tgNext{flex:2;background:var(--main);color:var(--on)}
+@media(max-height:500px) and (orientation:landscape){
+ #typingGuide{max-width:680px}
+ .tgTop,.tgNav{padding-block:6px}
+ .tgScene{float:inline-start;width:44%;margin-inline-end:18px}
+ .tgBody h3{margin-top:0;font-size:16px}
+ .tgBody p{font-size:14px}
+ .tgMeter{margin:5px 0 9px}
+}

@@ -13,13 +13,29 @@ import android.view.*
 import android.webkit.*
 import android.widget.Toast
 import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
+
+// A stalled recognizer must not hold the microphone open after Stop. Return the
+// last chunk to the reader to enqueue after releasing AudioRecord.
+internal inline fun ArrayBlockingQueue<String>.captureAudio(
+    active:()->Boolean, readChunk:()->String
+):String? {
+    while(active()){
+        val chunk=readChunk()
+        while(!offer(chunk,100,TimeUnit.MILLISECONDS)){
+            if(!active())return chunk
+        }
+    }
+    return null
+}
 
 @Suppress("DEPRECATION")
 class FloatingService : Service() {
     companion object {
         const val READY="ir.choghokvoice.app.PANEL_READY"
         const val CHANGED="ir.choghokvoice.app.PANEL_CHANGED"
+        private const val TYPING_TIMEOUT_MS=60_000L
         @Volatile var modeName=""
             private set
         val active get()=modeName.isNotEmpty()
@@ -32,6 +48,10 @@ class FloatingService : Service() {
     private val checkWindow=object:Runnable {
         override fun run(){
             if(typing && Build.VERSION.SDK_INT>=33){
+                if((!modelReady || dictating) && SystemClock.uptimeMillis()-lastProgress>TYPING_TIMEOUT_MS){
+                    recognitionFailed()
+                    return
+                }
                 // Permission changes can briefly rebind accessibility on Samsung devices.
                 val service=TypingService.connected
                 if(service==null){
@@ -76,7 +96,7 @@ class FloatingService : Service() {
         }
     }
     @Volatile private var running=false
-    private var reader:Thread?=null
+    @Volatile private var reader:Thread?=null
     private val layout=WindowManager.LayoutParams(
         0,0,WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
@@ -122,6 +142,7 @@ class FloatingService : Service() {
             }
             if(typing && Build.VERSION.SDK_INT>=33){
                 speechCode=intent.getStringExtra("code").orEmpty()
+                lastProgress=SystemClock.uptimeMillis()
                 showWindow(intent)
                 // Accessibility may still be rebinding after the permission dialog.
                 checkWindow.run()
@@ -254,28 +275,30 @@ class FloatingService : Service() {
             if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
                 throw SecurityException("Microphone access revoked")
             val rec=builder.build()
-            try{
+            val pending=try{
                 if(!running)return
                 rec.startRecording()
                 check(rec.recordingState==AudioRecord.RECORDSTATE_RECORDING)
                 main.post{audioReady=true;announce()}
                 val meter=if(typing)LevelMeter() else null
                 val bytes=ByteArray(3200)
-                while(running){
+                queue.captureAudio({running}){
                     val n=rec.read(bytes,0,bytes.size)
                     check(n>0)
                     if(meter!=null && Build.VERSION.SDK_INT>=33){
                         val levels=meter.levels(bytes,n)
                         main.post { if(running)TypingService.connected?.showLevels(this,levels) }
                     }
-                    queue.put(Base64.encodeToString(bytes,0,n,Base64.NO_WRAP))
+                    Base64.encodeToString(bytes,0,n,Base64.NO_WRAP)
                 }
             }finally{rec.release()}
+            if(pending!=null)queue.put(pending)
         }catch(_:Exception){if(running)main.post{failure()}}
     }
     private var typing=false
     private var dictating=false
     private var modelReady=false
+    @Volatile private var lastProgress=0L
     private var cancelled=false
     private var speechCode=""
     private val typingLanguage by lazy {
@@ -306,27 +329,39 @@ class FloatingService : Service() {
             cancelled=false
             queue.clear()
             try{
-                if(Build.VERSION.SDK_INT>=33)checkNotNull(TypingService.connected).beginTyping()
+                if(Build.VERSION.SDK_INT>=33 && TypingService.connected?.beginTyping()!=true){
+                    typingUnconfirmed()
+                    return
+                }
                 dictating=true
                 running=true
                 reader=thread(name="TypingAudio"){ capture() }
-                if(modelReady)web?.evaluateJavascript("beginDictation()",null)
+                if(modelReady)beginDictation()
             }catch(_:Exception){failure();return}
         }
         updateButton()
     }
-    fun cancelTyping(){
-        if(!dictating)return
+    private fun beginDictation(){
+        lastProgress=SystemClock.uptimeMillis()
+        web?.evaluateJavascript("beginDictation()",null)
+    }
+    fun cancelTyping(fieldChanged:Boolean=false){
+        if(!dictating || cancelled)return
         cancelled=true
         running=false
+        queue.clear()
         updateButton()
+        if(fieldChanged)Toast.makeText(this,t("کادر یا محل تایپ تغییر کرد. ضبط متوقف شد.",
+            "The field or cursor changed. Recording stopped."),Toast.LENGTH_SHORT).show()
+    }
+    fun typingUnconfirmed(){
+        Toast.makeText(this,t("اگر متن وارد نشد، از کادر خارج شو و دوباره روی آن بزن.",
+            "If no text appeared, leave the field and tap it again."),Toast.LENGTH_LONG).show()
     }
     private fun writeTyping(text:String,final:Boolean){
         if(!dictating || web==null || cancelled || Build.VERSION.SDK_INT<33)return
         if(TypingService.connected?.writeSpeech(text,final)!=true){
-            cancelTyping()
-            Toast.makeText(this,t("کادر یا محل تایپ تغییر کرد. ضبط متوقف شد.",
-                "The field or cursor changed. Recording stopped."),Toast.LENGTH_SHORT).show()
+            cancelTyping(fieldChanged=true)
         }else if(final && text.isBlank()){
             Toast.makeText(this,t("گفتاری شنیده نشد","No speech detected"),Toast.LENGTH_SHORT).show()
         }
@@ -342,19 +377,20 @@ class FloatingService : Service() {
         @JavascriptInterface fun loaded(){main.post{
             if(typing && !modelReady){
                 modelReady=true
-                if(dictating)web?.evaluateJavascript("beginDictation()",null)
+                if(dictating)beginDictation()
             }
         }}
         @JavascriptInterface fun preview(text:String){main.post{writeTyping(text,false)}}
         @JavascriptInterface fun insert(text:String){main.post{completeTyping(text)}}
         @JavascriptInterface fun next():String {
+            if(typing)lastProgress=SystemClock.uptimeMillis()
             val reading=running || reader?.isAlive==true
-            val chunk=if(typing && reading)queue.poll(110,java.util.concurrent.TimeUnit.MILLISECONDS) else queue.poll()
+            val chunk=if(typing && reading)queue.poll(110,TimeUnit.MILLISECONDS) else queue.poll()
             return chunk ?: if(reading)"" else "end"
         }
         @JavascriptInterface fun stop(){main.post{stopListening()}}
         @JavascriptInterface fun close(){main.post{finishWindow()}}
-        @JavascriptInterface fun error(){main.post{failure()}}
+        @JavascriptInterface fun error(){main.post{recognitionFailed()}}
         @JavascriptInterface fun ready(){main.post{windowReady=true;announce()}}
         @JavascriptInterface fun resize(value:Int){main.post{
             mode=value.coerceIn(0,2)
@@ -363,6 +399,10 @@ class FloatingService : Service() {
         @JavascriptInterface fun copy(text:String):Boolean=runCatching {
             getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Choghok",text))
         }.isSuccess
+    }
+    private fun recognitionFailed(){
+        failure(t("تبدیل گفتار متوقف شد. چغک را باز کن و دوباره تلاش کن.",
+            "Speech recognition stopped. Open Choghok and try again."))
     }
     fun typingWindowLost(){
         failure(t("نمایش دکمه تایپ ممکن نیست. دسترس‌پذیری تایپ صوتی چغک را بررسی کن.",

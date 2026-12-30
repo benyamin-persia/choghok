@@ -101,11 +101,29 @@ function stop() {
   x.tinyasr_session_free(S); S = 0;
 }
 
-let fileHandle=0, computeMs=0;
+const newFile = lang => create((l,e,n)=>x.tinyasr_file_new(M,l,BEAM,e,n),lang);
+let fileHandle=0, computeMs=0, fileLang;
+// On some WebViews the first file session returns nothing for a short clip
+// even though a fresh session recognizes the same samples. Keep at most 10 s
+// of PCM16 (320 KB) in this worker, only until the first words arrive.
+let retryChunks=[], retrySamples=0;
 function drain(){
   let p;
-  while((p=x.tinyasr_file_next(fileHandle)))
-    postMessage({ev:[{type:'commit',words:JSON.parse(str(p))}]});
+  while((p=x.tinyasr_file_next(fileHandle))){
+    const words=JSON.parse(str(p));
+    if(words.length)retryChunks=null;
+    postMessage({ev:[{type:'commit',words}]});
+  }
+}
+function pushFile(samples){
+  const a=Float32Array.from(samples,v=>v/32768);
+  withPcm(a,p=>x.tinyasr_file_push(fileHandle,p,a.length));
+  drain();
+}
+function finishFile(){
+  x.tinyasr_file_finish(fileHandle);
+  drain();
+  x.tinyasr_file_free(fileHandle);
 }
 onmessage=async({data:m})=>{
  try{
@@ -116,19 +134,37 @@ onmessage=async({data:m})=>{
     load(m.lang,m.model);
     M=models[m.lang];
     if(m.live) S=newSession(m.lang);
-    else fileHandle=create((l,e,n)=>x.tinyasr_file_new(M,l,BEAM,e,n),m.lang);
+    else {fileLang=m.lang;fileHandle=newFile(fileLang);}
   }else if(m.restart){
     if(S)throw Error("Session still running");
     S=newSession(m.restart);
     computeMs=0;
   }else if(m.end){
     if(S)stop();
-    else { x.tinyasr_file_finish(fileHandle);drain();x.tinyasr_file_free(fileHandle); }
+    else {
+      finishFile();
+      const retry=retryChunks;
+      retryChunks=null;
+      if(retry?.some(chunk=>chunk.some(v=>Math.abs(v)>40))){
+        fileHandle=newFile(fileLang);
+        for(const chunk of retry)pushFile(chunk);
+        finishFile();
+      }
+    }
     postMessage({done:true,threads:H+1,beam:BEAM,steps:H?ctl[0]:0,compute:computeMs+performance.now()-start});return;
   }else{
-    const a=Float32Array.from(new Int16Array(m.pcm),v=>v/32768);
-    if(S)postMessage({ev:JSON.parse(str(withPcm(a,p=>x.tinyasr_session_push(S,p,a.length))))});
-    else {withPcm(a,p=>x.tinyasr_file_push(fileHandle,p,a.length));drain();}
+    const samples=new Int16Array(m.pcm);
+    if(S){
+      const a=Float32Array.from(samples,v=>v/32768);
+      postMessage({ev:JSON.parse(str(withPcm(a,p=>x.tinyasr_session_push(S,p,a.length))))});
+    }else{
+      if(retryChunks){
+        retrySamples+=samples.length;
+        if(retrySamples<=160000)retryChunks.push(samples);
+        else retryChunks=null;
+      }
+      pushFile(samples);
+    }
     computeMs+=performance.now()-start;
   }
   postMessage({next:true});

@@ -32,7 +32,13 @@ function openGuide(){
    const li=document.createElement('li');
    li.textContent=item;steps.append(li);
   }
-  box.append(label,steps);return box;
+  box.append(label,steps);
+  if(index===2&&!state.typingBlock){
+   const button=document.createElement('button');
+   configureTypingGuideLink(button);
+   box.append(button);
+  }
+  return box;
  }));
  $('guide').showModal();$('guide').scrollTop=0;
 }

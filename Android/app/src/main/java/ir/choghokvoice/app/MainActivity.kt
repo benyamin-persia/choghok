@@ -33,7 +33,6 @@ class MainActivity : Activity() {
         widgetTap=VoiceWidget.isTap(this,intent)
         dispatchWidget()
     }
-    private var importKey=""
     private lateinit var web: WebView
     private lateinit var root: FrameLayout
     @Volatile private var recording = false
@@ -60,8 +59,19 @@ class MainActivity : Activity() {
         themeColors()
     }
 
+    override fun onSaveInstanceState(state:Bundle){
+        super.onSaveInstanceState(state)
+        // Files can outlive this activity. Keep only the picker choices, never the transcript.
+        state.putBoolean("videoPicked",videoPicked)
+        state.putString("importKey",importKey)
+        state.putString("importLanguage",importLanguage)
+    }
+
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        videoPicked=state?.getBoolean("videoPicked") ?: false
+        importKey=state?.getString("importKey").orEmpty()
+        importLanguage=state?.getString("importLanguage").orEmpty()
         widgetTap=state==null && VoiceWidget.isTap(this,intent)
         androidx.core.content.ContextCompat.registerReceiver(this,panelReady,
             IntentFilter(FloatingService.READY).apply { addAction(FloatingService.CHANGED) },androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
@@ -101,6 +111,9 @@ class MainActivity : Activity() {
     private fun js(code:String) = runOnUiThread { if(!isDestroyed)web.evaluateJavascript(code,null) }
 
     private var videoPicked=false
+    private var importKey=""
+    private var importLanguage=""
+    private var pendingDocument:(()->Unit)?=null
     private var pendingPdf:Export?=null
     private val prefs by lazy { getSharedPreferences("preferences", MODE_PRIVATE) }
     private val validOptions by lazy { mapOf(
@@ -146,7 +159,10 @@ class MainActivity : Activity() {
     }
     inner class Bridge {
         @JavascriptInterface fun pageReady() = runOnUiThread {
+            if(isDestroyed || isFinishing)return@runOnUiThread
             pageReady = true
+            pendingDocument?.invoke()
+            pendingDocument=null
             dispatchWidget()
             checkRelease()
         }
@@ -194,8 +210,9 @@ class MainActivity : Activity() {
                 runCatching { VoiceWidget.refresh(applicationContext) }
             return saved
         }
-        @JavascriptInterface fun importModel(key:String)=runOnUiThread{
+        @JavascriptInterface fun importModel(key:String,language:String)=runOnUiThread{
             importKey=key
+            importLanguage=language
             openDocument("*/*",4)
         }
         @JavascriptInterface fun systemLanguage()=resources.configuration.locales[0].language
@@ -275,29 +292,38 @@ class MainActivity : Activity() {
             access.result(code,result,data)
             return
         }
+        if(code !in 2..4)return
+        val uri=if(result==RESULT_OK)data?.data else null
+        // A recreated WebView must have its JS consumer before we start decoding.
+        if(pageReady)documentResult(code,uri)
+        else pendingDocument={documentResult(code,uri)}
+    }
+    private fun documentResult(code:Int,uri:Uri?){
         if(code==4){
-            val uri=data?.data
-            if(result==RESULT_OK && uri!=null)store.begin(importKey,uri)
+            if(importKey.isEmpty() || importLanguage !in store.codes)return js("fileProblem('picker')")
+            js("resumeImport(${org.json.JSONObject.quote(importLanguage)})")
+            if(uri!=null)store.begin(importKey,uri)
             else js("transfer('cancelled',0)")
+            importKey=""
+            importLanguage=""
             return
         }
         if(code==3){
             val export=pendingPdf
             pendingPdf=null
-            val dest=data?.data
-            if(result==RESULT_OK && dest!=null && export!=null){
-                thread(name="SaveDocument"){
-                    val success=runCatching{
-                        checkNotNull(contentResolver.openOutputStream(dest,"wt")).use {
-                            export.write(this,it)
-                        }
-                    }.isSuccess
-                    js("pdfResult($success)")
-                }
+            if(uri==null)return
+            if(export==null)return js("pdfResult(false)")
+            thread(name="SaveDocument"){
+                val success=runCatching{
+                    checkNotNull(contentResolver.openOutputStream(uri,"wt")).use {
+                        export.write(this,it)
+                    }
+                }.isSuccess
+                js("pdfResult($success)")
             }
             return
         }
-        if(code==2 && result==RESULT_OK)data?.data?.let {start(it)}
+        if(code==2 && uri!=null)start(uri)
     }
     @Synchronized private fun halt(){
         recording=false
@@ -349,19 +375,21 @@ class MainActivity : Activity() {
         if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)
             throw SecurityException("Microphone access revoked")
         val rec=AudioRecord(MediaRecorder.AudioSource.MIC,16000,mono,format,size)
-        try{
+        val pending=try{
+            if(!recording || input!==Thread.currentThread())return
             rec.startRecording()
             check(rec.recordingState==AudioRecord.RECORDSTATE_RECORDING)
             val samples=ByteArray(3200)
-            while(recording && Thread.currentThread()==input){
+            queue.captureAudio({recording && Thread.currentThread()==input}){
                 val n=rec.read(samples,0,samples.size)
                 if(n<=0)throw IOException()
                 var peak=0
                 for(i in 1 until n step 2)peak=maxOf(peak,kotlin.math.abs(samples[i].toInt()))
                 js("level($peak)")
-                emit(Base64.encodeToString(samples,0,n,Base64.NO_WRAP))
+                Base64.encodeToString(samples,0,n,Base64.NO_WRAP)
             }
         }finally{rec.release()}
+        if(pending!=null)emit(pending)
     }
     override fun onStop(){
         widgetTap=false

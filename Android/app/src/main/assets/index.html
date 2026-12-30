@@ -197,7 +197,7 @@ button{user-select:none;-webkit-user-select:none}
 #typing:after{content:'';display:inline-block;background:var(--main);width:2px;height:1.1em;vertical-align:middle;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 [hidden]{display:none!important}
-</style><link rel="stylesheet" href="guide.css">
+</style><link rel="stylesheet" href="guide.css"><link rel="stylesheet" href="typing-guide.css">
 <header><img src="bird.svg" width="43" height="43" alt=""><h1>چغک</h1><div class="language-picker"><button id="choose" onclick="openLanguages()">فارسی</button><select hidden id="lang" aria-label="زبان گفتار"></select></div><button id="settings" onclick="openPrefs()"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button></header>
 <section>
 <button id="mic" onclick="live?stopped():openAccessHelp('mic')"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3M9 22h6"/></svg><div class="wave"></div><div class="wave right"></div><span id="label">شروع گفتار</span></button>
@@ -217,6 +217,8 @@ button{user-select:none;-webkit-user-select:none}
 <textarea readonly id="out" dir="auto" placeholder="متن اینجا نمایش داده می‌شود…"></textarea>
 <div id="metric"></div>
 <div class="row actions"><button id="copy" disabled onclick="App.copy(out.value)">کپی</button><button id="share" disabled onclick="App.share(out.value)">ارسال</button><button id="saveText" disabled onclick="openExport()">ذخیره</button></div></section>
+<!-- Android Back closes the first open dialog. This guide can overlay either help dialog. -->
+<dialog id="typingGuide" aria-labelledby="tgTitle"></dialog>
 <dialog id="update" aria-labelledby="updateTitle" aria-describedby="updateInfo">
  <h2 id="updateTitle"></h2><p id="updateInfo"></p>
  <div class="row"><button id="updateDownload" onclick="$('update').close();App.downloadRelease()"></button>
@@ -265,7 +267,7 @@ button{user-select:none;-webkit-user-select:none}
 <dialog id="accessHelp" aria-labelledby="accessTitleText" aria-describedby="accessMessage">
 <div class="helpBody">
 <small id="phone"></small>
-<h2 id="accessTitleText"></h2>
+<div class="helpHeading"><h2 id="accessTitleText"></h2><button id="accessGuide" hidden></button></div>
 <div id="scene" aria-hidden="true">
  <div id="videoScene">
   <div class="player"><i></i></div>
@@ -289,4 +291,4 @@ button{user-select:none;-webkit-user-select:none}
 <div class="row"><button id="accessGo" onclick="continueAccess()"></button>
 <button id="accessCancel" onclick="dismissAccess()"></button></div>
 </dialog>
-<script src="access.js"></script><script src="guide.js"></script><script src="live.js"></script><script src="app.js"></script></html>
+<script src="typing-guide.js"></script><script src="access.js"></script><script src="guide.js"></script><script src="live.js"></script><script src="app.js"></script></html>

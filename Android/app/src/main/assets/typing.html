@@ -1,11 +1,14 @@
 <!doctype html><meta charset="utf-8"><script src="live.js"></script>
 <script>
 const params=new URLSearchParams(location.search),lang=params.get('code');
-let worker,state,last,loaded=false,finished=null;
+let worker,state,last,loaded=false,needsSession=false;
 function beginDictation(){
  state=new Transcript();
  last='';
- next();
+ if(needsSession){
+  needsSession=false;
+  worker.postMessage({restart:lang});
+ }else next();
 }
 function next(){
  const chunk=Panel.next();
@@ -28,14 +31,15 @@ async function prepare(){
    }
   }
   if(m.done){
-   finished=(state.committed+state.draft).trim();
+   // Some editors receive only this final commit. Don't wait for the next session.
+   const finished=(state.committed+state.draft).trim();
    state=null;
    last='';
-   worker.postMessage({restart:lang});
+   needsSession=true;
+   Panel.insert(finished);
   }
   if(m.next){
    if(!loaded){loaded=true;Panel.loaded()}
-   else if(finished!==null){Panel.insert(finished);finished=null}
    else if(state)next();
   }
  };
