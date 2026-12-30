@@ -37,7 +37,7 @@ partial class Choghok:Form {
     DesktopPreferences preferences;
     bool exiting;
     string query;
-    bool floating,hot,paste;
+    bool floating,hot,paste,direct;
     CancellationTokenSource download;
     Queue<string> paths=new Queue<string>();
     [STAThread] static void Main(string[] args){
@@ -155,11 +155,12 @@ partial class Choghok:Form {
             tray.ContextMenuStrip.Items.Add("چُغُک  ·  Open",null,(o,e)=>Restore());
             tray.ContextMenuStrip.Items.Add("ضبط  ·  Record / Stop",null,(o,e)=>Toggle());
             tray.ContextMenuStrip.Items.Add("خروج  ·  Exit",null,(o,e)=>ExitApp());
-            if(RegisterHotKey(Handle,3,0x4003,68))tray.ContextMenuStrip.Items.Insert(2,new ToolStripMenuItem("تایپ مستقیم  ·  Dictate   Ctrl+Alt+D"){Enabled=false});
+            direct=RegisterHotKey(Handle,3,0x4003,68);
+            if(direct)tray.ContextMenuStrip.Items.Insert(2,new ToolStripMenuItem("تایپ مستقیم  ·  Dictate   Ctrl+Alt+D"){Enabled=false});
             tray.DoubleClick+=(o,e)=>Restore();
             Resize+=(o,e)=>{if(WindowState==FormWindowState.Minimized)Hide();};
         }
-        var config=new {version=typeof(Choghok).Assembly.GetName().Version.ToString(3),catalog,installed=packs.Keys.Where(Installed).ToArray(),hot,paste,englishTest,testing=test!=null};
+        var config=new {version=typeof(Choghok).Assembly.GetName().Version.ToString(3),catalog,installed=packs.Keys.Where(Installed).ToArray(),hot,paste,direct,englishTest,testing=test!=null};
         await web.AddScriptToExecuteOnDocumentCreatedAsync("window.desktop="+json.Serialize(config));
         web.Navigate("https://choghok.local/"+(floating?"panel.html?"+query:"index.html"));
       }catch(Exception ex){Error(ex);ExitApp();}

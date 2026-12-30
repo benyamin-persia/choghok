@@ -37,7 +37,6 @@ function render(){
  document.documentElement.dir=t('rtl','ltr');document.documentElement.lang=t('fa','en');
  document.querySelector('h1').textContent=t('چُغُک','Choghok');
  $('learn').textContent=t('آموزش استفاده از چُغُک','How to use Choghok');
- $('choose').ariaLabel=t('انتخاب زبان گفتار','Select speech language');
  $('transcriptTitle').textContent=t('متن گفتار','Transcript');
  $('audio').lastChild.textContent=t(' فایل صوتی',' Audio file');
  $('video').lastChild.textContent=t(' ویدیو',' Video');
@@ -169,8 +168,9 @@ function preferences(){
  $('recordTitle').textContent=t('اگه از برنامه خارج بشم چی می‌شه؟','Can I switch apps?');
  $('recordHelp').textContent=t('ضبط در پس‌زمینه ادامه دارد. با کوچک کردن پنجره، چُغُک کنار ساعت می‌ماند. برای درج متن، کادر مقصد را فعال کن و Ctrl+Alt+V بزن. متن جای محتوای کلیپ‌بورد را می‌گیرد.','Minimize to the tray to keep recording. Focus a text field and press Ctrl+Alt+V to insert the transcript, replacing your clipboard.');
  $('aboutTitle').textContent=t('درباره چُغُک','About Choghok');
- const version=desktop.version;
- $('about').textContent=t('چُغُک '+version.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]).replaceAll('.','٫'),'Choghok '+version)+'\nTinyASR · GPL-3.0-or-later\nVazirmatn · OFL 1.1\ngithub.com/ohmydevops/choghok';
+ const version=t(desktop.version.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]).replaceAll('.','٫'),desktop.version);
+ $('appVersion').textContent=t('نسخه ','Version ')+version;
+ $('about').textContent=t('چُغُک ','Choghok ')+version+'\nTinyASR · GPL-3.0-or-later\nVazirmatn · OFL 1.1\ngithub.com/ohmydevops/choghok';
  $('done').textContent=t('انجام شد','Done');
  $('interface').disabled=busy;
 }
@@ -190,6 +190,11 @@ for(const pack of JSON.parse(Models.languages())){
   labels[code]=[fa,en,native];
  }
 }
+function showSpeechLanguage(){
+ const name=lang.selectedOptions[0].textContent;
+ $('choose').textContent=name;
+ $('choose').ariaLabel=t('زبان گفتار، ','Speech language, ')+name;
+}
 function populateLanguages(){
  const current=lang.value||'fa';
  const codes=Object.keys(labels).sort((a,b)=>{
@@ -198,7 +203,7 @@ function populateLanguages(){
  });
  lang.replaceChildren(...codes.map(code=>new Option(t(...labels[code]),code)));
  lang.value=current;
- $('choose').textContent=lang.selectedOptions[0].textContent+' · '+lang.value.split(/[-_]/)[0];
+ showSpeechLanguage();
 }
 populateLanguages();
 $('findLang').oninput=paintLanguages;
@@ -206,7 +211,7 @@ const packFor=code=>packs[code][0];
 let target='',loading=false;
 function selectLanguage(code){
  lang.value=code;save('speech',code);
- $('choose').textContent=lang.selectedOptions[0].textContent+' · '+lang.value.split(/[-_]/)[0];
+ showSpeechLanguage();
 }
 function openLanguages(){
  $('languageTitle').textContent=t('زبان گفتار','Speech language');
@@ -230,7 +235,7 @@ function paintLanguages(){
  const available={};
  for(const opt of lang.options){
   const code=opt.value;
-  if(query&&!norm(labels[code].join(' ')).includes(query))continue;
+  if(query&&query!==norm(code)&&!norm(labels[code].join(' ')).includes(query))continue;
   const installed=available[packFor(code)]??=Models.installed(packFor(code));
   const button=document.createElement('button'),badge=document.createElement('span');
   button.textContent=opt.textContent;

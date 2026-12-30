@@ -31,7 +31,7 @@ async function capture(browser, platform, lang) {
       };
       window.Models = {languages: () => catalog, installed: key => packs.includes(key)};
     } else {
-      window.desktop = {catalog, hot:true, paste:true, version, installed:packs};
+      window.desktop = {catalog, hot:true, paste:true, direct:true, version, installed:packs};
       window.chrome.webview = {addEventListener(){}, postMessage(){}};
     }
   }, {android, lang, version, catalog, packs});

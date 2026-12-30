@@ -213,6 +213,10 @@ button{user-select:none;-webkit-user-select:none}
  <div><b id="installedVersion"></b><small id="updateStatus" role="status"></small></div>
  <button id="checkUpdate" onclick="send('checkUpdate')"></button>
 </div>
+<details id="shortcuts"><summary id="shortcutTitle"></summary>
+ <ul id="shortcutList"></ul>
+ <p id="shortcutHint"></p>
+</details>
 <details><summary id="helpTitle"></summary><p id="help"></p></details>
 <details><summary id="limitsTitle"></summary><p id="limits"></p></details>
 <details><summary id="privacyTitle"></summary><p id="privacy"></p></details>
@@ -259,4 +263,5 @@ button{user-select:none;-webkit-user-select:none}
 <div class="row"><button id="floatStart" onclick="$('floatHelp').close();App.overlay(deviceMode,en,$('lang').value,packFor($('lang').value))"></button>
 <button id="floatCancel" onclick="$('floatHelp').close()"></button></div>
 </dialog>
-<div id="shortcut"></div><script src="desktop.js"></script><script src="guide.js"></script><script src="live.js"></script><script src="desk-design.js"></script><script src="app.js"></script></html>
+<footer id="appVersion"></footer>
+<script src="desktop.js"></script><script src="guide.js"></script><script src="live.js"></script><script src="desk-design.js"></script><script src="app.js"></script></html>

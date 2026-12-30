@@ -30,12 +30,14 @@ Select the spoken language before recording. Persian is included. Other packs do
 
 For important meetings or interviews, choose the original audio or video file. Choghok processes each speech segment in context, so the transcript may be more accurate than live captions.
 
+Open **Settings & help → Keyboard shortcuts** to see which shortcuts are available.
+
 - **Ctrl + Alt + Space** starts or stops floating dictation.
-- In build 1.4.7 press **Ctrl + Alt + D** in the destination, speak and press again. The final text is typed without replacing the clipboard. If focus changes or the app ignores Unicode input, use manual copy.
+- Press **Ctrl + Alt + D** in the destination field, speak and press again. The final text is typed without replacing the clipboard. If focus changes or the app ignores Unicode input, use manual copy.
 - **Ctrl + Alt + V** pastes the full transcript into the focused field, replacing the clipboard. Use manual copy if a shortcut is unavailable.
 - Live captions capture the default playback device. Get permission before transcribing a meeting.
 
-Choose **Word** or **PDF** under the transcript, enter a filename and choose **Save** or **Save and share**. Check the full version under **Settings → About Choghok**.
+Choose **Word** or **PDF** under the transcript, enter a filename and choose **Save** or **Save and share**. The installed version appears at the bottom of the main window.
 
 The app keeps no transcript history. Save or copy your text before closing.
 

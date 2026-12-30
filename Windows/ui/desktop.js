@@ -214,7 +214,8 @@ host.addEventListener('message',({data:[cmd,a,b,key,size,received,speed]})=>{
 function desktopLabels(){
  $('drop').textContent=t('یک یا چند فایل را اینجا رها کن','Drop one or more files here');
 
- $('shortcut').title=t('برای درج، کادر مقصد را فعال کن. متن جای محتوای کلیپ‌بورد را می‌گیرد.','Focus the destination first. Inserting replaces your clipboard.');
+ $('shortcutTitle').textContent=t('میانبرهای صفحه‌کلید','Keyboard shortcuts');
+ $('shortcutHint').textContent=t('برای تایپ مستقیم یا درج متن، اول کادر مقصد را انتخاب کن. درج متن، محتوای کلیپ‌بورد را جایگزین می‌کند.','Focus the destination field before dictating or inserting text. Inserting text replaces the clipboard contents.');
  $('shareFile').textContent=t('ذخیره و اشتراک','Save and share');
 }
 if(!floating){

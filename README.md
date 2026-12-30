@@ -56,7 +56,7 @@ For important meetings or interviews, choose the original audio or video file. C
 
 On Android, each tool shows only the setup steps you still need. Tap a dimmed tool to see why it’s unavailable and what you can do instead.
 
-**Windows** — Press `Ctrl+Alt+D` in the destination field to start dictating and again to insert the text without changing the clipboard. Press `Ctrl+Alt+Space` to toggle floating dictation and `Ctrl+Alt+V` to paste into the active field.
+**Windows** — Open **Settings & help → Keyboard shortcuts** to see which shortcuts are available. Press `Ctrl+Alt+D` in the destination field to start dictating and again to insert the text without changing the clipboard. Press `Ctrl+Alt+Space` to toggle floating dictation and `Ctrl+Alt+V` to paste into the active field.
 
 Android 9+ · Windows 10/11 x64. Windows downloads are unsigned.
 

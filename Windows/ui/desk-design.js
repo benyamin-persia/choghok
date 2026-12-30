@@ -34,11 +34,16 @@ function designLabels(){
  $('smaller').title=t('کوچک کردن متن','Smaller text');
  $('bigger').title=t('بزرگ کردن متن','Larger text');
  $('out').ariaLabel=$('typing').ariaLabel=$('transcriptTitle').textContent;
- $('shortcut').replaceChildren();
- for(const [ok,name,key] of [[desktop.hot,t('ضبط شناور','Floating mic'),'Space'],[desktop.paste,t('درج متن','Insert text'),'V']]){
-   const el=document.createElement('span');
-   el.innerHTML=name+(ok?'<bdi dir="ltr"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>'+key+'</kbd></bdi>':t(' (میانبر اشغال است)',' (shortcut unavailable)'));
-   $('shortcut').append(el);
+ $('shortcutList').replaceChildren();
+ for(const [ok,name,key] of [
+   [desktop.hot,t('شروع یا توقف ضبط شناور','Start or stop floating recording'),'Space'],
+   [desktop.direct,t('تایپ مستقیم','Dictate directly'),'D'],
+   [desktop.paste,t('درج متن','Insert text'),'V']
+ ]){
+   const el=document.createElement('li');
+   el.innerHTML='<span>'+name+(ok?'':t(' (غیرفعال)',' (unavailable)'))+'</span>'+
+     '<bdi dir="ltr"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>'+key+'</kbd></bdi>';
+   $('shortcutList').append(el);
  }
  zoomText(0);
 }
