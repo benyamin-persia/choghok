@@ -1,6 +1,6 @@
 # Choghok for Windows
 
-[Download installer](https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.7/Choghok-Setup-x64.exe) · [Portable ZIP](https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.7/Choghok-Portable-x64.zip) · [فارسی](README.fa.md)
+[Download installer](https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.8/Choghok-Setup-x64.exe) · [Portable ZIP](https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.8/Choghok-Portable-x64.zip) · [فارسی](README.fa.md)
 
 Offline transcription, live captions and dictation for Windows 10/11 x64.
 
@@ -11,7 +11,7 @@ Offline transcription, live captions and dictation for Windows 10/11 x64.
 
 Run the installer for your user account or extract the portable ZIP to a writable folder. Both builds are unsigned. WebView2, .NET Framework 4.8 and Media Foundation are required. Windows N may need the Media Feature Pack. Supported formats depend on installed codecs.
 
-Both editions check [choghok.fun](https://choghok.fun/updates.json) at launch and every 30 minutes while running. You can also check from Settings. When an update is available, choose **Download** or **Later**. Save your work first. The download and verification temporarily block other actions. You can cancel the download.
+Both editions check [choghok.fun](https://choghok.fun/updates.json) at launch and every 30 minutes while running. You can also check from Settings. When an update is available, choose **Download** or **Later**. Save your work first. The progress bar shows the percentage, with download speed and file size below it. The download and verification temporarily block other actions. You can cancel the download.
 
 Choose **Exit and install** to quit fully and install the verified update, even if the close button normally minimizes to the tray. **Later** leaves installation pending. The updater checks the signed release information and archive checksum. Settings and installed languages are preserved.
 
@@ -59,8 +59,8 @@ The Windows host uses C# and WebView2, NAudio and Windows Media Foundation. For 
 
 [Windows build](https://github.com/ohmydevops/choghok/actions/workflows/windows.yml) runs when Windows sources change on main, on manual dispatch, and on Windows version tags. Open a successful run and download **Choghok-Windows-x64** from Artifacts. It contains the installer, portable archive and checksums.
 
-To prepare a release, push a tag such as `windows-v1.4.7` from the reviewed commit. The owner’s tag creates a draft for review. Existing releases stay unchanged. Verify the files, update the root download links and publish the draft. Android uses its own tags.
+To prepare a release, push a tag such as `windows-v1.4.8` from the reviewed commit. The owner’s tag creates a draft for review. Existing releases stay unchanged. Verify the files, update the root download links and publish the draft. Android uses its own tags.
 
-After publishing a stable version, run `./packaging/Sign-Update.ps1 -Version 1.4.7` with its version number in PowerShell 7. Commit the resulting `docs/updates.json` with the website download links. This publishes the update to existing clients. The signing key is protected by Windows DPAPI under the release owner’s profile at `%LOCALAPPDATA%\ChoghokSigning\windows-update-v1.dpapi`. Preserve that profile and its recovery material. Never commit the private key.
+After publishing a stable version, run `./packaging/Sign-Update.ps1 -Version 1.4.8` with its version number in PowerShell 7. Commit the resulting `docs/updates.json` with the website download links. This publishes the update to existing clients. The signing key is protected by Windows DPAPI under the release owner’s profile at `%LOCALAPPDATA%\ChoghokSigning\windows-update-v1.dpapi`. Preserve that profile and its recovery material. Never commit the private key.
 
 </details>
