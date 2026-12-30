@@ -36,16 +36,23 @@
 <meta name="twitter:image" content="https://choghok.fun/share-choghoki-fa.png?v=6f7a2d6671">
 <meta name="twitter:image:alt" content="حالت چُغُکی | تایپ صوتی با ماشین تحریر سه‌بعدی">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"حالت چُغُکی | تایپ صوتی با ماشین تحریر سه‌بعدی","url":"https://choghok.fun/webapp/choghoki-fa.html","inLanguage":"fa","description":"تو بگو، چُغُک می‌نویسه. زبان گفتارت رو انتخاب کن و ببین چطور حرف‌هات روی کاغذ نقش می‌بندن.","applicationCategory":"ProductivityApplication","operatingSystem":"Any","browserRequirements":"JavaScript, WebAssembly, Web Audio API","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://github.com/ohmydevops/choghok/blob/main/LICENSE","image":"https://choghok.fun/share-choghoki-fa.png?v=6f7a2d6671"}</script>
-<link rel="stylesheet" href="app.css?v=15">
+<link rel="stylesheet" href="app.css?v=16">
 <script>document.documentElement.classList.add("loading-studio")</script>
 <script defer src="../locale.js?v=2"></script>
 <script defer src="messages.js?v=4"></script>
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
-<script defer src="app.js?v=14" onerror="document.documentElement.classList.remove('loading-studio')"></script>
+<script defer src="app.js?v=15" onerror="document.documentElement.classList.remove('loading-studio')"></script>
 <link rel="stylesheet" href="pickers.css?v=4">
 <script defer src="pickers.js?v=2"></script>
 </head>
 <body>
+<div id="studioLoader">
+  <div role="progressbar" aria-label="در حال آماده‌سازی چُغُک" aria-valuenow="0">
+    <bdi dir="ltr">۰٪</bdi>
+    <span>در حال آماده‌سازی چُغُک</span>
+  </div>
+  <a href="">تلاش دوباره</a>
+</div>
 <header>
 <a id="home" href="../fa.html"><img src="../bird.svg" width="38" height="38" alt="">چُغُک <small>نسخه وب</small></a>
 <select id="language" aria-label="زبان رابط کاربری">

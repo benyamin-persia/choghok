@@ -253,28 +253,23 @@ body:has(#typewriter:not([hidden])){
 }
 
 
-/* Use a light first-frame render while WebGL loads. Keep real controls in place. */
-html.loading-studio{background-color:#071115}
-.loading-studio body:not(:has(#typewriter:not([hidden]))){visibility:hidden}
-.loading-studio body:not(:has(#typewriter:not([hidden])))::after,
-.loading-studio #stage::before{
- content:'';position:absolute;inset:0;visibility:visible;
- background:url(intro.webp) center/contain no-repeat;
- mask-image:radial-gradient(ellipse closest-side,#000 76%,transparent 100%);
+#studioLoader{display:none}
+html.loading-studio{overflow:hidden;background:#060e14}
+.loading-studio body{visibility:hidden}
+.loading-studio #studioLoader{
+ position:fixed;inset:0;z-index:100;visibility:visible;display:grid;place-items:center;
+ background:radial-gradient(ellipse at center,#133635 0%,#08171d 45%,#060d13 82%);
+ color:#c2dcd7;text-align:center
 }
-.loading-studio body:not(:has(#typewriter:not([hidden])))::after{
- position:fixed;inset:72px 0 124px;background-size:contain;background-color:#071115;mask:none
+#studioLoader [role=progressbar]{width:min(68vw,264px);display:grid;gap:16px;font-size:15px;font-weight:600}
+#studioLoader bdi{font:700 clamp(48px,10vw,68px)/1.25 Vazir,Arial,sans-serif;color:#91f2ce;font-variant-numeric:tabular-nums}
+#studioLoader [role=progressbar]::after{
+ content:'';grid-row:2;height:4px;border-radius:8px;
+ background:linear-gradient(to right,#81dabb var(--loaded,0%),#ffffff20 0)
 }
-html.loading-studio:has(#typewriter[hidden]){background:#071115}
-.loading-studio #stage>*{visibility:hidden}
-.loading-studio #stage:after{
- content:'';position:absolute;bottom:1%;left:50%;margin-left:-38px;
- width:76px;height:3px;border-radius:3px;
- background:linear-gradient(90deg,#46867d,#aefce0,#46867d) 0 0/200% 100%;
- animation:studio-load 1.15s ease infinite alternate;
-}
-@keyframes studio-load{to{background-position:100% 0}}
-.loading-studio .tools,.loading-studio #voiceLanguage,.loading-studio #status{visibility:hidden}
+#studioLoader a{position:absolute;bottom:12%;color:#91f2ce;visibility:hidden}
+.loading-studio #studioLoader a{animation:offer-retry 0s 15s forwards}
+@keyframes offer-retry{to{visibility:visible}}
 
 #speechTip{
  position:fixed;z-index:20;inset-inline:0;margin:auto;bottom:max(18px,env(safe-area-inset-bottom));
@@ -286,7 +281,7 @@ html.loading-studio:has(#typewriter[hidden]){background:#071115}
 #speechTip button:hover{background:#619f9626}
 body:has(#typewriter:not([hidden])) #speechTip{bottom:calc(114px + env(safe-area-inset-bottom));background:#11272bfa;border-color:#73dbbd45;color:#d7f4ec}
 #speechTip.leaving{animation:tip-out .35s ease-in forwards;pointer-events:none}
-.loading-studio #speechTip{visibility:hidden}
+
 @keyframes tip-in{from{transform:translateY(24px);opacity:0}}
 @keyframes tip-out{to{transform:translateY(calc(100% + 150px + env(safe-area-inset-bottom)));opacity:0}}
 @media(prefers-reduced-motion:reduce){#speechTip,#speechTip.leaving{animation:none}#speechTip.leaving{visibility:hidden}}

@@ -485,12 +485,29 @@ function modeLabel() {
   writer?.localize();
 }
 modeLabel();
-let languagesReady=false, sceneReady=false;
-function refreshSkeleton(){
-  const loading=!$('typewriter').hidden && !(languagesReady && sceneReady);
+let languagesReady=false;
+const progress=$('studioLoader').querySelector('[role=progressbar]');
+const percent=new Intl.NumberFormat(locale,{style:'percent'});
+let sceneProgress=0, displayed=0, frame=0;
+function drawProgress(){
+  const target=(languagesReady?20:0)+sceneProgress;
+  displayed=Math.min(target,displayed+Math.ceil((target-displayed)/5));
+  progress.setAttribute('aria-valuenow',displayed);
+  progress.style.setProperty('--loaded',displayed+'%');
+  progress.firstElementChild.textContent=percent.format(displayed/100);
+  frame=displayed<target ? requestAnimationFrame(drawProgress) : 0;
+  if(displayed===100)setTimeout(refreshLoader,140);
+}
+function reportScene(value){
+  sceneProgress=Math.max(sceneProgress,value);
+  if(!frame && !$('typewriter').hidden)frame=requestAnimationFrame(drawProgress);
+}
+function refreshLoader(){
+  const loading=!$('typewriter').hidden && displayed<100;
   document.documentElement.classList.toggle('loading-studio',loading);
   $('stage').setAttribute('aria-busy',String(loading));
-  if(!loading)requestAnimationFrame(showTip);
+  if(loading)reportScene(5);
+  else requestAnimationFrame(showTip);
 }
 async function setMode(enabled) {
   $('typewriter').hidden = !enabled;
@@ -510,13 +527,16 @@ async function setMode(enabled) {
     tools.prepend($('voiceLanguage'));
     document.querySelector('.row').append($('copy'));
   }
-  refreshSkeleton();
+  refreshLoader();
   syncModeUrl();
   if (enabled && !writer) {
     try {
-      loadingWriter ??= import('./writer.js?v=6').then(m=>m.createWriter(output,speech));
+      loadingWriter ??= import('./writer.js?v=7').then(m=>{
+        reportScene(20);
+        return m.createWriter(output,speech,reportScene);
+      });
       writer = await loadingWriter;
-      writer.ready.finally(()=>{sceneReady=true;refreshSkeleton()});
+      writer.ready.finally(()=>reportScene(80));
     } catch {
       loadingWriter = null;
       await setMode(false);
@@ -544,4 +564,4 @@ async function initLanguages() {
   writer?.reset();
   await showSize();
 }
-initLanguages().catch(()=>statusMessage(t.reload)).finally(()=>{languagesReady=true;refreshSkeleton()});
+initLanguages().catch(()=>statusMessage(t.reload)).finally(()=>{languagesReady=true;refreshLoader()});

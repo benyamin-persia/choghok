@@ -7,7 +7,7 @@ const split = s => segmenter ? Array.from(segmenter.segment(s),x=>x.segment) : A
 const tail = value => value.slice(-512).trimStart().replace(/\s+/gu,' ');
 const now = () => performance.now()/1000;
 
-export function createWriter(output,speech) {
+export function createWriter(output,speech,reportScene) {
   const stage = document.getElementById('stage');
   const paper = document.createElement('div');
   paper.dir = 'auto';
@@ -31,7 +31,12 @@ export function createWriter(output,speech) {
     document.fonts.load('20px Vazir','پښتو'),
     document.fonts.load('650 20px Caveat','Hello Привет')
   ]);
-  const ready=Promise.all([import('../scene.js?v=11'),document.fonts.ready,handwriting]).then(([{studio}])=>{
+  let completed=20;
+  const tracked=(promise,weight)=>promise.then(value=>{
+    reportScene(completed+=weight);
+    return value;
+  });
+  const ready=Promise.all([tracked(import('../scene.js?v=11'),35),tracked(Promise.all([document.fonts.ready,handwriting]),15)]).then(([{studio}])=>{
     studio(stage,clip,reduced);
     stage.classList.remove('flat');
     return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));

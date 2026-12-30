@@ -36,16 +36,23 @@
 <meta name="twitter:image" content="https://choghok.fun/share-web-ar.png?v=097a782843">
 <meta name="twitter:image:alt" content="تحويل الكلام إلى نص مباشر في المتصفح | Choghok">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Choghok تطبيق الويب","url":"https://choghok.fun/webapp/ar.html","inLanguage":"ar","description":"حوّل الكلام المباشر والملفات الصوتية إلى نص مع Choghok في متصفحك. يبقى الصوت على جهازك.","applicationCategory":"ProductivityApplication","operatingSystem":"Any","browserRequirements":"JavaScript, WebAssembly, Web Audio API","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://github.com/ohmydevops/choghok/blob/main/LICENSE","image":"https://choghok.fun/share-web-ar.png?v=097a782843"}</script>
-<link rel="stylesheet" href="app.css?v=15">
+<link rel="stylesheet" href="app.css?v=16">
 <script>if(new URLSearchParams(location.search).get('mode')==='choghoki') document.documentElement.classList.add('loading-studio')</script>
 <script defer src="../locale.js?v=1"></script>
 <script defer src="messages.js?v=4"></script>
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
-<script defer src="app.js?v=14" onerror="document.documentElement.classList.remove('loading-studio')"></script>
+<script defer src="app.js?v=15" onerror="document.documentElement.classList.remove('loading-studio')"></script>
 <link rel="stylesheet" href="pickers.css?v=4">
 <script defer src="pickers.js?v=2"></script>
 </head>
 <body>
+<div id="studioLoader">
+  <div role="progressbar" aria-label="جارٍ تجهيز Choghok" aria-valuenow="0">
+    <bdi dir="ltr">٠٪</bdi>
+    <span>جارٍ تجهيز Choghok</span>
+  </div>
+  <a href="">إعادة المحاولة</a>
+</div>
 <header>
 <a id="home" href="../ar.html"><img src="../bird.svg" width="38" height="38" alt="">Choghok <small>تطبيق الويب</small></a>
 <select id="language" aria-label="لغة الواجهة">
