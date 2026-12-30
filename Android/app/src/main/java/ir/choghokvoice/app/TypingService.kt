@@ -56,7 +56,7 @@ class TypingService : AccessibilityService() {
                             moved=true
                             params.x=x
                             params.y=y
-                            position()
+                            updateWindow { position() }
                         }
                     }
                     MotionEvent.ACTION_UP->if(!moved)v.performClick()
@@ -72,9 +72,18 @@ class TypingService : AccessibilityService() {
         params.y=params.y.coerceIn(0,maxOf(0,bounds.height()-params.height-dp(56)))
         if(button.isAttachedToWindow)wm.updateViewLayout(button,params)
     }
+    // The accessibility window token can expire between checking the service and drawing.
+    private inline fun updateWindow(change:()->Unit){
+        try{change()}catch(_:RuntimeException){
+            val owner=session
+            session=null
+            if(button.isAttachedToWindow)runCatching{wm.removeViewImmediate(button)}
+            owner?.typingWindowLost()
+        }
+    }
     override fun onConfigurationChanged(config:android.content.res.Configuration){
         super.onConfigurationChanged(config)
-        if(session!=null)position()
+        if(session!=null)updateWindow { position() }
     }
 
     val enabled get()=session!=null
@@ -113,10 +122,12 @@ class TypingService : AccessibilityService() {
     }
     fun refresh(){
         if(session==null || !allowed(editor)){
-            if(button.isAttachedToWindow)wm.removeViewImmediate(button)
+            if(button.isAttachedToWindow)updateWindow { wm.removeViewImmediate(button) }
         }else if(!button.isAttachedToWindow){
-            position()
-            wm.addView(button,params)
+            updateWindow {
+                position()
+                wm.addView(button,params)
+            }
         }
     }
     fun showLevels(owner:FloatingService,levels:FloatArray){

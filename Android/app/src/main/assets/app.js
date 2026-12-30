@@ -18,47 +18,9 @@ function showSource(name){
  $('origin').textContent=name;
  $('origin').title=name;
 }
-function openFloat(){
- showExample();
- $('floatStart').textContent=t('ادامه','Continue');
- $('floatCancel').textContent=t('لغو','Cancel');
- $('floatHelp').showModal();
-}
-function refreshTyping(){
- if(!App.typingSupported?.())return;
- const on=App.typingEnabled();
- $('voiceType').hidden=false;
- $('voiceType').setAttribute('aria-pressed',String(on));
- $('typeLabel').textContent=t('تایپ شناور','Voice typing');
- $('typeHint').textContent=on?t('روشن • برای توقف بزن','On • Tap to stop'):t('تایپ در برنامه‌ها','Type in other apps');
-}
-function startTyping(){
- App.typeSpeech(en,lang.value,packFor(lang.value));
-}
-function toggleTyping(){
- if(App.typingEnabled()){
-  App.stopTyping();
-  statusText(t('تایپ شناور خاموش شد','Floating typing off'));
-  return setTimeout(refreshTyping,250);
- }
- if(App.typingConnected())return startTyping();
- for(const icon of $('typeDemo').querySelectorAll('b'))icon.dataset.lang=lang.value.split(/[-_]/)[0].toUpperCase();
- $('typeTitle').textContent=t('تایپ شناور','Voice typing');
- $('typeSteps').textContent=t('روی کادر پیام بزن تا لوگوی چغک ظاهر بشه.','Tap a message field to see the Choghok logo.');
- $('typeSpeak').textContent=t('روی لوگو بزن و حرف بزن.','Tap the logo and speak.');
- $('typeFinish').textContent=t('برای پایان، دکمه قرمز رو بزن.','Tap the red button to finish.');
- $('typeResult').textContent=t('سلام، کی می‌رسی؟','Hi, when will you arrive?');
- $('typeSetup').textContent=t('«تایپ صوتی چغک» رو در دسترس‌پذیری روشن کن، برگرد و اجازه میکروفون بده.','Enable Choghok voice typing in Accessibility, return and allow microphone access.');
- $('typePrivacy').textContent=t('چغک با این دسترسی، گفتارت رو در کادر فعال تایپ و اصلاح می‌کنه. صدا روی گوشی پردازش می‌شه.','Choghok uses this access to type and revise dictation in the active field. Audio stays on your phone.');
- $('acceptType').textContent=t('موافقم، ادامه','Agree and continue');
- $('cancelType').textContent=t('لغو','Cancel');
- $('typeHelp').showModal();
-}
 function render(){
- refreshTyping();
+ refreshAccess();
  $('floatHeading').textContent=t('متن زنده روی برنامه‌های دیگر','Live text over other apps');
- $('deviceLabel').textContent=t('صدای گوشی','Device audio');
- $('deviceHint').textContent=t('ویدیو، پادکست و ویس','Videos & podcasts');
  populateLanguages();
  showSource($('origin').textContent);
  document.documentElement.dir=t('rtl','ltr');document.documentElement.lang=t('fa','en');
@@ -83,13 +45,16 @@ function counts(){
  $('count').textContent=n?n.toLocaleString(t('fa','en'))+t(' واژه',n===1?' word':' words'):'';
  $('saveText').disabled=busy||!n; $('share').disabled=$('copy').disabled=!n;
 }
+function recordLabel(){
+ $('label').textContent=!busy && $('mic').getAttribute('aria-disabled')==='true'?t('میکروفون در دسترس نیست','Microphone unavailable'):live?t('توقف ضبط','Stop recording'):busy?t('در حال تبدیل…','Transcribing…'):t('شروع ضبط','Tap to record');
+}
 function controls(){
  out.hidden=busy&&wasLive;
  $('typing').hidden=!out.hidden;
  $('floatOptions').hidden=busy;
 
  $('mic').classList.toggle('busy',busy);if(!live)level(0);
- $('label').textContent=live?t('توقف ضبط','Stop recording'):busy?t('در حال تبدیل…','Transcribing…'):t('شروع ضبط','Tap to record');
+ recordLabel();
  $('mic').classList.toggle('live',live);$('mic').disabled=busy&&!live;
  $('cancel').hidden=!busy;
  for(const id of ['audio','video','lang','choose','learn'])$(id).disabled=busy;
@@ -197,7 +162,8 @@ function preferences(){
  $('done').textContent=t('انجام شد','Done');
  $('interface').disabled=busy;
 }
-function openAccess(){
+function paintAccessList(){
+ const state=accessState();
  const items=[
   ['blue','M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 10v2a7 7 0 0 0 14 0v-2M12 19v3',
    t('میکروفون','Microphone'),t('برای ضبط و تایپ صوتی. اندروید برای دریافت صدای گوشی هم این مجوز رو می‌خواد.','For recording and dictation. Android also requires it to capture playback audio.')],
@@ -214,13 +180,18 @@ function openAccess(){
   ['blue','M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01',
    t('اینترنت و وضعیت اتصال','Network access'),t('برای بررسی نسخه جدید و دانلود زبان‌ها.','Checks for updates and downloads languages.')]
  ];
- $('accessList').replaceChildren(...items.map(([color,path,name,reason])=>{
+ $('accessList').replaceChildren(...items.map(([color,path,name,reason],index)=>{
   const li=document.createElement('li');
   li.innerHTML='<span aria-hidden="true" class="glyph '+color+'"><svg width="21" height="21" viewBox="0 0 24 24"><path d="'+path+'"/></svg></span><div><strong></strong><span class="explain"></span></div>';
   li.querySelector('strong').textContent=name;
+  const status=permissionStatus(index,state);
+  if(status){const badge=document.createElement('small');badge.textContent=status;li.querySelector('strong').append(badge)}
   li.querySelector('.explain').textContent=reason;
   return li;
  }));
+}
+function openAccess(){
+ paintAccessList();
  const prefs=$('prefs'), dialog=$('permissions'), scroll=prefs.scrollTop;
  dialog.onclose=()=>{prefs.showModal();$('accessTitle').focus({preventScroll:true});prefs.scrollTop=scroll};
  dialog.onclick=e=>{if(e.target===dialog && e.clientY<dialog.getBoundingClientRect().top)dialog.close()};
@@ -291,6 +262,7 @@ function paintLanguages(){
 }
 function transfer(state,value){
  const states={
+  picker:t('انتخاب‌گر فایل در دسترس نیست. برنامهٔ فایل‌ها را در تنظیمات فعال کن.','File picker unavailable. Enable Files in Settings.'),
   idle:'',
   checking:value?t('در حال بررسی لینک دوم…','Checking the second link…'):t('در حال بررسی دسترسی به فایل…','Checking file availability…'),
   offline:t('اتصال اینترنت قطع شده. بعد از اتصال دوباره امتحان کن.','You’re offline. Reconnect and try again.'),
@@ -308,7 +280,7 @@ function transfer(state,value){
  $('langStatus').textContent=states[state]??states.network;
  $('downloadBar').hidden=state!=='transfer';$('downloadBar').value=value;
  $('abort').hidden=!loading;
- $('importBtn').hidden=!target||!['network','offline','server','invalid'].includes(state);
+ $('importBtn').hidden=!target||!['network','offline','server','invalid','picker'].includes(state);
  $('importBtn').textContent=t('انتخاب فایل از گوشی','Import from device')+' · '+(target?packFor(target)+'.tzf.gz':'');
  if(state==='done'&&target){
   if(!busy)selectLanguage(target);

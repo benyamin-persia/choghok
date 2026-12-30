@@ -14,8 +14,6 @@ import android.webkit.*
 import android.widget.FrameLayout
 import java.io.*
 import java.util.concurrent.ArrayBlockingQueue
-import android.provider.Settings
-import android.media.projection.MediaProjectionManager
 import kotlin.concurrent.thread
 
 @Suppress("DEPRECATION")
@@ -53,7 +51,7 @@ class MainActivity : Activity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         androidx.core.content.ContextCompat.registerReceiver(this,panelReady,
-            IntentFilter(FloatingService.READY),androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
+            IntentFilter(FloatingService.READY).apply { addAction(FloatingService.CHANGED) },androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
         if(android.os.Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
         root = FrameLayout(this)
         web = WebView(this)
@@ -100,39 +98,25 @@ class MainActivity : Activity() {
     }
     private val panelReady=object:BroadcastReceiver(){
         override fun onReceive(context:Context,intent:Intent){
-            if(isTaskRoot && !isFinishing)moveTaskToBack(true)
+            js("window.refreshAccess?.()")
+            if(intent.action==FloatingService.READY && isTaskRoot && !isFinishing)moveTaskToBack(true)
         }
     }
-    private var floating:Intent? = null
-    private fun denied(){
-        floating=null
-        js("statusText(t('مجوز لازم داده نشد یا شروع ممکن نیست','Permission denied or unavailable'))")
+    private val access by lazy {
+        RecordingAccess(this,{kind,error->js("accessProblem('$kind','$error')")}){kind,request->
+            if(kind!="mic")startForegroundService(request)
+            js("accessStarted()")
+            if(kind=="mic")start(null)
+        }
     }
-    private fun advanceFloat(){
-        val request=floating?:return
-        try{
-            when{
-                request.getBooleanExtra("typing",false) && android.os.Build.VERSION.SDK_INT>=33 &&
-                    TypingService.connected==null->startActivityForResult(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),8)
-                !request.getBooleanExtra("typing",false) && !Settings.canDrawOverlays(this)->startActivityForResult(
-                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:$packageName")),5)
-                checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED->
-                    requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO),6)
-                request.getBooleanExtra("device",false) && !request.hasExtra("projection")->
-                    startActivityForResult(getSystemService(MediaProjectionManager::class.java).createScreenCaptureIntent(),7)
-                else->{
-                    startForegroundService(request)
-                    floating=null
-                    if(request.getBooleanExtra("typing",false))js("statusText(t('تایپ شناور فعال شد','Floating typing enabled'))")
-                    else js("statusText(t('برای نمایش متن کامل، نوار را لمس کنید','Tap the bar to view the full text'))")
-                }
-            }
-        }catch(_:RuntimeException){denied()}
+    override fun onPause(){
+        access.onPause()
+        super.onPause()
     }
-
-    override fun onResume(){
-        super.onResume()
-        js("window.refreshTyping?.()")
+    override fun onPostResume(){
+        super.onPostResume()
+        if(pageReady)js("window.refreshAccess?.()")
+        access.onResume()
         checkRelease()
     }
     private fun checkRelease() {
@@ -160,30 +144,24 @@ class MainActivity : Activity() {
                 android.widget.Toast.makeText(this@MainActivity, "مرورگری پیدا نشد · No browser found", android.widget.Toast.LENGTH_SHORT).show()
             }
         }
-        @JavascriptInterface fun typingSupported()=android.os.Build.VERSION.SDK_INT>=33
-        @JavascriptInterface fun typingConnected()=typingSupported() && TypingService.connected!=null
-        @JavascriptInterface fun typingEnabled()=typingSupported() && TypingService.connected?.enabled==true
-        @JavascriptInterface fun stopTyping()=runOnUiThread{
-            if(typingEnabled())stopService(Intent(this@MainActivity,FloatingService::class.java))
+        @JavascriptInterface fun accessState()=access.snapshot()
+        @JavascriptInterface fun appInfo()=runOnUiThread { access.appInfo() }
+        @JavascriptInterface fun cancelAccess()=runOnUiThread { access.cancel() }
+        @JavascriptInterface fun stopFloating(kind:String)=runOnUiThread{
+            if(FloatingService.active && FloatingService.modeName==kind)
+                stopService(Intent(this@MainActivity,FloatingService::class.java))
         }
-        @JavascriptInterface fun typeSpeech(english:Boolean,code:String,model:String)=runOnUiThread{
-            if(!typingSupported() || FloatingService.active || recording || code !in store.codes || !store.installed(model)){
-                js("statusText(t('ابتدا ضبط یا پنجره شناور قبلی را ببندید','Close the current recording or floating window first'))")
+        @JavascriptInterface fun startAccess(kind:String,english:Boolean,code:String,model:String)=runOnUiThread{
+            if(kind !in setOf("mic","device","typing"))return@runOnUiThread
+            if(recording || FloatingService.active){
+                js("accessProblem('$kind','busy')")
+            }else if(code !in store.codes || !store.installed(model)){
+                js("accessProblem('$kind','model')")
             }else{
-                floating=Intent(this@MainActivity,FloatingService::class.java).putExtra("typing",true)
-                    .putExtra("english",english).putExtra("code",code).putExtra("model",model)
-                advanceFloat()
-            }
-        }
-        @JavascriptInterface fun overlay(english:Boolean,code:String,model:String)=runOnUiThread{
-            if(android.os.Build.VERSION.SDK_INT<29){
-                js("statusText(t('صدای گوشی به اندروید ۱۰ یا بالاتر نیاز دارد','Device audio requires Android 10 or later'))")
-            }else if(FloatingService.active || recording){
-                js("statusText(t('اول پنجره یا ضبط قبلی را ببندید','Close the current window or recording first'))")
-            }else if(code in store.codes && store.installed(model)){
-                floating=Intent(this@MainActivity,FloatingService::class.java).putExtra("device",true)
-                    .putExtra("english",english).putExtra("code",code).putExtra("model",model)
-                advanceFloat()
+                fixture=false
+                access.begin(kind,Intent(this@MainActivity,FloatingService::class.java)
+                    .putExtra("typing",kind=="typing").putExtra("device",kind=="device")
+                    .putExtra("english",english).putExtra("code",code).putExtra("model",model))
             }
         }
         @JavascriptInterface fun setting(key:String): String = prefs.getString(key,"").orEmpty()
@@ -195,18 +173,22 @@ class MainActivity : Activity() {
         }
         @JavascriptInterface fun importModel(key:String)=runOnUiThread{
             importKey=key
-            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),4)
+            openDocument("*/*",4)
         }
         @JavascriptInterface fun systemLanguage()=resources.configuration.locales[0].language
         @JavascriptInterface fun night()=dark()
         @JavascriptInterface fun pick(video:Boolean)=runOnUiThread {
-            videoPicked=video;fixture=false;startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                .setType(if(video)"video/*" else "audio/*"),2)
+            videoPicked=video
+            fixture=false
+            openDocument(if(video)"video/*" else "audio/*",2)
         }
-        @JavascriptInterface fun mic()=runOnUiThread {
-            fixture=false;val perm=android.Manifest.permission.RECORD_AUDIO
-            if(checkSelfPermission(perm)!=PackageManager.PERMISSION_GRANTED)requestPermissions(arrayOf(perm),1)
-            else start(null)
+        private fun openDocument(type:String,code:Int){
+            try{
+                startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE).setType(type),code)
+            }catch(_:RuntimeException){
+                if(code==4)js("transfer('picker',0)") else js("fileProblem('picker')")
+            }
         }
         @JavascriptInterface fun stop(){ recording=false }
         @JavascriptInterface fun cancel(){halt()}
@@ -235,7 +217,7 @@ class MainActivity : Activity() {
                                 clipData=ClipData.newUri(contentResolver,item.filename,uri)
                                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             }
-                            startActivity(Intent.createChooser(send,null))
+                            shareIntent(send)
                         }
                     }
                 }
@@ -247,39 +229,27 @@ class MainActivity : Activity() {
                         type=item.mime
                         putExtra(Intent.EXTRA_TITLE,item.filename)
                     },3)
-                }catch(_:ActivityNotFoundException){pendingPdf=null;js("pdfResult(false)")}
+                }catch(_:RuntimeException){pendingPdf=null;js("fileProblem('save')")}
             }
         }
         @JavascriptInterface fun share(s:String)=runOnUiThread {
-            startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,s),null))
+            shareIntent(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,s))
+        }
+        private fun shareIntent(send:Intent){
+            try{startActivity(Intent.createChooser(send,null))}
+            catch(_:RuntimeException){js("fileProblem('share')")}
         }
         @JavascriptInterface fun fixture(){if(fixture)runOnUiThread{start(Uri.fromFile(File(filesDir,"sample.wav")))}}
         @JavascriptInterface fun report(s:String){if(fixture){android.util.Log.i("TinyBench",s);fixture=false}}
     }
     override fun onRequestPermissionsResult(code:Int,p:Array<out String>,g:IntArray){
         super.onRequestPermissionsResult(code,p,g)
-        if(code==6){
-            if(g.firstOrNull()==PackageManager.PERMISSION_GRANTED)advanceFloat() else denied()
-            return
-        }
-        if(code==1 && g.firstOrNull()==PackageManager.PERMISSION_GRANTED)start(null)
-        else js("statusText(t('دسترسی میکروفون را فعال کنید','Allow microphone access to record'))")
+        if(code==RecordingAccess.AUDIO)access.audioResult(g)
     }
     override fun onActivityResult(code:Int,result:Int,data:Intent?){
         super.onActivityResult(code,result,data)
-        if(code==8){
-            if(android.os.Build.VERSION.SDK_INT>=33 && TypingService.connected!=null)advanceFloat() else denied()
-            return
-        }
-        if(code==5){
-            if(Settings.canDrawOverlays(this))advanceFloat() else denied()
-            return
-        }
-        if(code==7){
-            if(result==RESULT_OK && data!=null){
-                floating?.putExtra("projection",data)
-                advanceFloat()
-            }else denied()
+        if(code in RecordingAccess.OVERLAY..RecordingAccess.PRIVACY){
+            access.result(code,result,data)
             return
         }
         if(code==4){
@@ -304,7 +274,7 @@ class MainActivity : Activity() {
             }
             return
         }
-        if(result==RESULT_OK)data?.data?.let {start(it)}
+        if(code==2 && result==RESULT_OK)data?.data?.let {start(it)}
     }
     @Synchronized private fun halt(){
         recording=false
@@ -338,7 +308,8 @@ class MainActivity : Activity() {
                 }
                 emit("end")
             } catch(_:InterruptedException){} catch(e:Exception){
-                if(Thread.currentThread()==input)js("fail(t('صدا پیدا نشد. فایل یا میکروفون را بررسی کنید.','Check the audio track or microphone.'))")
+                if(Thread.currentThread()==input && uri==null)js("release();accessProblem('mic','start')")
+                else if(Thread.currentThread()==input)js("fail(t('صدا پیدا نشد. فایل یا میکروفون را بررسی کنید.','Check the audio track or microphone.'))")
             }
         }
         input?.start()
@@ -357,6 +328,7 @@ class MainActivity : Activity() {
         val rec=AudioRecord(MediaRecorder.AudioSource.MIC,16000,mono,format,size)
         try{
             rec.startRecording()
+            check(rec.recordingState==AudioRecord.RECORDSTATE_RECORDING)
             val samples=ByteArray(3200)
             while(recording && Thread.currentThread()==input){
                 val n=rec.read(samples,0,samples.size)

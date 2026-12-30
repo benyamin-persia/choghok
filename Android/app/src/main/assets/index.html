@@ -181,11 +181,8 @@ button{user-select:none;-webkit-user-select:none}
 #mic{height:clamp(125px,20dvh,185px)}
 @media(max-height:700px){#floatOptions button{font-size:13px}#mic{height:17dvh;min-height:105px}#floatOptions small{font-size:11px}}
 @media(max-height:565px){#mic{height:78px;min-height:78px}}
-#floatOptions #voiceType[aria-pressed=true],#acceptType{background:var(--main);color:var(--on)}
-#voiceType[aria-pressed=true] small{color:inherit}
-#voiceType[hidden]{display:none!important}
-#typeHelp p{font-size:13px;line-height:1.85;margin:10px 0}
-#typeHelp .row{margin:14px 0 0}
+#floatOptions button[aria-pressed=true],#accessGo{background:var(--main);color:var(--on)}
+#floatOptions button[aria-pressed=true] small{color:inherit}
 #typeDemo{background:var(--bg);border-radius:16px;margin:14px 0;padding:12px;font-size:14px}
 #typeDemo>div{display:flex;gap:12px;align-items:center;min-height:52px}
 #typeDemo b{width:44px;height:44px;flex:none;border-radius:50%;display:grid;justify-items:center;align-content:center;color:white;background:#235ac1}
@@ -194,10 +191,7 @@ button{user-select:none;-webkit-user-select:none}
 #typeDemo b svg{margin:0;stroke-width:3}
 #typeDemo .typeMessage{background:var(--paper);border:1px solid var(--line);border-radius:20px;min-height:40px;padding:6px 12px;gap:2px;margin-top:6px}
 .typeMessage:after{content:"";height:18px;border-inline-start:2px solid var(--main)}
-#typePrivacy{color:var(--dim)}
-#typeHelp #acceptType{flex:1.6}
-#floatHelp p{line-height:1.9}
-#floatStart,#updateDownload{background:var(--main);color:var(--on)}
+#updateDownload{background:var(--main);color:var(--on)}
 #typing{flex:1;min-height:48px;overflow:auto;line-height:1.9;font-size:17px;padding:9px 0}
 #typing span{color:var(--main)}
 #typing:after{content:'';display:inline-block;background:var(--main);width:2px;height:1.1em;vertical-align:middle;animation:blink 1s steps(2) infinite}
@@ -206,16 +200,16 @@ button{user-select:none;-webkit-user-select:none}
 </style><link rel="stylesheet" href="guide.css">
 <header><img src="bird.svg" width="43" height="43" alt=""><h1>چغک</h1><div class="language-picker"><button id="choose" onclick="openLanguages()">فارسی</button><select hidden id="lang" aria-label="زبان گفتار"></select></div><button id="settings" onclick="openPrefs()"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button></header>
 <section>
-<button id="mic" onclick="live?stopped():App.mic()"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3M9 22h6"/></svg><div class="wave"></div><div class="wave right"></div><span id="label">شروع گفتار</span></button>
+<button id="mic" onclick="live?stopped():openAccessHelp('mic')"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3M9 22h6"/></svg><div class="wave"></div><div class="wave right"></div><span id="label">شروع گفتار</span></button>
 <div class="row">
 <button id="audio" onclick="App.pick(false)"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4"/></svg> فایل صوتی</button>
 <button id="video" onclick="App.pick(true)"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-4v12l-6-4z"/></svg> ویدیو</button>
 <button id="cancel" hidden onclick="fail(t('تبدیل لغو شد','Cancelled'))">لغو</button></div>
 <div id="floatOptions"><div id="floatHeading"></div><div class="row">
 <button id="captions" onclick="openFloat()"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M6 12h4m4 0h4M6 16h12"/></svg><span id="deviceLabel"></span><small id="deviceHint"></small></button>
-<button id="voiceType" hidden onclick="toggleTyping()"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m4-15v18m4-14v10m4-7v4"/></svg><span id="typeLabel"></span><small id="typeHint"></small></button></div>
+<button id="voiceType" onclick="toggleTyping()"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m4-15v18m4-14v10m4-7v4"/></svg><span id="typeLabel"></span><small id="typeHint"></small></button></div>
 </div>
-<div id="state"></div><button id="learn" onclick="openGuide()"></button>
+<div id="state" role="status"></div><button id="learn" onclick="openGuide()"></button>
 </section>
 <section><div class="row" style="justify-content:space-between"><b id="transcriptTitle">متن گفتار</b><small id="count"></small></div>
 <div id="source" hidden><span id="kind"></span><bdi id="origin"></bdi></div>
@@ -266,27 +260,31 @@ button{user-select:none;-webkit-user-select:none}
 <dialog id="guide" aria-labelledby="guideTitle">
 <div class="row"><h2 id="guideTitle"></h2><button id="guideClose" onclick="$('guide').close()">×</button></div>
 <div id="topics"></div></dialog>
-<dialog id="typeHelp" aria-labelledby="typeTitle">
-<h2 id="typeTitle"></h2><p id="typeSteps"></p>
+<dialog id="accessHelp" aria-labelledby="accessTitleText" aria-describedby="accessMessage">
+<div class="helpBody">
+<small id="phone"></small>
+<h2 id="accessTitleText"></h2>
+<div id="scene" aria-hidden="true">
+ <div id="videoScene">
+  <div class="player"><i></i></div>
+  <div class="videoName"><span class="playMark">▶</span><strong id="episode"></strong><span>⋮</span></div>
+ </div>
+ <div class="exampleBar"><span>×</span><svg width="17" height="20" viewBox="0 0 20 20"><path d="M2 8v4m4-8v12m4-15v18m4-13v8m4-6v4"/></svg><span id="sampleText"></span><span id="exampleCopy"></span><i></i></div>
+</div>
+<p id="accessMessage" role="status"></p>
+<ol id="accessSteps"></ol>
+<details id="restricted"><summary id="restrictedTitle"></summary>
+<p id="restrictedText"></p><button id="infoButton" onclick="App.appInfo()"></button></details>
+<details id="usage"><summary id="usageTitle"></summary>
+<p id="typeSteps"></p>
 <div id="typeDemo">
 <div><b aria-hidden="true"><img src="bird.svg" width="27" height="27" alt=""></b><span id="typeSpeak"></span></div>
 <div><b class="recording" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 26 26"><path d="M3 11v4m5-9v14m5-17v20m5-15v10m5-7v4"/></svg></b><span id="typeFinish"></span></div>
 <div class="typeMessage" id="typeResult"></div>
 </div>
-<p id="typeSetup"></p><p id="typePrivacy"></p>
-<div class="row"><button id="acceptType" onclick="$('typeHelp').close();startTyping()"></button>
-<button id="cancelType" onclick="$('typeHelp').close()"></button></div>
+</details>
+</div>
+<div class="row"><button id="accessGo" onclick="continueAccess()"></button>
+<button id="accessCancel" onclick="$('accessHelp').close()"></button></div>
 </dialog>
-<dialog id="floatHelp" aria-labelledby="floatTitle">
-<h2 id="floatTitle"></h2>
-<div id="scene" aria-hidden="true">
- <div id="videoScene">
-  <div class="player"><span dir="ltr">04:21 / 18:07</span><i></i></div>
-  <div class="videoName"><span class="playMark">▶</span><strong id="episode"></strong><span>⋮</span></div>
- </div>
- <div class="exampleBar"><span>×</span><svg width="17" height="20" viewBox="0 0 20 20"><path d="M2 8v4m4-8v12m4-15v18m4-13v8m4-6v4"/></svg><span id="sampleText"></span><span id="exampleCopy"></span><i></i></div>
-</div><p id="floatInfo"></p><p id="floatGuide"></p>
-<div class="row"><button id="floatStart" onclick="$('floatHelp').close();App.overlay(en,$('lang').value,packFor($('lang').value))"></button>
-<button id="floatCancel" onclick="$('floatHelp').close()"></button></div>
-</dialog>
-<script src="guide.js"></script><script src="live.js"></script><script src="app.js"></script></html>
+<script src="access.js"></script><script src="guide.js"></script><script src="live.js"></script><script src="app.js"></script></html>

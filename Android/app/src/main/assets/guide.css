@@ -13,14 +13,10 @@ header #settings{background:transparent;border:0;width:38px}
 #topics ol{padding-inline-start:24px;margin:10px 0 0;font-size:14px;line-height:1.9}
 #topics li{margin-block:6px}
 #topics li::marker{color:var(--main);font-weight:bold}
-#floatHelp,#guide{border-radius:12px 12px 0 0;padding:20px;overscroll-behavior:contain}
-#floatHelp p{font-size:14px;margin:10px 0;line-height:1.85}
-#floatHelp .row{margin:16px 0 0}
-#floatGuide{color:var(--dim)}
+#guide{border-radius:12px 12px 0 0;padding:20px;overscroll-behavior:contain}
 #scene{position:relative;max-width:420px;margin:14px auto;border-radius:10px;overflow:hidden;font:13px v;isolation:isolate;border:1px solid var(--line);user-select:none;pointer-events:none}
 #videoScene{color:#151515;background:white}
-.player{background:linear-gradient(transparent 65%,#0007),url(podcast.webp) center 32%/cover;height:clamp(136px,22dvh,200px);position:relative}
-.player span{position:absolute;color:white;bottom:7px;left:10px;font:10px sans-serif}
+.player{background:#000 url(podcast.webp) center/contain no-repeat;aspect-ratio:16/9;position:relative}
 .player i{position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(to right,#f03 24%,#ffffff70 24%)}
 .player i:after{content:'';position:absolute;left:24%;top:-3px;border-radius:50%;width:9px;height:9px;background:#f03}
 .videoName,.exampleBar{display:flex;align-items:center;gap:9px}
@@ -32,4 +28,31 @@ header #settings{background:transparent;border:0;width:38px}
 .exampleBar svg{color:#90f4df;margin:0}
 #exampleCopy{background:#244845;color:#a6fbe8;border-radius:10px;padding:5px 7px;font-size:11px}
 .exampleBar i{width:9px;height:9px;background:#ff8494;border-radius:2px;margin:0 4px;box-shadow:0 0 0 5px #492c40}
-@media(max-height:560px){#floatHelp{max-height:96dvh}header{margin-bottom:5px}}
+@media(max-height:560px){header{margin-bottom:5px}}
+
+#accessHelp{padding:0;max-height:92dvh;overflow:hidden}
+#accessHelp[open]{display:flex;flex-direction:column}
+.helpBody{overflow:auto;overscroll-behavior:contain;padding:18px 18px 12px}
+#phone{display:block;color:var(--main);font-size:13px;margin-bottom:3px}
+#accessHelp p,#accessSteps{font-size:14px;line-height:1.75}
+#accessMessage{margin:8px 0;color:var(--dim)}
+#accessSteps{list-style:none;padding:0;margin:0}
+#accessSteps li{display:flex;align-items:baseline;gap:10px;padding-block:6px}
+#accessSteps span{flex:none;display:inline-grid;place-items:center;background:var(--fill);color:var(--main);width:25px;height:25px;border-radius:50%;font-weight:bold;font-size:13px}
+#accessHelp .row{margin:0;padding:12px 18px 18px;border-top:1px solid var(--line);flex:none}
+#accessGo{flex:1.7}
+#accessHelp button{min-height:46px;font-size:14px}
+#infoButton{margin:0 12px 12px;padding-inline:16px}
+#accessHelp summary{padding:10px 12px;min-height:46px}
+#accessHelp details p{padding:0 12px 10px}
+#accessHelp #scene{margin:10px auto}
+@media(max-height:700px){#accessHelp #scene{max-width:275px}}
+@media(max-height:500px){#accessHelp #scene{display:none}}
+#accessHelp .videoName{padding:7px 10px 56px;font-size:12px;gap:6px}
+#accessHelp .exampleBar{bottom:8px;min-height:38px}
+#accessHelp #typeDemo{margin:0;padding-top:0}
+#accessList strong small{display:inline-block;margin-inline-start:8px;color:var(--main);font-size:12px;font-weight:400}
+#floatOptions button[aria-disabled=true],#mic[aria-disabled=true]{background:var(--bg);color:var(--dim);box-shadow:none;border:1px dashed var(--line)}
+#mic[aria-disabled=true] svg{filter:grayscale(1)}
+#floatOptions button[aria-disabled=true] small{text-decoration:underline;text-underline-offset:3px}
+@media(max-height:500px){#accessHelp .row{padding-block:8px}.helpBody{padding-block:10px}}

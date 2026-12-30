@@ -25,8 +25,9 @@ async function capture(browser, platform, lang) {
     if (android) {
       window.App = {
         setting: key => ['ui','speech'].includes(key) ? lang : '',
-        save: () => true, typingEnabled: () => false, typingSupported: () => true,
-        typingConnected: () => false, night: () => false, versionName: () => version
+        save: () => true, night: () => false, versionName: () => version,
+        accessState: () => JSON.stringify({sdk:35,release:"15",brand:"Google",app:"چغک",
+          service:lang==="fa"?"تایپ صوتی چغک":"Choghok voice typing"})
       };
       window.Models = {languages: () => catalog, installed: key => packs.includes(key)};
     } else {
@@ -58,6 +59,10 @@ async function capture(browser, platform, lang) {
       document.querySelectorAll('#guide details').forEach((item,i) => item.open = i === 2);
     });
     await shot('android/guide-typing-' + lang);
+    await page.keyboard.press('Escape');
+    await page.click('#settings');
+    await page.click('#accessTitle');
+    await shot('android/permissions-' + lang);
   } else {
     await page.evaluate(lang => {
       en = lang === 'en';

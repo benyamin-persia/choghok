@@ -51,6 +51,8 @@ For important meetings or interviews, choose the original audio or video file. C
 - **Live captions (Android 10+)** — Tap **Device audio**, grant the requested permissions and play a video. Some apps block audio capture.
 - **Voice typing (Android 13+)** — Tap **Voice typing**, enable **Choghok voice typing** in Accessibility and allow the microphone. Tap a text field in another app, tap the Choghok logo and speak. Tap the red button to finish.
 
+On Android, each tool shows only the setup steps you still need. Tap a dimmed tool to see why it’s unavailable and what you can do instead.
+
 **Windows** — Press `Ctrl+Alt+Space` to toggle floating dictation and `Ctrl+Alt+V` to paste into the active field.
 
 Android 9+ · Windows 10/11 x64. Windows downloads are unsigned.

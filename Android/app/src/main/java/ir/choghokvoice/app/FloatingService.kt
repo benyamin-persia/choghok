@@ -19,8 +19,10 @@ import kotlin.concurrent.thread
 class FloatingService : Service() {
     companion object {
         const val READY="ir.choghokvoice.app.PANEL_READY"
-        var active=false
+        const val CHANGED="ir.choghokvoice.app.PANEL_CHANGED"
+        @Volatile var modeName=""
             private set
+        val active get()=modeName.isNotEmpty()
     }
     private val main=Handler(Looper.getMainLooper())
     private val wm by lazy { getSystemService(WindowManager::class.java) }
@@ -34,17 +36,24 @@ class FloatingService : Service() {
                 val service=TypingService.connected
                 if(service==null){
                     cancelTyping()
-                    if(++disconnectedChecks>=3){finishWindow();return}
+                    if(++disconnectedChecks>=3){
+                        failure(t("ارتباط با تایپ صوتی چغک قطع شد. دسترس‌پذیری را بررسی کن.",
+                            "Choghok voice typing disconnected. Check Accessibility settings."))
+                        return
+                    }
                 }else{
                     disconnectedChecks=0
                     if(!service.enabled){
                         service.attach(this@FloatingService)
                         updateButton()
                     }else service.refresh()
+                    if(!service.enabled)return
+                    announce(typingAttached=true)
                 }
                 if(running && !getSystemService(PowerManager::class.java).isInteractive)cancelTyping()
             }else if(!Settings.canDrawOverlays(this@FloatingService)){
-                finishWindow()
+                failure(t("اجازه نمایش روی برنامه‌های دیگر لغو شد. زیرنویس متوقف شد.",
+                    "Display over other apps was revoked. Captions stopped."))
                 return
             }
             if(!typing && running && !getSystemService(PowerManager::class.java).isInteractive)stopListening()
@@ -60,8 +69,8 @@ class FloatingService : Service() {
     private var windowReady=false
     private var audioReady=false
     private var announced=false
-    private fun announce(){
-        if(windowReady && audioReady && running && !announced){
+    private fun announce(typingAttached:Boolean=false){
+        if(!announced && (typingAttached || (!typing && windowReady && audioReady && running))){
             announced=true
             sendBroadcast(Intent(READY).setPackage(packageName))
         }
@@ -83,11 +92,11 @@ class FloatingService : Service() {
             return START_NOT_STICKY
         }
         if(active)return START_NOT_STICKY
-        active=true
+        typing=intent.getBooleanExtra("typing",false)
+        modeName=if(typing)"typing" else "device"
         device=intent.getBooleanExtra("device",false)
         english=intent.getBooleanExtra("english",false)
         try {
-            typing=intent.getBooleanExtra("typing",false)
             check(typing || Settings.canDrawOverlays(this))
             val channel="live"
             getSystemService(NotificationManager::class.java).createNotificationChannel(
@@ -114,10 +123,8 @@ class FloatingService : Service() {
             if(typing && Build.VERSION.SDK_INT>=33){
                 speechCode=intent.getStringExtra("code").orEmpty()
                 showWindow(intent)
-                TypingService.connected?.attach(this)
-                updateButton()
-                main.postDelayed(checkWindow,1500)
-                sendBroadcast(Intent(READY).setPackage(packageName))
+                // Accessibility may still be rebinding after the permission dialog.
+                checkWindow.run()
                 return START_NOT_STICKY
             }
             showWindow(intent)
@@ -143,7 +150,10 @@ class FloatingService : Service() {
         }
         layout.x=layout.x.coerceIn(0,maxOf(0,bounds.widthPixels-layout.width))
         layout.y=layout.y.coerceIn(0,maxOf(0,bounds.heightPixels-layout.height-dp(48)))
-        web?.takeIf{it.isAttachedToWindow}?.let{it.invalidateOutline();wm.updateViewLayout(it,layout)}
+        web?.takeIf{it.isAttachedToWindow}?.let{
+            it.invalidateOutline()
+            try{wm.updateViewLayout(it,layout)}catch(_:RuntimeException){failure()}
+        }
     }
     override fun onConfigurationChanged(config:android.content.res.Configuration){
         super.onConfigurationChanged(config)
@@ -283,6 +293,16 @@ class FloatingService : Service() {
         if(running){
             running=false
         }else if(!dictating){
+            if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED){
+                failure(t("اجازه میکروفون لغو شد. در چغک دوباره تایپ شناور را بزن و اجازه بده.",
+                    "Microphone permission was revoked. Tap Voice typing in Choghok to grant access again."))
+                return
+            }
+            if(getSystemService(AudioManager::class.java).isMicrophoneMute){
+                Toast.makeText(this,t("میکروفون خاموش است. دسترسی میکروفون را در تنظیمات سریع روشن کن و دوباره بزن.",
+                    "Microphone is muted. Turn on Mic access in Quick Settings and try again."),Toast.LENGTH_LONG).show()
+                return
+            }
             cancelled=false
             queue.clear()
             try{
@@ -344,11 +364,16 @@ class FloatingService : Service() {
             getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Choghok",text))
         }.isSuccess
     }
-    private fun failure(){
-        if(typing)Toast.makeText(this,t("تایپ متوقف شد. دسترسی میکروفون و دسترس‌پذیری را بررسی کن.",
-            "Typing stopped. Check microphone and accessibility access."),Toast.LENGTH_LONG).show()
-        else Toast.makeText(this,t("شروع ناموفق بود. مجوز صدا و نمایش شناور را بررسی کنید.",
-            "Could not start. Check audio and overlay access."),Toast.LENGTH_LONG).show()
+    fun typingWindowLost(){
+        failure(t("نمایش دکمه تایپ ممکن نیست. دسترس‌پذیری تایپ صوتی چغک را بررسی کن.",
+            "Cannot show the typing button. Check Choghok voice typing in Accessibility."))
+    }
+    private fun failure(message:String?=null){
+        val reason=message?:if(typing)t("تایپ متوقف شد. دسترسی میکروفون و دسترس‌پذیری را بررسی کن.",
+            "Typing stopped. Check microphone and accessibility access.")
+        else t("شروع ناموفق بود. مجوز صدا و نمایش شناور را بررسی کنید.",
+            "Could not start. Check audio and overlay access.")
+        Toast.makeText(this,reason,Toast.LENGTH_LONG).show()
         finishWindow()
     }
     private fun stopListening(){
@@ -366,9 +391,13 @@ class FloatingService : Service() {
         if(typing && Build.VERSION.SDK_INT>=33)TypingService.connected?.attach(null)
         main.removeCallbacksAndMessages(null)
         stopListening()
-        web?.let{if(it.isAttachedToWindow)wm.removeViewImmediate(it);it.destroy()}
+        web?.let{
+            if(it.isAttachedToWindow)runCatching{wm.removeViewImmediate(it)}
+            it.destroy()
+        }
         web=null
-        active=false
+        modeName=""
+        sendBroadcast(Intent(CHANGED).setPackage(packageName))
         super.onDestroy()
     }
 }
