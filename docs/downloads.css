@@ -9,6 +9,7 @@
 .installer:hover{background:#0b6c5f;color:white;transform:translateY(-2px)}
 .installer:active{transform:translateY(2px)}
 .portable{display:inline-block;font-size:14px;font-weight:600;padding:13px 16px;margin-top:8px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#7e9491;color:#506663}
+.download-tip{display:block;margin:1px 0 7px;font-size:12px;line-height:1.65;color:#526561;text-wrap:balance}
 .download-panel :focus-visible,.actions>:focus-visible{outline:2px solid var(--green);outline-offset:5px}
 @media(prefers-reduced-motion:no-preference){
  :is(#windows-download,#linux-download)[open]{animation:reveal .18s ease-out}
