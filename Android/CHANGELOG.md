@@ -2,7 +2,14 @@
 
 [فارسی](CHANGELOG.fa.md)
 
-<details open><summary>Version 1.4.7</summary>
+<details open><summary>Version 1.4.8</summary>
+
+- Tap the eraser to clear the current transcript and its details. It appears only when there is text. Saved files are unchanged.
+- Added an illustrated voice typing guide and improved dictation and transcript recovery.
+
+</details>
+
+<details><summary>Version 1.4.7</summary>
 
 - Speech recognition now uses a beam width of 4 for files and live captions.
 - Supported WebViews use up to four threads according to available memory, processor count, battery saver and thermal status. Older WebViews keep using one thread.

@@ -1,6 +1,6 @@
 # Choghok for Android
 
-[Download APK 1.4.7](https://github.com/ohmydevops/choghok/releases/download/v1.4.7/Choghok-1.4.7.apk) · Android 9+ · 37 MiB · [فارسی](README.fa.md)
+[Download APK 1.4.8](https://github.com/ohmydevops/choghok/releases/download/v1.4.8/Choghok-1.4.8.apk) · Android 9+ · 37 MiB · [فارسی](README.fa.md)
 
 Transcribe offline, caption videos or dictate directly into other apps.
 
@@ -16,7 +16,7 @@ Persian is included. Download other languages once. To change the interface, go 
 
 When online, Choghok checks [choghok.fun](https://choghok.fun/updates.json) for updates at launch. On Android, choose **Download** or **Later**.
 
-Open **Settings & help → Which permissions does Choghok need and why?** to see what each permission does or review [the Android source for this version](https://github.com/ohmydevops/choghok/tree/v1.4.7/Android).
+Open **Settings & help → Which permissions does Choghok need and why?** to see what each permission does or review [the Android source for this version](https://github.com/ohmydevops/choghok/tree/v1.4.8/Android).
 
 For important meetings or interviews, choose the original audio or video file. Choghok processes each speech segment in context, so the transcript may be more accurate than live captions.
 
