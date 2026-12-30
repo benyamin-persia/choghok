@@ -1,0 +1,31 @@
+:is(#windows-download,#linux-download){width:min(384px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:26px;color:var(--ink);background:#fffdf6;box-shadow:0 22px 64px #0b211e40}
+:is(#windows-download,#linux-download)::backdrop{background:#132e32a1;backdrop-filter:blur(5px)}
+.download-panel{padding:23px clamp(18px,5vw,28px) 12px;text-align:center}
+:is(#windows-title,#linux-title){display:flex;gap:10px;align-items:center;margin:0 0 23px;padding-inline-end:38px;min-height:36px;font-size:clamp(17px,5vw,21px);line-height:1.35;text-align:start;text-wrap:balance}
+:is(#windows-title,#linux-title) svg{color:var(--green);width:1.05em;height:1.05em}
+.download-panel button{display:grid;place-items:center;position:absolute;top:19px;inset-inline-end:15px;width:42px;height:42px;border-radius:50%;color:#526561}
+.download-panel button:hover{background:#eeece1;color:var(--ink)}
+.installer{display:flex;justify-content:center;align-items:center;gap:10px;font-size:17px;font-weight:800;line-height:1.4;padding:16px 12px;border-radius:15px;color:white;background:#105c52;box-shadow:0 4px 0 #093d38,0 8px 20px #0f43371a}
+.installer:hover{background:#0b6c5f;color:white;transform:translateY(-2px)}
+.installer:active{transform:translateY(2px)}
+.portable{display:inline-block;font-size:14px;font-weight:600;padding:13px 16px;margin-top:8px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#7e9491;color:#506663}
+.download-panel :focus-visible,.actions>:focus-visible{outline:2px solid var(--green);outline-offset:5px}
+@media(prefers-reduced-motion:no-preference){
+ :is(#windows-download,#linux-download)[open]{animation:reveal .18s ease-out}
+ @keyframes reveal{from{opacity:0;transform:translateY(8px) scale(.98)}}
+}
+#linux-download p{margin:0;font-size:15px;line-height:1.7;text-align:start}
+#linux-download code{display:block;background:#eff4ef;color:#174c43;border-radius:12px;user-select:all;margin:9px 0 16px;font-size:clamp(11px,3.8vw,14px);padding:11px 5px}
+#linux-download .installer{margin:18px 0 0;padding:12px}
+#linux-download a:not([autofocus]){background:#234141}
+#linux-title svg{stroke:none}
+a.download-pending{position:relative;cursor:progress;color:transparent!important;text-decoration-color:transparent!important}
+a.download-pending>*{visibility:hidden}
+a.download-pending::after{
+ content:'';position:absolute;inset:0;margin:auto;width:1em;height:1em;
+ border:2px solid #1035374d;border-top-color:#103537;border-radius:50%;
+ animation:download-spin .7s linear infinite
+}
+a.installer.download-pending::after{border-color:#ffffff60;border-top-color:white}
+@keyframes download-spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){a.download-pending::after{animation:none;border-style:dotted}}

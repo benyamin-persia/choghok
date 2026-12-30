@@ -70,6 +70,9 @@ for (const lang of Object.keys(locales)) {
     ...links, metadata(lang,false,title,description,url)
   ].join('\n');
   const dir = ['fa','ar'].includes(lang) ? 'rtl' : 'ltr';
-  write(details(lang), layout.replace(/<html [^>]+>/,'<html lang="'+lang+'" dir="'+dir+'">')
+  const linuxPage = lang === 'en' ? 'index' : lang;
+  const linuxDialog = read(linuxPage+'.html').match(/<dialog id="linux-download"[^]*?<\/dialog>/)[0];
+  write(details(lang), layout.replace(/<dialog id="linux-download"[^]*?<\/dialog>/,linuxDialog)
+    .replace('index.html#linux-download',linuxPage+'.html#linux-download').replace(/<html [^>]+>/,'<html lang="'+lang+'" dir="'+dir+'">')
     .replace(/<title>[\s\S]*?(?=<link rel="icon")/, head+'\n'));
 }

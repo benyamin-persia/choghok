@@ -20,15 +20,13 @@ function updatePlay(){
 }
 $('play').onclick=()=>clip.toggle();
 
-// Keep the Windows choices usable in browsers without declarative dialog controls.
-const downloads=$('windows-download');
-const windowsButton=document.querySelector('[commandfor="windows-download"]');
-if(!('commandForElement' in windowsButton)){
- windowsButton.onclick=()=>downloads.showModal();
+for(const button of document.querySelectorAll('.actions [commandfor]')){
+ const dialog=$(button.getAttribute('commandfor'));
+ if(!('commandForElement' in button))button.onclick=()=>dialog.showModal();
+ if(!('closedBy' in dialog))dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
 }
-if(!('closedBy' in downloads)){
- downloads.onclick=event=>{if(event.target===downloads)downloads.close()};
-}
+
+if(location.hash==='#linux-download')$('linux-download').showModal();
 
 function updateText(){
  const state=clip.frame();
@@ -63,7 +61,7 @@ async function startStudio(){
  if(await window.choghokLocale?.redirecting)return;
  window.addEventListener('hashchange',redirectGallery);
  if(redirectGallery())return;
- const {studio}=await import('./scene.js?v=5');
+ const {studio}=await import('./scene.js?v=7');
  if(fa)await document.fonts.load('700 66px V');
  studio($('art'),clip,reduced);
 }

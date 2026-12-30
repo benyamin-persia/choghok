@@ -41,7 +41,7 @@
   $('.support span').textContent = contact;
   const downloadURLs = {
     android: ['v1.4.6/Choghok-1.4.6.apk','1.4.6'],
-    windows: ['windows-v1.4.5/Choghok-Setup-x64.exe','1.4.5']
+    windows: ['windows-v1.4.6/Choghok-Setup-x64.exe','1.4.6']
   };
 
   function showPlatform(button){
