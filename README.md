@@ -5,11 +5,11 @@
 <p align="center">
   <a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.7/Choghok-1.4.7.apk"><img width="150" height="35" alt="Download Android APK" src="https://choghok.fun/android.svg"></a>
   &nbsp;
-  <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.8/Choghok-Setup-x64.exe"><img width="150" height="35" alt="Download Windows installer" src="https://choghok.fun/windows.svg"></a>
+  <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.5.0/Choghok-Setup-x64.exe"><img width="150" height="35" alt="Download Windows installer" src="https://choghok.fun/windows.svg"></a>
   &nbsp;
   <a href="Linux/README.md"><img width="150" height="35" alt="Install Linux preview" src="docs/linux.svg"></a>
 </p>
-<p align="center"><a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.8/Choghok-Portable-x64.zip">Portable Windows ZIP</a> · <a href="https://github.com/ohmydevops/choghok/releases">All releases</a></p>
+<p align="center"><a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.5.0/Choghok-Portable-x64.zip">Portable Windows ZIP</a> · <a href="https://github.com/ohmydevops/choghok/releases">All releases</a></p>
 
 <h3 align="center">Choghok on Windows and Android</h3>
 
@@ -46,6 +46,8 @@
 **iPhone and web app** — Open the [installation page](https://choghok.fun/webapp/ios-en.html) in Safari. Choose Share → Add to Home Screen → Add. Open Choghok from its icon, download your speech language and wait for “Ready offline”. Allow the microphone for live transcription and keep the app open while recording. Updates are checked automatically or from Help.
 
 **Android and Windows** — Persian is included. Download other languages once.
+
+Turn on [Choghoki mode on Windows](docs/windows-studio-en.png) at the top of the window to see the bird type as you speak. Each recording adds to the transcript. Press **Esc** to return to the editor without interrupting recording.
 
 When online, Choghok checks [choghok.fun](https://choghok.fun/updates.json) for updates at launch. On Android, choose **Download** or **Later**. Windows also checks every 30 minutes. Save your work and choose **Download** to start. Other actions pause during download. Once the file is verified, choose **Exit and install**.
 

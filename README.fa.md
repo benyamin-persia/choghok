@@ -5,11 +5,11 @@
 <p align="center">
   <a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.7/Choghok-1.4.7.apk"><img width="150" height="35" alt="دانلود اندروید" src="https://choghok.fun/android.svg"></a>
   &nbsp;
-  <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.8/Choghok-Setup-x64.exe"><img width="150" height="35" alt="دانلود نصاب ویندوز" src="https://choghok.fun/windows.svg"></a>
+  <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.5.0/Choghok-Setup-x64.exe"><img width="150" height="35" alt="دانلود نصاب ویندوز" src="https://choghok.fun/windows.svg"></a>
   &nbsp;
   <a href="Linux/README.md"><img width="150" height="35" alt="نصب نسخه آزمایشی لینوکس" src="docs/linux.svg"></a>
 </p>
-<p align="center"><a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.8/Choghok-Portable-x64.zip">ویندوز پرتابل</a> · <a href="https://github.com/ohmydevops/choghok/releases">همه نسخه‌ها</a></p>
+<p align="center"><a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.5.0/Choghok-Portable-x64.zip">ویندوز پرتابل</a> · <a href="https://github.com/ohmydevops/choghok/releases">همه نسخه‌ها</a></p>
 
 <h3 align="center">چُغُک در ویندوز و اندروید</h3>
 
@@ -46,6 +46,8 @@
 **آیفون و وب‌اپ** — [صفحهٔ نصب](https://choghok.fun/webapp/ios-fa.html) را در Safari باز کن. از منوی Share گزینهٔ Add to Home Screen را بزن و Add را تأیید کن. چغک را از آیکونش باز کن، زبان گفتارت را دانلود کن و منتظر «آمادهٔ استفادهٔ آفلاین» بمان. برای ضبط اجازهٔ میکروفون بده و برنامه را باز نگه دار. بررسی به‌روزرسانی خودکار است و از بخش راهنما هم می‌توانی آن را اجرا کنی.
 
 **اندروید و ویندوز** — فارسی همراه برنامه است. زبان‌های دیگر را یک‌بار دانلود کن.
+
+بالای پنجرهٔ ویندوز [حالت چُغُکی](docs/windows-studio-fa.png) رو روشن کن تا چغک هم‌زمان با حرف زدنت روی کاغذ تایپ کنه. هر ضبط به ادامهٔ متن اضافه می‌شه. با **Esc** می‌تونی بدون قطع ضبط به ویرایشگر برگردی.
 
 وقتی آنلاین باشی، چغک موقع باز شدن [نسخه جدید](https://choghok.fun/updates.json) رو بررسی می‌کنه. در اندروید برای دریافتش «دانلود» رو بزن یا «بعداً» رو انتخاب کن. ویندوز هر ۳۰ دقیقه هم بررسی می‌کنه. قبل از انتخاب «دانلود» متن رو ذخیره کن. تا پایان دانلود نمی‌تونی کار دیگه‌ای در چغک انجام بدی. بعد از بررسی فایل، «خروج و نصب» رو بزن.
 
