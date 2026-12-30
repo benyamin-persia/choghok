@@ -174,7 +174,8 @@ body:has(#typewriter:not([hidden])){
  #title,#instructions{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
  #typewriter{position:relative;width:min(100%,max(410px,calc((100svh - 169px)*1.16)));margin:auto;overflow:clip}
 
- #stage{width:100%;aspect-ratio:7.9/6.804;position:relative}
+ #stage{width:100%;aspect-ratio:7.9/6.804;position:relative;transform-origin:center bottom}
+ #birdWelcome[hidden]+#stage{transition:scale .55s ease-out}
  #stage canvas{position:absolute;inset:0;width:100%;mask-image:linear-gradient(transparent,#000 4%,#000 96%,transparent),linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-composite:intersect}
  #stage.flat{background:url(../perch.svg) center top/auto 62% no-repeat;display:flex;align-items:end;justify-content:center}
  #stage.flat div{font:20px/1.65 Samim,Caveat,Vazir,sans-serif;width:80%;height:39%;overflow:hidden;display:flex;align-items:end;justify-content:center;background:#fff9de;color:#143a3b;padding:12px;box-shadow:0 12px 30px #0009;overflow-wrap:anywhere}
@@ -252,6 +253,31 @@ body:has(#typewriter:not([hidden])){
  }
 }
 
+
+#birdWelcome{
+ position:absolute;z-index:1;inset-inline:0;margin-inline:auto;top:3px;
+ width:fit-content;max-width:min(92%,490px);padding:10px 19px;
+ border-radius:18px;background:#e3faef;color:#345b55;box-shadow:0 6px 22px #0003;
+ font-size:14px;line-height:1.65;text-align:center;text-wrap:balance;
+ animation:bird-greeting 8.5s ease-in-out both
+}
+#birdWelcome:after{
+ content:'';position:absolute;top:calc(100% - 1px);left:50%;margin-left:-10px;
+ border:10px solid transparent;border-top-color:#e3faef
+}
+#birdWelcome strong{display:block;color:#103934;font-size:15px;font-weight:700}
+#birdWelcome a{color:#006656;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+#birdWelcome a:hover{color:#003e35}
+#birdWelcome:has(a:focus-visible){animation-play-state:paused;opacity:1!important}
+@media(hover:hover){#birdWelcome:has(a:hover){animation-play-state:paused;opacity:1!important}}
+@keyframes bird-greeting{0%,100%{opacity:0}5%,82%{opacity:1}}
+@media(max-width:500px),(max-height:550px){
+ #birdWelcome{font-size:13px;line-height:1.55;padding:8px 12px;border-radius:14px}
+ #birdWelcome strong{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ body:has(#typewriter:not([hidden])) #birdWelcome[hidden]+#stage{transition:none}
+}
 
 #studioLoader{display:none}
 html.loading-studio{overflow:hidden;background:#060e14}

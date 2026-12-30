@@ -41,12 +41,12 @@
 <meta name="twitter:image" content="https://choghok.fun/share-choghoki-en.png?v=6d86685d31">
 <meta name="twitter:image:alt" content="Choghoki mode | Voice typing on a 3D typewriter">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Choghoki mode | Voice typing on a 3D typewriter","url":"https://choghok.fun/webapp/choghoki-en.html","inLanguage":"en","description":"Choose your spoken language and watch Choghok type your words onto paper in real time.","applicationCategory":"ProductivityApplication","operatingSystem":"Any","browserRequirements":"JavaScript, WebAssembly, Web Audio API","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://github.com/ohmydevops/choghok/blob/main/LICENSE","image":"https://choghok.fun/share-choghoki-en.png?v=6d86685d31"}</script>
-<link rel="stylesheet" href="app.css?v=16">
+<link rel="stylesheet" href="app.css?v=17">
 <script>document.documentElement.classList.add("loading-studio")</script>
 <script defer src="../locale.js?v=2"></script>
 <script defer src="messages.js?v=4"></script>
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
-<script defer src="app.js?v=16" onerror="document.documentElement.classList.remove('loading-studio')"></script>
+<script defer src="app.js?v=17" onerror="document.documentElement.classList.remove('loading-studio')"></script>
 <link rel="stylesheet" href="pickers.css?v=4">
 <script defer src="pickers.js?v=2"></script>
 <link rel="stylesheet" href="pwa.css?v=1">
@@ -81,6 +81,7 @@
 </div>
 <section class="console" aria-labelledby="title">
 <div id="typewriter" hidden>
+<aside id="birdWelcome" hidden><strong>I type a little slowly 😄 Speak slowly and clearly, please.</strong>For faster typing, try <a target="_blank" rel="noopener" href="../?lang=en#download">our apps</a>.</aside>
 <div id="stage"></div>
 </div>
 <div class="signal" aria-hidden="true"><i></i><i></i></div>

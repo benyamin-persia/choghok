@@ -212,6 +212,7 @@ $('language').onchange = async () => {
     for (const id of ['home','title','instructions','label','action','pick','result','copy','hint']) {
       $(id).replaceWith(doc.getElementById(id));
     }
+    welcome.replaceChildren(...doc.getElementById('birdWelcome').childNodes);
     output.placeholder = doc.getElementById('text').placeholder;
     $('language').setAttribute('aria-label',doc.getElementById('language').getAttribute('aria-label'));
     document.documentElement.lang = locale = code;
@@ -460,6 +461,42 @@ share.onclick = async () => {
     linkTimer = setTimeout(()=>{share.classList.remove('copied');share.textContent=linkLabels[locale][0]},1800);
   } catch { window.prompt(linkLabels[locale][0],url.href); }
 };
+const welcome=$('birdWelcome'), stage=$('stage');
+const welcomeKey='choghok-bird-welcome';
+let welcomed=false, welcomeObserver;
+function fitWelcome(){
+  // Use the empty space above the bird on tall phones. Keep the paper
+  // anchored when we need a little more room for the speech bubble.
+  const height=stage.offsetHeight;
+  if(!height || welcome.hidden)return;
+  const gap=stage.offsetTop;
+  const room=welcome.offsetHeight+14;
+  welcome.style.top=Math.max(3,gap-room)+'px';
+  stage.style.scale=Math.min(1,Math.max(.45,1-(room+3-gap)/height));
+}
+function hideWelcome(){
+  welcomeObserver?.disconnect();
+  welcome.hidden=true;
+  stage.style.removeProperty('scale');
+}
+function showWelcome(){
+  if(welcomed || $('typewriter').hidden || document.hidden || !languagesReady ||
+     document.documentElement.classList.contains('loading-studio'))return;
+  welcomed=true;
+  try{
+    if(sessionStorage.getItem(welcomeKey))return;
+    sessionStorage.setItem(welcomeKey,'1');
+  }catch{} // Still show it just once in this document if storage is blocked.
+  dismissTip();
+  welcome.hidden=false;
+  fitWelcome();
+  welcomeObserver=new ResizeObserver(fitWelcome);
+  for(const node of [welcome,stage,$('typewriter')])welcomeObserver.observe(node);
+}
+welcome.onanimationend=()=>{
+  hideWelcome();
+  if(!busy)showTip();
+};
 const tipKey='choghok-speech-tip-v1';
 const tips={
   fa:['اول زبان گفتارت رو از پایین انتخاب کن، بعد «شروع» رو بزن و حرف بزن.','بستن راهنما'],
@@ -476,7 +513,8 @@ tip.setAttribute('role','status');
 document.body.append(tip);
 let tipTimer,tipShown=false;
 function showTip(){
-  if(tipShown || document.hidden || !languagesReady || !selectedPack() ||
+  showWelcome();
+  if(!welcome.hidden || tipShown || document.hidden || !languagesReady || !selectedPack() ||
      document.documentElement.classList.contains('loading-studio'))return;
   tipShown=true;
   try{if(localStorage.getItem(tipKey))return}catch{}
@@ -530,6 +568,7 @@ function refreshLoader(){
   else requestAnimationFrame(showTip);
 }
 async function setMode(enabled) {
+  if(!enabled)hideWelcome();
   $('typewriter').hidden = !enabled;
   mode.setAttribute('aria-checked', String(enabled));
   share.hidden = !enabled;
