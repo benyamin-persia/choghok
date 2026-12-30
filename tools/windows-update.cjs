@@ -31,7 +31,10 @@ async function check(browser,lang){
  assert.doesNotMatch(await page.textContent('#updateTitle'),/[%٪]/);
  assert.equal(await page.textContent('#updatePercent'),fa?'۵۰٪':'50%');
  assert.equal(await bar.evaluate(el=>el.value),50);
- assert.deepEqual(await page.locator('#updatePercent').boundingBox(),await bar.boundingBox());
+ // Sample both rectangles in the same frame while the dialog slides into view.
+ const [labelRect,barRect]=await bar.evaluate(el=>[document.getElementById('updatePercent'),el]
+  .map(node=>node.getBoundingClientRect().toJSON()));
+ assert.deepEqual(labelRect,barRect);
  assert.equal(await page.textContent('#updateSpeed'),fa?'۲٫۵ مگابایت بر ثانیه':'2.5 MiB/s');
  assert.equal(await page.textContent('#updateAmount'),fa?'۲۰٫۰ از ۴۰٫۰ مگابایت':'20.0 of 40.0 MiB');
  await state('downloading',20*MiB+65536,128*1024);
