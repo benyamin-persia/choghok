@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 const speech = $('speech'), output = $('text'), record = $('record');
 const packs = new Map();
 const params = new URLSearchParams(location.search);
-const uiPath = code => code === 'en' ? './' : code+'.html';
+const uiPath = (code,studio=false) => studio ? 'choghoki-'+code+'.html' : code === 'en' ? './' : code+'.html';
 let locale = document.documentElement.lang;
 const ui = window.choghokLocale;
 const autoOption = ui && new Option(ui.labels[locale],'auto');
@@ -193,7 +193,7 @@ $('language').onchange = async () => {
   setBusy(true);
   try {
     const code = choice === 'auto' ? await ui.detect() : choice;
-    const response = await fetch(uiPath(code));
+    const response = await fetch(uiPath(code,!$('typewriter').hidden));
     if (!response.ok) throw Error(response.status);
     const doc = new DOMParser().parseFromString(await response.text(),'text/html');
     if (doc.documentElement.lang !== code) throw Error(code);
@@ -421,10 +421,8 @@ const linkLabels = {
 };
 function modeUrl(path) {
   const url = new URL(path,location.href);
-  if ($('typewriter').hidden) url.searchParams.delete('mode');
-  else {
-    url.searchParams.set('mode','choghoki');
-  }
+  url.pathname=new URL(uiPath(locale,!$('typewriter').hidden),location.href).pathname;
+  url.searchParams.delete('mode');
   if(locale==='en') url.searchParams.set('lang','en');
   if(selectedPack())url.searchParams.set('speech',speech.value);
   return url;
@@ -442,7 +440,44 @@ share.onclick = async () => {
     linkTimer = setTimeout(()=>{share.classList.remove('copied');share.textContent=linkLabels[locale][0]},1800);
   } catch { window.prompt(linkLabels[locale][0],url.href); }
 };
+const tipKey='choghok-speech-tip-v1';
+const tips={
+  fa:['اول زبان گفتارت رو از پایین انتخاب کن، بعد «شروع» رو بزن و حرف بزن.','بستن راهنما'],
+  en:['Choose the language you’ll speak below. Then tap Start and begin speaking.','Dismiss tip'],
+  ar:['اختر اللغة التي ستتحدث بها من الأسفل، ثم اضغط على «ابدأ» وتحدّث.','إغلاق التلميح'],
+  tr:['Aşağıdan konuşacağınız dili seçin. Ardından Başlat’a dokunup konuşun.','İpucunu kapat'],
+  ru:['Выберите внизу язык, на котором будете говорить. Затем нажмите «Начать» и говорите.','Закрыть подсказку']
+};
+const tip=document.createElement('aside');
+tip.id='speechTip';
+tip.hidden=true;
+tip.innerHTML='<span></span><button type="button">×</button>';
+tip.setAttribute('role','status');
+document.body.append(tip);
+let tipTimer,tipShown=false;
+function showTip(){
+  if(tipShown || document.hidden || !languagesReady || !selectedPack() ||
+     document.documentElement.classList.contains('loading-studio'))return;
+  tipShown=true;
+  try{if(localStorage.getItem(tipKey))return}catch{}
+  tip.hidden=false;
+  tipTimer=setTimeout(dismissTip,3000);
+}
+function dismissTip(){
+  if(tip.hidden || tip.classList.contains('leaving'))return;
+  clearTimeout(tipTimer);
+  try{localStorage.setItem(tipKey,'1')}catch{}
+  tip.classList.add('leaving');
+  setTimeout(()=>tip.hidden=true,360);
+}
+tip.lastChild.onclick=dismissTip;
+document.addEventListener('visibilitychange',showTip);
+speech.addEventListener('change',dismissTip);
+for(const button of [record,$('download')])button.addEventListener('click',dismissTip);
 function modeLabel() {
+  const [message,close]=tips[locale];
+  tip.firstChild.textContent=message;
+  tip.lastChild.setAttribute('aria-label',close);
   mode.querySelector('span').textContent = {
     fa:'حالت چُغُکی', en:'Choghoki mode', ru:'Режим Чогоки', tr:'Çogoki modu', ar:'وضع تشغوكي'
   }[locale];
@@ -455,6 +490,7 @@ function refreshSkeleton(){
   const loading=!$('typewriter').hidden && !(languagesReady && sceneReady);
   document.documentElement.classList.toggle('loading-studio',loading);
   $('stage').setAttribute('aria-busy',String(loading));
+  if(!loading)requestAnimationFrame(showTip);
 }
 async function setMode(enabled) {
   $('typewriter').hidden = !enabled;
@@ -491,7 +527,7 @@ async function setMode(enabled) {
   writer?.enable(!$('typewriter').hidden);
 }
 mode.onclick = () => setMode($('typewriter').hidden);
-if(params.get('mode')==='choghoki') setMode(true);
+if(document.documentElement.hasAttribute('data-choghoki') || params.get('mode')==='choghoki') setMode(true);
 
 $('language').disabled = true;
 async function initLanguages() {
@@ -506,6 +542,6 @@ async function initLanguages() {
   speech.value = packs.has(requested) ? requested : locale;
   syncModeUrl();
   writer?.reset();
-  return showSize();
+  await showSize();
 }
 initLanguages().catch(()=>statusMessage(t.reload)).finally(()=>{languagesReady=true;refreshSkeleton()});

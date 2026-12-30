@@ -7,11 +7,11 @@ const fs = require('node:fs');
 const origin = new URL(process.env.STUDIO_URL || 'http://127.0.0.1:4318/');
 const docs = path.resolve(__dirname, '../docs');
 const locales = {
-  en: ['73 languages', 'Web App', 'Speech to text', 'in your browser', 'Your audio stays on your device'],
-  fa: ['۷۳ زبان', 'وب‌اپ', 'تبدیل صدا به متن', 'در مرورگر', 'صدا روی دستگاهت می‌ماند'],
-  ar: ['٧٣ لغة', 'تطبيق الويب', 'حوّل كلامك إلى نص', 'في المتصفح', 'يبقى الصوت على جهازك'],
-  tr: ['73 dil', 'Web uygulaması', 'Tarayıcınızda', 'sesten metne', 'Sesiniz cihazınızda kalır'],
-  ru: ['73 языка', 'Веб-приложение', 'Из речи в текст', 'в браузере', 'Звук остаётся на устройстве']
+  en: ['73 languages'],
+  fa: ['۷۳ زبان'],
+  ar: ['٧٣ لغة'],
+  tr: ['73 dil'],
+  ru: ['73 языка']
 };
 
 // Modify only the live layout inside the capture tab. Keep the original WebGL
@@ -56,32 +56,20 @@ async function render(browser, lang) {
     // Wait through a reduced-motion frame after resizing the canvas.
     await page.waitForFunction(()=>document.querySelector('#art canvas').width>=1000);
     await page.waitForTimeout(700);
-    for(const web of [false,true]){
-      await page.evaluate(async ({labels,web})=>{
-        const [languages,product,line1,line2,privacy]=labels;
+    {
+      await page.evaluate(async ({labels})=>{
+        const [languages]=labels;
         const title=document.querySelector('h1');
-        const kicker=document.querySelector('.kicker span');
-        if(web){
-          document.body.classList.add('web-card');
-          const sub=document.createElement('small');
-          sub.textContent=product;
-          document.querySelector('.brand').append(sub);
-          const underline=title.querySelector('em');
-          underline.querySelector('span').textContent=line2;
-          title.replaceChildren(line1,document.createElement('br'),underline);
-          kicker.textContent=privacy;
-        }else{
-          const count=document.createElement('b');
-          count.textContent=languages;
-          kicker.append(count);
-        }
+        const count=document.createElement('b');
+        count.textContent=languages;
+        document.querySelector('.kicker span').append(count);
         await document.fonts.ready;
         for(const [element,max] of [[title,485],[document.querySelector('.kicker'),470]]){
           for(let size=parseFloat(getComputedStyle(element).fontSize);element.offsetWidth>max && size>18;){
             element.style.fontSize=--size+'px';
           }
         }
-      },{labels:locales[lang],web});
+      },{labels:locales[lang]});
       const info=await page.evaluate(()=>{
         const box=selector=>document.querySelector(selector).getBoundingClientRect();
         const a=box('h1'),b=box('.kicker');
@@ -89,7 +77,7 @@ async function render(browser, lang) {
       });
       assert.deepEqual(info,{lang,clear:true,art:true});
       assert.deepEqual(errors,[]);
-      const output='share-'+(web?'web-':'')+lang+'.png';
+      const output='share-'+lang+'.png';
       const png=await page.screenshot({scale:'css'});
       assert.equal(png.readUInt32BE(16),1200);
       assert.equal(png.readUInt32BE(20),630);
@@ -106,6 +94,7 @@ async function render(browser, lang) {
     for(const lang of selected.length?selected:Object.keys(locales)){
       assert(Object.hasOwn(locales,lang));
       await render(browser,lang);
+      await require('./web-cards.cjs')(browser,lang);
     }
   }finally{await browser.close()}
 })();

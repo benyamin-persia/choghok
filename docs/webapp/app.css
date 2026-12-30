@@ -275,3 +275,18 @@ html.loading-studio:has(#typewriter[hidden]){background:#071115}
 }
 @keyframes studio-load{to{background-position:100% 0}}
 .loading-studio .tools,.loading-studio #voiceLanguage,.loading-studio #status{visibility:hidden}
+
+#speechTip{
+ position:fixed;z-index:20;inset-inline:0;margin:auto;bottom:max(18px,env(safe-area-inset-bottom));
+ display:flex;align-items:center;gap:8px;width:min(92vw,350px);padding:9px 10px 9px 14px;
+ border:1px solid #22857140;background:#f4fff9;color:#154c47;border-radius:14px;
+ font-size:13px;line-height:1.65;box-shadow:0 8px 30px #001a2033;animation:tip-in .34s ease-out
+}
+#speechTip button{flex:none;width:34px;min-height:34px;padding:0;font:22px/1 Arial;border:0;background:transparent;color:inherit}
+#speechTip button:hover{background:#619f9626}
+body:has(#typewriter:not([hidden])) #speechTip{bottom:calc(114px + env(safe-area-inset-bottom));background:#11272bfa;border-color:#73dbbd45;color:#d7f4ec}
+#speechTip.leaving{animation:tip-out .35s ease-in forwards;pointer-events:none}
+.loading-studio #speechTip{visibility:hidden}
+@keyframes tip-in{from{transform:translateY(24px);opacity:0}}
+@keyframes tip-out{to{transform:translateY(calc(100% + 150px + env(safe-area-inset-bottom)));opacity:0}}
+@media(prefers-reduced-motion:reduce){#speechTip,#speechTip.leaving{animation:none}#speechTip.leaving{visibility:hidden}}

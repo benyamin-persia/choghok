@@ -26,8 +26,15 @@ const descriptions = {
     'Посмотрите, как работают субтитры, голосовой ввод и расшифровка файлов в Choghok для Android и Windows.',
     'Чогхок слушает речь в наушниках и печатает на зелёной пишущей машинке.']
 };
-function metadata(lang, web, title, description, url) {
-  const name = 'share-' + (web ? 'web-' : '') + lang + '.png';
+const studioCopy = {
+  fa:['حالت چُغُکی | تایپ صوتی با ماشین تحریر سه‌بعدی','تو بگو، چُغُک می‌نویسه. زبان گفتارت رو انتخاب کن و ببین چطور حرف‌هات روی کاغذ نقش می‌بندن.'],
+  en:['Choghoki mode | Voice typing on a 3D typewriter','Choose your spoken language and watch Choghok type your words onto paper in real time.'],
+  ar:['وضع تشغوكي | إملاء صوتي بآلة كاتبة ثلاثية الأبعاد','اختر لغة التحدث وشاهد الطائر يكتب كلماتك على الورق مباشرة.'],
+  tr:['Çogoki modu | 3D daktiloyla sesli yazma','Konuşma dilinizi seçin ve Choghok’un söylediklerinizi anında kâğıda yazmasını izleyin.'],
+  ru:['Режим Чогоки | Голосовой ввод на 3D-машинке','Выберите язык речи и смотрите, как Чогхок печатает ваши слова на бумаге в реальном времени.']
+};
+function metadata(lang, web, title, description, url, studio=false) {
+  const name = 'share-' + (studio ? 'choghoki-' : web ? 'web-' : '') + lang + '.png';
   const png = fs.readFileSync(path.join(docs, name));
   if (png.readUInt32BE(16) !== 1200 || png.readUInt32BE(20) !== 630) throw Error(name);
   const image = base + name + '?v=' + createHash('sha256').update(png).digest('hex').slice(0,10);
@@ -60,6 +67,25 @@ for (const lang of Object.keys(locales)) {
     write(file, page.replace(/(<script type="application\/ld\+json">)(.*?)(<\/script>)/,
       (_, start, data, end) => start + JSON.stringify({ ...JSON.parse(data), image:card }) + end));
   }
+  // Give unfurlers a standalone HTML response for the 3D mode.
+  const studioPath = code => 'webapp/choghoki-' + code + '.html';
+  const studioUrl = base + studioPath(lang);
+  const [studioTitle,studioDescription] = studioCopy[lang];
+  const tags = metadata(lang,true,studioTitle,studioDescription,studioUrl,true);
+  const image = tags.match(/property="og:image" content="([^"]+)"/)[1];
+  const studio = read('webapp/'+(lang==='en'?'index':lang)+'.html')
+    .replace('<html ', '<html data-choghoki ')
+    .replace('../locale.js?v=1','../locale.js?v=2')
+    .replace(/<title>.*<\/title>/,'<title>'+studioTitle+'</title>')
+    .replace(/<meta name="description".*/,'<meta name="description" content="'+studioDescription+'">')
+    .replace(/<link rel="canonical".*/,'<link rel="canonical" href="'+studioUrl+'">')
+    .replace(/(<link rel="alternate" hreflang="([^"]+)" href=")[^"]+/g,
+      (_,prefix,code)=>prefix+base+studioPath(code==='x-default'?'en':code))
+    .replace(/(?:<meta (?:property="og:|name="twitter:).*\n)+/,tags+'\n')
+    .replace(/(<script type="application\/ld\+json">)(.*?)(<\/script>)/,
+      (_,start,data,end)=>start+JSON.stringify({...JSON.parse(data),name:studioTitle,description:studioDescription,url:studioUrl,image})+end)
+    .replace(/<script>if\(new URLSearchParams.*<\/script>/, '<script>document.documentElement.classList.add("loading-studio")</script>');
+  write(studioPath(lang),studio);
   const url = base + details(lang);
   const links = Object.keys(locales).concat('x-default').map(code =>
     '<link rel="alternate" hreflang="' + code + '" href="' + base + details(code==='x-default'?'en':code) + '">');

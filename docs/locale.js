@@ -48,7 +48,7 @@ window.choghokLocale = (() => {
   }
   async function redirect() {
     // Keep shared links to specific translations intact, including deep links.
-    if (current !== 'en') return false;
+    if (current !== 'en' || document.documentElement.hasAttribute('data-choghoki')) return false;
     const params = new URLSearchParams(location.search);
     const requested = params.get('lang') || (!menu && params.get('speech'));
     let code = requested;
