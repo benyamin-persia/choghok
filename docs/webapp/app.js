@@ -154,6 +154,7 @@ $('language').onchange = async () => {
     document.head.querySelectorAll(metadata).forEach(el=>el.remove());
     document.head.append(...doc.head.querySelectorAll(metadata));
     t = messages[locale];
+    modeLabel();
     startLabel = $('action').textContent;
     $('language').value = code;
     if (autoOption) autoOption.textContent = ui.labels[code];
@@ -244,6 +245,7 @@ async function recognize(blob) {
         node.port.onmessage = ({data:pcm}) => {
           if (ended) return;
           if (pcm === null) return finish();
+          writer?.listen(pcm);
           worker.postMessage({pcm},[pcm]);
         };
         stopLive = () => {
@@ -274,6 +276,7 @@ async function recognize(blob) {
           const next = [before,(committed+draft).trim()].filter(Boolean).join('\n\n');
           if (output.value !== next) {
             output.value = next;
+            writer?.update(next,live);
             output.scrollTop = output.scrollHeight;
             $('copy').disabled = !next;
           }
@@ -303,6 +306,7 @@ async function recognize(blob) {
   }
 }
 record.onclick = () => {
+  writer?.resumeSound();
   if (stopLive) stopLive();
   else if (!busy && prepared) recognize();
 };
@@ -311,9 +315,10 @@ $('file').onchange = e=>{
   e.target.value = '';
   if (audio && !busy && prepared) recognize(audio);
 };
+output.addEventListener("input",()=>writer?.reset());
 output.oninput = ()=>$('copy').disabled=!output.value.trim();
 function bindButtons() {
-  $('pick').onclick = ()=>$('file').click();
+  $('pick').onclick = () => { writer?.resumeSound(); $('file').click(); };
   $('copy').onclick = async () => {
     try {
       await navigator.clipboard.writeText(output.value);
@@ -325,7 +330,35 @@ function bindButtons() {
   };
 }
 bindButtons();
-speech.onchange = showSize;
+speech.onchange = () => { writer?.reset(); showSize(); };
+const mode = $('birdMode');
+let writer, loadingWriter;
+function modeLabel() {
+  mode.querySelector('span').textContent = {
+    fa:'حالت چقوکی', en:'Choghoki mode', ru:'Режим Чогоки', tr:'Çogoki modu', ar:'وضع تشغوكي'
+  }[locale];
+  writer?.localize();
+}
+modeLabel();
+mode.onclick = async () => {
+  const enabled = $('typewriter').hidden;
+  $('typewriter').hidden = !enabled;
+  mode.setAttribute('aria-checked', String(enabled));
+  if (enabled && !writer) {
+    try {
+      loadingWriter ??= import('./writer.js?v=1').then(m=>m.createWriter(output,speech));
+      writer = await loadingWriter;
+    } catch {
+      loadingWriter = null;
+      $('typewriter').hidden = true;
+      mode.setAttribute('aria-checked','false');
+      statusMessage(t.reload);
+      return;
+    }
+  }
+  writer?.enable(!$('typewriter').hidden);
+};
+
 $('language').disabled = true;
 async function initLanguages() {
   if (await ui?.redirecting) return;
@@ -337,6 +370,7 @@ async function initLanguages() {
   localizeLanguages();
   const requested = params.get('speech');
   speech.value = packs.has(requested) ? requested : locale;
+  writer?.reset();
   return showSize();
 }
 initLanguages().catch(()=>statusMessage(t.reload));

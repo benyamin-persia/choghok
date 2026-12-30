@@ -135,13 +135,19 @@ export function studio(container,clip,reduced){
    fa:['ضصثقفغعهخحجچ','شسیبلاتنمکگ','ظطزرذدپو،.'],
    en:['QWERTYUIOP[]',"ASDFGHJKL;'","ZXCVBNM,./"]
  };
- const [labels,face]=canvasTexture(1536,384);
+ const rowCount=clip.dictation?6:3;
+ const grid=clip.dictation?Array(rowCount).fill('123456789012'):layouts.en;
+ const [labels,face]=canvasTexture(1536,128*rowCount);
  const enamel=new T.MeshBasicMaterial({map:labels,transparent:true,depthWrite:false});
- for(const [row,letters] of layouts.en.entries()){
+ for(const [row,letters] of grid.entries()){
    for(let col=0;col<letters.length;col++){
      const end=row===0&&(col===0||col===letters.length-1);
      const color=end?coral:cream;
      const key=group(keyboard,(col-(letters.length-1)/2)*.291,.146,(row-1.5)*.362);
+     if(clip.dictation){
+       key.position.z=-.62+row*.195;
+       key.scale.set(.86,1,.68);
+     }
      keys.push(key);
      cyl(key,0,0,0,.106,.132,sea);
      cyl(key,0,.055,0,.135,.075,color);
@@ -149,7 +155,7 @@ export function studio(container,clip,reduced){
      const cap=new T.PlaneGeometry(.228,.228,6,6);
      const {uv,position}=cap.attributes;
      for(let k=0;k<uv.count;k++){
-       uv.setXY(k,(col+uv.getX(k))/12,(2-row+uv.getY(k))/3);
+       uv.setXY(k,(col+uv.getX(k))/12,(rowCount-1-row+uv.getY(k))/rowCount);
        const r=Math.hypot(position.getX(k),position.getY(k))/.135;
        position.setZ(k,.002+.032*Math.sqrt(Math.max(0,1-r*r)));
      }
@@ -160,15 +166,15 @@ export function studio(container,clip,reduced){
  box(space,0,.049,0,1.62,.14,.279,.066,coral);
  keys.push(space);
  const keyMap=new Map();
- function labelKeys(language){
+ function labelKeys(language,rows){
    face.clearRect(0,0,labels.image.width,labels.image.height);
-   face.font='bold 74px V, sans-serif';face.textAlign='center';face.textBaseline='middle';
+   face.font=rows?'bold 74px Vazir, sans-serif':'bold 74px V, sans-serif';face.textAlign='center';face.textBaseline='middle';
    face.fillStyle='#264d48';
    keyMap.clear();
    let index=0;
-   for(const [row,letters] of (layouts[language]||layouts.en).entries()){
+   for(const [row,letters] of (rows||layouts[language]||layouts.en).entries()){
      for(const [col,letter] of [...letters].entries()){
-       face.fillText(letter,64+col*128,64+row*128);
+       face.fillText(letter,64+col*128,64+row*128,rows?122:1536);
        keyMap.set(letter,keys[index]);
        keys[index++].name=letter;
      }
@@ -201,18 +207,25 @@ export function studio(container,clip,reduced){
  const carriage=box(machine,0,1.239,1.305,.287,.141,.14,.058,brass);
  let carriageTarget=0,feed=0,prev='',lineAt=-2,lines=0;
  function drawPaper(text,typing,allWords){
-  const fa=document.documentElement.lang==='fa';
+  const fa=clip.dictation?clip.rtl:document.documentElement.lang==='fa';
   if(prev===text+typing+fa)return;
   prev=text+typing+fa;
   paper.fillStyle='#fffdf0';paper.fillRect(0,0,960,480);
   for(let i=0;i<10;i++){paper.fillStyle='#ebdfc5';paper.beginPath();paper.arc(29+i*100,33,9,0,pi*2);paper.fill()}
   paper.font=fa?'700 66px V, Tahoma':'bold 58px monospace';
+  if(clip.dictation)paper.font='700 64px Vazir, sans-serif';
   paper.direction=fa?'rtl':'ltr';paper.textAlign=fa?'right':'left';paper.fillStyle='#123f3c';
   let rows=[''];
   // Reserve space for each whole word so it never jumps mid-keystroke.
   for(const [index,word] of text.split(' ').entries()){
    const row=rows.at(-1),width=paper.measureText((row+' '+(allWords[index]||word)).trim()).width;
-   if(width>859)rows.push(word);else rows[rows.length-1]=(row+' '+word).trim();
+   if(clip.dictation&&paper.measureText(word).width>820){
+     if(row)rows.push('');
+     for(const c of split(word)){
+       if(paper.measureText(rows.at(-1)+c).width>820)rows.push('');
+       rows[rows.length-1]+=c;
+     }
+   }else if(width>(clip.dictation?820:859))rows.push(word);else rows[rows.length-1]=(row+' '+word).trim();
   }
   if(rows.length!==lines){lineAt=t;lines=rows.length}
   rows=rows.slice(-3);
@@ -265,7 +278,7 @@ export function studio(container,clip,reduced){
    const player=document.querySelector('.player')?.getBoundingClientRect();
    const w=container.clientWidth,h=container.clientHeight;
    if(!w||!h)return;
-   const headroom=Math.floor(Math.max(0,Math.min(h*.2,area.top-stage.top-4)));
+   const headroom=clip.dictation?0:Math.floor(Math.max(0,Math.min(h*.2,area.top-stage.top-4)));
    const overlap=player?.height?Math.max(0,area.bottom-player.top):0;
    const pad=Math.max(5,.018*h);
    canvas.style.top=-headroom+'px';canvas.style.height='calc(100% + '+headroom+'px)';
@@ -319,8 +332,8 @@ export function studio(container,clip,reduced){
  function plan(letters){
    const taps=[],sides=[[],[]];
    let text='';
-   for(const {c,at} of letters){
-     const key=keyMap.get(legend(c));
+   for(const {c,at,index} of letters){
+     const key=clip.dictation?keys[index]:keyMap.get(legend(c));
      text+=c;
      if(!key)continue;
      const last=taps.at(-1);
@@ -336,7 +349,7 @@ export function studio(container,clip,reduced){
    // Budget extra travel time when a wing has to strike twice in succession.
    let prevTap;
    for(const tap of taps){
-     if(prevTap){
+     if(prevTap&&!clip.dictation){
        const gap=prevTap.side===tap.side?.061+.015*tap.target.distanceTo(prevTap.target):.048;
        tap.at=Math.max(tap.at,prevTap.at+gap);
      }
@@ -386,7 +399,7 @@ export function studio(container,clip,reduced){
    body.updateMatrix();
    keys.forEach(key=>key.position.y=.146);
    if(contact&&contact!==lastTap){
-     if(!pause&&lastTap&&since<.12)clip.keySound?.(contact.key===space,looping);
+     if(!clip.dictation&&!pause&&lastTap&&since<.12)clip.keySound?.(contact.key===space,looping);
      lastTap=contact;step=t;
    }
    wings.forEach(({wing,base,tip,target,axis,d},i)=>{
@@ -420,14 +433,16 @@ export function studio(container,clip,reduced){
    });
    return contact?.text||'';
  }
+ let lastSequence;
  const fps=[];
  let resolution=renderer.getPixelRatio();
  function animate(now){
   requestAnimationFrame(animate);
-  if(!active||document.hidden)return;
+  if(!active||document.hidden||(clip.dictation&&!container.clientWidth))return;
   const state=clip.frame(), moving=controls.update(), language=document.documentElement.lang;
   const dt=last?Math.min(.067,(now-last)*.001):.016;
-  if(reduced.matches&&!moving&&!state.playing&&now-last<500&&oldLang===language)return;
+  if(clip.dictation&&!moving&&!state.playing&&state.rows===oldLang&&now-last<100)return;
+  if(!clip.dictation&&reduced.matches&&!moving&&!state.playing&&now-last<500&&oldLang===language)return;
   // Limit pixel cost on high-DPI devices with slow GPUs without throttling motion.
   if(last&&now-last<100&&fps.length<90&&!reduced.matches){
     fps.push(now-last);
@@ -437,16 +452,26 @@ export function studio(container,clip,reduced){
   }
   last=now;
   if(!reduced.matches)t+=dt;
-  if(language!==oldLang){buildScores(language,state.duration);oldLang=language;prev=''}
+  if(clip.dictation){
+    if(oldLang!==state.rows){
+      labelKeys('',state.rows);
+      oldLang=state.rows;
+    }
+    if(lastSequence!==state.sequence){
+      keys.forEach(key=>key.position.y=.146);
+      speech=plan(state.sequence);
+      lastSequence=state.sequence;
+    }
+  }else if(language!==oldLang){buildScores(language,state.duration);oldLang=language;prev=''}
   const play=state.playing;
   energy=smooth(energy,play?state.level:.13+.075*Math.sin(t*2),play?10:5,dt);
   const lev=energy;
-  const preview=!state.time&&!play;
+  const preview=!clip.dictation&&!state.time&&!play;
   if(preview&&!reduced.matches)idleTime=(idleTime+dt)%idleEnd;
   const elapsed=Math.max(0,t-jump),hop=elapsed<.76?Math.sin(elapsed/.76*pi)**2:0;
-  const still=preview||reduced.matches;
-  const progress=type(still?idle:speech,still?idleTime:state.time,dt,hop,!still&&!play);
-  const text=reduced.matches?(preview?phrase:state.full):progress;
+  const still=!clip.dictation&&(preview||reduced.matches);
+  const progress=type(still?idle:speech,still?idleTime:state.time,dt,hop,clip.dictation?reduced.matches:!still&&!play);
+  const text=clip.dictation?state.text:reduced.matches?(preview?phrase:state.full):progress;
   const blink=Math.pow(Math.max(0,Math.cos((t-3.76)*1.313)),300);
   eyes.forEach(o=>o.scale.y=1-.94*blink);
   beak.children[0].position.y=-.053-.022*hop;
@@ -454,7 +479,7 @@ export function studio(container,clip,reduced){
   live.emissiveIntensity=play?.93+lev:.14;
   dots.forEach((d,i)=>d.scale.y=(.57+lev*1.15)*(.38+.51*Math.cos(t*4.1-i*.76)**2+.55*Math.sin(i*.43)**2));
   sparks.forEach((s,i)=>{s.rotation.y=Math.sin(t*1.4+i*2)*.61;s.rotation.z=.22*Math.cos(t*1.15+i);s.position.y=s.userData.base+.052*Math.sin(t*1.6+i)});
-  drawPaper(text,!reduced.matches&&(t-step<.36||t%1.18<.65),preview?previewWords:spokenWords);
+  drawPaper(text,!reduced.matches&&(t-step<.36||t%1.18<.65),clip.dictation?[]:preview?previewWords:spokenWords);
   if(!reduced.matches){
     // The roller feeds a line, then the free edge flexes and settles.
     const a=t-step,b=t-lineAt;
@@ -473,6 +498,7 @@ export function studio(container,clip,reduced){
  }
  canvas.addEventListener('webglcontextlost',()=>{
    active=false;observer.disconnect();ro.disconnect();
+   if(clip.dictation)return clip.fallback();
    const img=new Image();img.alt='';
    img.src=document.documentElement.lang==='fa'?'fallback-fa.png?v=4':'fallback.png?v=4';document.body.classList.add('still');container.replaceChildren(img);
  });

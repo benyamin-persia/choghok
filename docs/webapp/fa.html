@@ -36,10 +36,11 @@
 <meta name="twitter:image" content="https://choghok.fun/share-web-fa.png?v=14dfdac99a">
 <meta name="twitter:image:alt" content="تبدیل زنده گفتار به متن فارسی در مرورگر | چُغُک">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"چُغُک نسخه وب","url":"https://choghok.fun/webapp/fa.html","inLanguage":"fa","description":"با چُغُک گفتار زنده و فایل صوتی را در مرورگر به متن تبدیل کنید. صدای شما روی دستگاه می‌ماند.","applicationCategory":"ProductivityApplication","operatingSystem":"Any","browserRequirements":"JavaScript, WebAssembly, Web Audio API","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://github.com/ohmydevops/choghok/blob/main/LICENSE","image":"https://choghok.fun/share-web-fa.png?v=14dfdac99a"}</script>
-<link rel="stylesheet" href="app.css?v=6">
+<link rel="stylesheet" href="app.css?v=7">
 <script defer src="../locale.js?v=1"></script>
 <script defer src="messages.js?v=3"></script>
-<script defer src="app.js?v=5"></script>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+<script defer src="app.js?v=6"></script>
 <link rel="stylesheet" href="pickers.css?v=4">
 <script defer src="pickers.js?v=2"></script>
 </head>
@@ -56,10 +57,17 @@
 </header>
 <main>
 <div class="intro">
+<div class="modes">
+<button id="birdMode" role="switch" aria-checked="false"><img src="../bird.svg" width="27" height="27" alt=""><span></span></button>
+</div>
 <h1 id="title">تبدیل زنده گفتار به متن</h1>
 <p id="instructions">با میکروفون صحبت کن یا یک فایل صوتی انتخاب کن.</p>
 </div>
 <section class="console" aria-labelledby="title">
+<div id="typewriter" hidden aria-hidden="true">
+<div id="stage"></div>
+<div id="keyboard" dir="ltr"></div>
+</div>
 <div class="signal" aria-hidden="true"><i></i><i></i></div>
 <noscript>برای تبدیل صدا به متن، جاوااسکریپت را فعال کن.</noscript>
 <label for="speech" id="label">زبان گفتار</label>
