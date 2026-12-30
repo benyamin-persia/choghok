@@ -26,7 +26,7 @@
     <path d="M305 95v10m16-24v38m16-55v72m16-50v28m16-16v4m16-31v58m16-78v98m16-68v38m16-25v12" stroke="#78f8df" stroke-width="9" stroke-linecap="round"/>
     <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
       <text x="857" y="96" font-size="58" font-weight="700" fill="white">You speak. Choghok writes.</text>
-      <text x="857" y="151" font-size="35" fill="#c3f8ff">Speech, audio and video in 73 languages</text>
+      <text x="857" y="151" font-size="33" fill="#c3f8ff">Speech to text in languages spoken around the world</text>
     </g>
     <path fill="#50e2cd" d="M1371 69h133q19 0 19 19v55q0 19-19 19h-9v21l-33-21h-91Z"/>
     <path fill="white" d="M1353 37h117q21 0 21 21v55q0 21-21 21h-87l-38 24v-25q-13-3-13-20V58q0-21 21-21Z"/>

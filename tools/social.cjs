@@ -7,11 +7,11 @@ const fs = require('node:fs');
 const origin = new URL(process.env.STUDIO_URL || 'http://127.0.0.1:4318/');
 const docs = path.resolve(__dirname, '../docs');
 const locales = {
-  en: ['73 languages'],
-  fa: ['۷۳ زبان'],
-  ar: ['٧٣ لغة'],
-  tr: ['73 dil'],
-  ru: ['73 языка']
+  en: 'Languages spoken around the world',
+  fa: 'زبان‌های زندهٔ دنیا',
+  ar: 'لغات العالم الحية',
+  tr: 'Dünyanın yaşayan dilleri',
+  ru: 'Живые языки мира'
 };
 
 // Modify only the live layout inside the capture tab. Keep the original WebGL
@@ -27,11 +27,10 @@ const style = `
   .copy{position:absolute;inset-inline-start:68px;top:210px;width:490px}
   html body .copy h1{font-size:84px;font-weight:800;line-height:1.14;margin:0;width:max-content}
   html[dir=rtl] body .copy h1{font-size:88px;line-height:1.38}
-  .kicker{position:fixed;inset-inline-start:68px;bottom:120px;font-size:27px;gap:14px;
+  .kicker{position:fixed;inset-inline-start:68px;bottom:96px;font-size:27px;gap:14px;
     text-transform:none;letter-spacing:-.035em;font-weight:700;white-space:nowrap}
-  .kicker svg{width:37px;height:37px}
-  .kicker b{font-weight:600;color:#516a63}
-  body:not(.web-card) .kicker b:before{content:" · "}
+  .kicker svg{width:37px;height:37px;align-self:flex-start;margin-top:3px}
+  .kicker b{display:block;font-size:.86em;font-weight:600;color:#516a63;margin-top:4px}
   .stage{position:fixed;inset-inline-end:-18px;top:12px;width:688px;height:593px;direction:inherit;display:block}
   .art{width:100%;height:100%;direction:ltr}
   html[dir=rtl] .copy{top:195px}
@@ -57,19 +56,18 @@ async function render(browser, lang) {
     await page.waitForFunction(()=>document.querySelector('#art canvas').width>=1000);
     await page.waitForTimeout(700);
     {
-      await page.evaluate(async ({labels})=>{
-        const [languages]=labels;
+      await page.evaluate(async languages=>{
         const title=document.querySelector('h1');
-        const count=document.createElement('b');
-        count.textContent=languages;
-        document.querySelector('.kicker span').append(count);
+        const label=document.createElement('b');
+        label.textContent=languages;
+        document.querySelector('.kicker span').append(label);
         await document.fonts.ready;
         for(const [element,max] of [[title,485],[document.querySelector('.kicker'),470]]){
           for(let size=parseFloat(getComputedStyle(element).fontSize);element.offsetWidth>max && size>18;){
             element.style.fontSize=--size+'px';
           }
         }
-      },{labels:locales[lang]});
+      },locales[lang]);
       const info=await page.evaluate(()=>{
         const box=selector=>document.querySelector(selector).getBoundingClientRect();
         const a=box('h1'),b=box('.kicker');

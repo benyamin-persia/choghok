@@ -1,5 +1,5 @@
 <h1 align="center"><img src="https://choghok.fun/bird.svg" width="38" height="38" alt=""> چُغُک</h1>
-<p align="center" dir="rtl">صدای کلاس را به متن تبدیل کن یا برای ویدیو زیرنویس زنده بگیر.<br>چُغُک ۷۳ زبان را می‌شناسد و آفلاین روی دستگاهت کار می‌کند.</p>
+<p align="center" dir="rtl">صدای کلاس را به متن تبدیل کن یا برای ویدیو زیرنویس زنده بگیر.<br>چُغُک از زبان‌های زندهٔ دنیا پشتیبانی می‌کند و آفلاین روی دستگاهت کار می‌کند.</p>
 <p align="center" dir="rtl"><strong><a href="https://choghok.fun/webapp/fa.html">وب‌اپ</a></strong> · <a href="https://choghok.fun/webapp/ios-fa.html">نصب روی آیفون</a> · <a href="https://choghok.fun/webapp/choghoki-fa.html">حالت چُغُکی</a> · <a href="https://choghok.fun/fa.html">وب‌سایت</a> · <a href="README.md">English</a></p>
 
 <p align="center">
