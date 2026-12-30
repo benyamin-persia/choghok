@@ -164,7 +164,19 @@ button{user-select:none;-webkit-user-select:none}
 <dialog id="updatePrompt" aria-labelledby="updateTitle" aria-describedby="updateBody">
  <div class="row"><img src="bird.svg" width="36" height="36" alt=""><h2 id="updateTitle"></h2></div>
  <p id="updateBody" role="status"></p>
- <progress id="updateProgress" max="100" hidden></progress>
+ <div id="updateTransfer" hidden>
+  <div class="updateMeter">
+   <progress id="updateProgress" max="100" value="0"></progress>
+   <span id="updatePercent" aria-hidden="true"></span>
+  </div>
+  <div class="updateDetails">
+   <span id="updateAmount"></span>
+   <span id="updateRate">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+    <span id="updateSpeed"></span>
+   </span>
+  </div>
+ </div>
  <div class="row"><button id="updateLater" autofocus></button><button id="updateAccept"></button></div>
 </dialog>
 <section>

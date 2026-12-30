@@ -9,11 +9,29 @@ svg{margin:0;flex:none}
 header{gap:10px;margin:0}
 #updateNotice{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--tint);color:var(--accent);border-radius:9px;padding:9px 14px;font-size:14px;font-weight:600}
 #updatePrompt{max-width:min(92vw,440px)}
+#updatePrompt>.row:first-child{justify-content:flex-start;gap:12px}
+#updatePrompt>.row:last-child{margin:0}
 #updatePrompt h2{font-size:18px;line-height:1.5;margin:0}
-#updatePrompt p{color:var(--dim);line-height:1.85;margin:17px 0}
+#updatePrompt p{color:var(--dim);line-height:1.85;margin:17px 0;text-wrap:pretty}
 #updatePrompt button{width:auto;margin:0;min-height:42px;font-size:14px}
 #updatePrompt #updateAccept{background:var(--main);color:var(--on)}
-#updateProgress{display:block;width:100%;accent-color:var(--accent);height:10px;margin:0 0 22px}
+#updateTransfer{margin-bottom:20px;font-variant-numeric:tabular-nums}
+.updateMeter{display:grid;overflow:hidden;border-radius:7px}
+#updateProgress{grid-area:1/1;width:100%;height:28px;appearance:none;border:0}
+#updateProgress::-webkit-progress-bar{background:var(--fill)}
+#updateProgress::-webkit-progress-value{background:var(--accent)}
+/* Keep the label legible on both sides of the moving fill. */
+#updatePercent{
+ grid-area:1/1;text-align:center;font-size:14px;font-weight:700;line-height:28px;
+ background:linear-gradient(var(--flow,to right),var(--paper) var(--done),var(--ink) var(--done));
+ background-clip:text;color:transparent
+}
+[dir=rtl] #updatePercent{--flow:to left}
+@media (forced-colors:active){
+ .updateMeter{forced-color-adjust:none;--fill:Canvas;--ink:CanvasText;--accent:Highlight;--paper:HighlightText;outline:1px solid CanvasText}
+}
+.updateDetails{display:flex;justify-content:space-between;align-items:center;gap:4px 12px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--dim)}
+#updateRate{display:flex;align-items:center;gap:5px;color:var(--accent);font-weight:600}
 #updates{display:flex;align-items:center;flex-wrap:wrap;gap:9px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:14px}
 #updates>div{flex:1 1 175px}
 #updates small{display:block;font-size:13px;line-height:1.6}

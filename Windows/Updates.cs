@@ -14,18 +14,24 @@ partial class Choghok {
     readonly System.Windows.Forms.Timer updateTimer=new System.Windows.Forms.Timer{Interval=30*60*1000};
     string updateState="idle",offerJson;
     UpdateManifest offer;
-    int updatePercent;
+    struct UpdateProgress {
+        public long Bytes,BytesPerSecond;
+    }
+    UpdateProgress updateProgress;
     bool updateEnglish,sharingOrExporting;
     CancellationTokenSource updateDownload;
     bool UpdateLocked { get { return updateDownload!=null || updateState=="installing"; } }
 
     void NotifyUpdateStatus(){
-        Send("updateState",updateState,offer==null?"":offer.version,updatePercent,offer==null?0:offer.size);
+        int size=offer==null?0:offer.size;
+        int percent=size==0?0:(int)(100L*updateProgress.Bytes/size);
+        Send("updateState",updateState,offer==null?"":offer.version,percent,size,
+            updateProgress.Bytes,updateProgress.BytesPerSecond);
     }
-    void ReportUpdate(string state,int percent=0){
+    void ReportUpdate(string state,UpdateProgress progress=default(UpdateProgress)){
         if(IsDisposed || updateStop.IsCancellationRequested)return;
         updateState=state;
-        updatePercent=percent;
+        updateProgress=progress;
         NotifyUpdateStatus();
     }
 
@@ -102,9 +108,9 @@ partial class Choghok {
         ReportUpdate("downloading");
         var result="downloadFailed";
         try{
-            var progress=new Progress<int>(percent=>{
+            var progress=new Progress<UpdateProgress>(sample=>{
                 if(updateDownload==cancel && !cancel.IsCancellationRequested)
-                    ReportUpdate(percent==100?"verifying":"downloading",percent);
+                    ReportUpdate(sample.Bytes==offer.size?"verifying":"downloading",sample);
             });
             using(var http=UpdateClient())
                 await Task.Run(()=>StageUpdate(http,offer,offerJson,cancel.Token,progress),cancel.Token);
@@ -115,11 +121,11 @@ partial class Choghok {
             updateDownload=null;
             cancel.Dispose();
             if(!IsDisposed && tray!=null)tray.ContextMenuStrip.Enabled=true;
-            ReportUpdate(result,result=="ready"?100:0);
+            ReportUpdate(result,new UpdateProgress{Bytes=result=="ready"?offer.size:0});
         }
     }
 
-    static async Task StageUpdate(HttpClient http,UpdateManifest manifest,string json,CancellationToken token,IProgress<int> progress){
+    static async Task StageUpdate(HttpClient http,UpdateManifest manifest,string json,CancellationToken token,IProgress<UpdateProgress> progress){
         var dir=Directory.CreateDirectory(updateFolder);
         if((dir.Attributes & FileAttributes.ReparsePoint)!=0)throw new InvalidDataException();
         var archive=Path.Combine(updateFolder,"package.zip");
@@ -136,7 +142,7 @@ partial class Choghok {
         token.ThrowIfCancellationRequested();
         File.WriteAllText(Path.Combine(updateFolder,"release.json"),json);
     }
-    static async Task DownloadPackage(HttpClient http,UpdateManifest manifest,string path,CancellationToken token,IProgress<int> progress) {
+    static async Task DownloadPackage(HttpClient http,UpdateManifest manifest,string path,CancellationToken token,IProgress<UpdateProgress> progress) {
         var uri=new Uri("https://github.com/ohmydevops/choghok/releases/download/windows-v"+
             manifest.version+"/Choghok-Portable-x64.zip");
         using(var timeout=CancellationTokenSource.CreateLinkedTokenSource(token)){
@@ -151,14 +157,23 @@ partial class Choghok {
                     using(var input=await res.EnsureSuccessStatusCode().Content.ReadAsStreamAsync())
                     using(var reg=timeout.Token.Register(()=>input.Dispose()))
                     using(var file=new FileStream(path,FileMode.Create,FileAccess.ReadWrite,FileShare.None)){
-                        int n,lastPercent=0;var buffer=new byte[65536];
+                        int n;var buffer=new byte[65536];
+                        var sample=Stopwatch.StartNew();
+                        long lastBytes=0;
+                        double speed=0;
                         while((n=await input.ReadAsync(buffer,0,buffer.Length,timeout.Token))>0){
                             if(file.Length+n>manifest.size)throw new InvalidDataException();
                             await file.WriteAsync(buffer,0,n,timeout.Token);
-                            int percent=(int)(100L*file.Length/manifest.size);
-                            if(percent!=lastPercent){
-                                progress.Report(percent);
-                                lastPercent=percent;
+                            long bytes=file.Length,elapsed=sample.ElapsedMilliseconds;
+                            if(bytes==manifest.size){
+                                progress.Report(new UpdateProgress{Bytes=bytes});
+                            }else if(elapsed>=500){
+                                // Smooth recent samples, dropping the old rate after a stall.
+                                double rate=(bytes-lastBytes)*1000.0/elapsed;
+                                speed=lastBytes==0 || elapsed>=2000?rate:(speed+rate)/2;
+                                progress.Report(new UpdateProgress{Bytes=bytes,BytesPerSecond=(long)Math.Round(speed)});
+                                lastBytes=bytes;
+                                sample.Restart();
                             }
                         }
                         if(!manifest.Matches(file))throw new InvalidDataException();

@@ -56,9 +56,26 @@ function printText(value){
  }
  document.body.append(paper);
 }
-let updateState='idle',updateVersion='',updatePercent=0,updateSize=0,promptPending=false;
+let updateState='idle',updateVersion='',updateSize=0,promptPending=false,speedTimer;
 function updateLocked(){return updateState==='downloading'||updateState==='verifying'}
 function canReview(){return ['available','ready','downloadFailed'].includes(updateState)}
+function downloadSpeed(bytes){
+ if(bytes>=1048576)return number(bytes/1048576,1)+t(' مگابایت بر ثانیه',' MiB/s');
+ if(bytes>=1024)return number(bytes/1024,bytes<10240?1:0)+t(' کیلوبایت بر ثانیه',' KiB/s');
+ return number(bytes)+t(' بایت بر ثانیه',' B/s');
+}
+function showUpdateProgress(percent,received,speed){
+ $('updateProgress').value=percent;
+ $('updatePercent').textContent=number(percent)+t('٪','%');
+ $('updatePercent').style.setProperty('--done',percent+'%');
+ $('updateAmount').textContent=number(received/1048576,1)+t(' از ',' of ')+number(updateSize/1048576,1)+t(' مگابایت',' MiB');
+ $('updateRate').hidden=updateState!=='downloading';
+ if(updateState==='downloading'){
+  $('updateSpeed').textContent=received?downloadSpeed(speed):t('در حال اتصال…','Connecting…');
+  // The host sends samples only when data arrives.
+  if(received)speedTimer=setTimeout(()=>{$('updateSpeed').textContent=downloadSpeed(0)},2000);
+ }
+}
 function showUpdate(){
  if(!canReview() && !updateLocked())return;
  if(busy||loading||batch||active){promptPending=true;return}
@@ -79,7 +96,7 @@ function updateNotice(){
   checkFailed:t('بررسی نسخه جدید انجام نشد.','Couldn’t check for updates.'),
   available:t('نسخه '+version+' منتشر شد.','Version '+version+' is available.'),
   downloadFailed:t('دریافت نسخه '+version+' کامل نشد.','Couldn’t download version '+version+'.'),
-  downloading:t('دانلود نسخه '+version+' · '+updatePercent.toLocaleString('fa')+'٪','Downloading version '+version+' · '+updatePercent+'%'),
+  downloading:t('دانلود نسخه '+version,'Downloading version '+version),
   verifying:t('در حال بررسی فایل به‌روزرسانی…','Verifying the update…'),
   ready:t('نسخه '+version+' آماده نصب است.','Version '+version+' is ready to install.')
  }[updateState];
@@ -95,6 +112,7 @@ function updateNotice(){
  $('updateNotice').hidden=!canReview();
  $('updateMessage').textContent=message;
  const prompt=$('updatePrompt');
+ $('updateTransfer').hidden=!locked;
  if(!canReview()&&!locked){
   promptPending=false;
   if(prompt.open)prompt.close();
@@ -103,13 +121,11 @@ function updateNotice(){
  const size=(updateSize/1048576).toLocaleString(t('fa','en'),{maximumFractionDigits:1});
  $('updateTitle').textContent=message;
  $('updateBody').textContent=locked?
-  t('تا پایان دانلود و بررسی فایل، استفاده از چغک متوقف می‌شود.','Choghok is paused while the update downloads and is verified.'):
+  t('تا پایان دانلود و بررسی فایل، چغک در دسترس نیست.','Choghok is paused until the update is verified.'):
   ready?t('چغک کامل بسته شود و نسخه جدید نصب شود؟ اگر متنی ذخیره نکرده‌ای، «بعداً» را بزن و اول آن را ذخیره کن.','Quit Choghok and install the update? Choose Later to save any unsaved transcript first.'):
   failed?t('اتصال اینترنت و فضای دیسک را بررسی کن و دوباره تلاش کن.','Check your connection and free disk space, then try again.'):
   t('به‌روزرسانی دانلود شود؟ حجم فایل '+size+' مگابایت است. تا پایان دانلود، امکان استفاده از چغک را نداری.','Download this '+size+' MiB update? Choghok will be unavailable during the download.')+
   (out.value.trim()?t(' اگر متن را ذخیره نکرده‌ای، اول «بعداً» را بزن و آن را ذخیره کن.',' Choose Later to save your transcript first.'):'');
- $('updateProgress').hidden=!locked;
- $('updateProgress').value=updatePercent;
  $('updateProgress').ariaLabel=t('درصد دانلود به‌روزرسانی','Update download progress');
  $('updateAccept').hidden=locked;
  $('updateAccept').disabled=busy||loading||batch||active;
@@ -123,11 +139,15 @@ function updateNotice(){
  };
  if(promptPending||locked)showUpdate();
 }
-host.addEventListener('message',({data:[cmd,a,b,key,size]})=>{
+host.addEventListener('message',({data:[cmd,a,b,key,size,received,speed]})=>{
  switch(cmd){
  case 'updateState':
   if(!floating){
-   updateState=a;updateVersion=b;updatePercent=key;updateSize=size;
+   const progressOnly=a==='downloading'&&updateState===a;
+   updateState=a;updateVersion=b;updateSize=size;
+   clearTimeout(speedTimer);
+   if(updateLocked())showUpdateProgress(key,received,speed);
+   if(progressOnly)break;
    promptPending=canReview();
    updateNotice();
    if(a==='ready'){
