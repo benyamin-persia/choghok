@@ -82,7 +82,9 @@ async function check(browser,lang,width,height){
  await checkDialog();
  await click('accessCancel');
  await update({muted:false});
+ // Flush any queued close events from the previous sheet after starting the mic.
  await click('mic');
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
  assert.deepEqual(await page.evaluate(()=>calls),['info','typing','typing','stop typing','device','mic']);
  assert.deepEqual(errors,[]);
  await page.close();

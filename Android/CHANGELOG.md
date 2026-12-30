@@ -2,7 +2,16 @@
 
 [فارسی](CHANGELOG.fa.md)
 
-<details open><summary>Version 1.4.4</summary>
+<details open><summary>Version 1.4.5</summary>
+
+- Short permission guides adapt to your Android version, device and current access.
+- If microphone access was denied, Choghok shows how to allow it and resumes your task when you return from Settings.
+- Tap a dimmed tool to see why it’s unavailable and what you can do instead.
+- Stop voice typing or live captions directly from the home screen.
+
+</details>
+
+<details><summary>Version 1.4.4</summary>
 
 - Reduced the corner radius of the recorder, transcript panel, buttons and help sheets.
 

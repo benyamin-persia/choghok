@@ -161,9 +161,14 @@ function accessStarted(){
  accessKind='';
  $('accessHelp').close();
 }
-document.getElementById('accessHelp').onclose=()=>{
- // A close event may arrive after another feature has reopened the same sheet.
- if($('accessHelp').open)return;
+// Cancel synchronously. A queued close event could cancel a later recording.
+function dismissAccess(){
  if(accessPending)App.cancelAccess();
- accessPending=false;accessKind='';
+ accessPending=false;
+ accessKind='';
+ $('accessHelp').close();
+}
+document.getElementById('accessHelp').oncancel=e=>{
+ e.preventDefault();
+ dismissAccess();
 };

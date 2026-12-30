@@ -81,7 +81,7 @@ class MainActivity : Activity() {
     @android.annotation.SuppressLint("GestureBackNavigation")
     override fun onBackPressed(){closePanel()}
     private fun closePanel(){
-        web.evaluateJavascript("(()=>{const d=document.querySelector('dialog[open]');if(!d?.open)return false;d.close();return true})()"){
+        web.evaluateJavascript("(()=>{const d=document.querySelector('dialog[open]');if(!d?.open)return false;if(d.id==='accessHelp')dismissAccess();else d.close();return true})()"){
             if(it!="true")moveTaskToBack(true)
         }
     }
