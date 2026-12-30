@@ -23,6 +23,7 @@ async function check(browser,lang){
  const bar=page.getByRole('progressbar');
  await state('available');
  assert.equal(await bar.count(),0);
+ assert(!await page.isVisible('#updateTip'));
  await page.click('#updateAccept');
  assert.deepEqual(await page.evaluate(()=>window.lastCommand),['downloadUpdate','1.1.0']);
  await state('downloading');
@@ -38,6 +39,10 @@ async function check(browser,lang){
  assert.equal(await page.textContent('#updateSpeed'),fa?'۲٫۵ مگابایت بر ثانیه':'2.5 MiB/s');
  assert.equal(await page.textContent('#updateAmount'),fa?'۲۰٫۰ از ۴۰٫۰ مگابایت':'20.0 of 40.0 MiB');
  await state('downloading',20*MiB+65536,128*1024);
+ const tip=page.locator('#updateTip');
+ assert(await tip.isVisible());
+ assert.match(await tip.textContent(),fa?/VPN روشن و خاموش/:/VPN on and off/);
+ assert(await tip.evaluate(el=>el.scrollWidth<=el.clientWidth));
  assert.equal(await page.textContent('#updateSpeed'),fa?'۱۲۸ کیلوبایت بر ثانیه':'128 KiB/s');
  await page.waitForFunction(text=>document.getElementById('updateSpeed').textContent===text,fa?'۰ بایت بر ثانیه':'0 B/s',{timeout:5000});
  await page.click('#updateLater');
@@ -47,10 +52,18 @@ async function check(browser,lang){
  await state('downloading');
  assert.equal(await page.textContent('#updateSpeed'),fa?'در حال اتصال…':'Connecting…');
  await state('verifying',40*MiB);
+ assert(!await tip.isVisible());
  assert.equal(await bar.evaluate(el=>el.value),100);
  assert.equal(await page.isVisible('#updateRate'),false);
  await state('ready',40*MiB);
  assert.equal(await page.isVisible('#updateTransfer'),false);
+ await page.click('#updateLater');
+ await page.click('#choose');
+ await page.evaluate(()=>transfer('transfer',35));
+ assert(await page.isVisible('#modelTip'));
+ assert.equal(await page.textContent('#modelTip'),await tip.textContent());
+ await page.evaluate(()=>transfer('cancelled',0));
+ assert(!await page.isVisible('#modelTip'));
  assert.deepEqual(errors,[]);
  await page.close();
  console.log(lang,'Windows update dialog passed');

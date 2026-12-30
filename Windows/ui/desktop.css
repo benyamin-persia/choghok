@@ -136,6 +136,7 @@ dialog label:has(>select)::after{
 #abort{font-size:13px;flex:none;background:var(--paper);padding:5px 10px}
 #langStatus{font-size:13px;line-height:1.8;margin-top:4px}
 #downloadBar{width:100%;height:10px;accent-color:var(--main)}
+.downloadTip{display:block;margin-top:6px;font-size:12px;line-height:1.6;color:var(--dim)}
 #importBtn{width:100%;margin-top:6px;background:var(--paper);font-size:13px;overflow-wrap:anywhere}
 @media(max-width:420px){
  #languages{padding:14px}

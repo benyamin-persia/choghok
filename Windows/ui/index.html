@@ -182,6 +182,7 @@ button{user-select:none;-webkit-user-select:none}
     <span id="updateSpeed"></span>
    </span>
   </div>
+  <small class="downloadTip" id="updateTip" hidden></small>
  </div>
  <div class="row"><button id="updateLater" autofocus></button><button id="updateAccept"></button></div>
 </dialog>
@@ -261,6 +262,7 @@ button{user-select:none;-webkit-user-select:none}
 <div class="downloadHead"><strong id="downloadName"></strong><button id="abort" hidden onclick="Models.cancel()"></button></div>
 <div id="langStatus" role="status"></div>
 <progress id="downloadBar" aria-labelledby="downloadName" max="100" hidden></progress>
+<small class="downloadTip" id="modelTip" hidden></small>
 <button id="importBtn" hidden></button>
 </div>
 <div id="packs"></div>

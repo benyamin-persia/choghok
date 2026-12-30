@@ -27,6 +27,7 @@ function openFloat(device){
  $('floatHelp').showModal();
 }
 function render(){
+ $('updateTip').textContent=$('modelTip').textContent=t('اگه دانلود کُنده، با VPN روشن و خاموش هم امتحان کن.','Slow download? Try with your VPN on and off.');
  $('floatHeading').textContent=t('متن زنده روی برنامه‌های دیگر','Live text over other apps');
  $('deviceLabel').textContent=t('صدای سیستم','System audio');
  $('deviceHint').textContent=t('ویدیو، پادکست و ویس','Videos & podcasts');
@@ -284,6 +285,7 @@ function transfer(state,value){
  $('downloadName').textContent=target?t(...labels[target])+' · '+packSize(target):'';
  $('langStatus').textContent=states[state]??states.network;
  $('downloadBar').hidden=!loading;
+ $('modelTip').hidden=state!=='transfer';
  if(state==='transfer')$('downloadBar').value=value;
  else $('downloadBar').removeAttribute('value');
  $('abort').hidden=!loading;

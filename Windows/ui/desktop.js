@@ -113,6 +113,7 @@ function updateNotice(){
  $('updateMessage').textContent=message;
  const prompt=$('updatePrompt');
  $('updateTransfer').hidden=!locked;
+ $('updateTip').hidden=updateState!=='downloading';
  if(!canReview()&&!locked){
   promptPending=false;
   if(prompt.open)prompt.close();
