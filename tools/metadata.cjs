@@ -99,3 +99,5 @@ for (const lang of Object.keys(locales)) {
   write(details(lang), layout.replace(/<html [^>]+>/,'<html lang="'+lang+'" dir="'+dir+'">')
     .replace(/<title>[\s\S]*?(?=<link rel="icon")/, head+'\n'));
 }
+require('./ios.cjs');
+require('./pwa.cjs');

@@ -1,0 +1,18 @@
+{
+  "id": "/webapp/",
+  "name": "Choghok",
+  "short_name": "Choghok",
+  "description": "Canlı konuşmaları ve ses dosyalarını cihazınızda metne dönüştürün. Çevrimdışı kullanmak için konuşma dilini bir kez indirin.",
+  "lang": "tr",
+  "dir": "ltr",
+  "start_url": "./tr.html",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#f8f6ed",
+  "background_color": "#f8f6ed",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

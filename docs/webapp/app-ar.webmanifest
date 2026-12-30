@@ -1,0 +1,18 @@
+{
+  "id": "/webapp/",
+  "name": "Choghok",
+  "short_name": "Choghok",
+  "description": "حوّل الكلام المباشر والملفات الصوتية إلى نص على جهازك. نزّل لغة التحدث مرة واحدة لاستخدامها دون اتصال بالإنترنت.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./ar.html",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#f8f6ed",
+  "background_color": "#f8f6ed",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

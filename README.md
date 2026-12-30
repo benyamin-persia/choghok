@@ -1,6 +1,6 @@
 <h1 align="center"><img src="https://choghok.fun/bird.svg" width="38" height="38" alt=""> Choghok</h1>
 <p align="center">Transcribe a lecture or follow a video with live captions.<br>Choghok turns speech into text offline in 73 languages, right on your device.</p>
-<p align="center"><strong><a href="https://choghok.fun/webapp/">Web App</a></strong> · <a href="https://choghok.fun/webapp/choghoki-en.html">Choghoki mode</a> · <a href="https://choghok.fun/">Website</a> · <a href="README.fa.md">فارسی</a></p>
+<p align="center"><strong><a href="https://choghok.fun/webapp/">Web App</a></strong> · <a href="https://choghok.fun/webapp/ios-en.html">Install on iPhone</a> · <a href="https://choghok.fun/webapp/choghoki-en.html">Choghoki mode</a> · <a href="https://choghok.fun/">Website</a> · <a href="README.fa.md">فارسی</a></p>
 
 <p align="center">
   <a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.7/Choghok-1.4.7.apk"><img width="150" height="35" alt="Download Android APK" src="https://choghok.fun/android.svg"></a>
@@ -43,7 +43,9 @@
 <details>
 <summary>Getting started</summary>
 
-Persian is included. Download other languages once.
+**iPhone and web app** — Open the [installation page](https://choghok.fun/webapp/ios-en.html) in Safari. Choose Share → Add to Home Screen → Add. Open Choghok from its icon, download your speech language and wait for “Ready offline”. Allow the microphone for live transcription and keep the app open while recording. Updates are checked automatically or from Help.
+
+**Android and Windows** — Persian is included. Download other languages once.
 
 When online, Choghok checks [choghok.fun](https://choghok.fun/updates.json) for updates at launch. On Android, choose **Download** or **Later**. Windows also checks every 30 minutes. Save your work and choose **Download** to start. Other actions pause during download. Once the file is verified, choose **Exit and install**.
 

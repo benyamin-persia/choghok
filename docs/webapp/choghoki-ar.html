@@ -2,10 +2,15 @@
 <html data-choghoki lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>وضع تشغوكي | إملاء صوتي بآلة كاتبة ثلاثية الأبعاد</title>
 <meta name="description" content="اختر لغة التحدث وشاهد الطائر يكتب كلماتك على الورق مباشرة.">
 <meta name="theme-color" content="#f8f6ed">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Choghok">
+<link rel="manifest" href="app-ar.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" href="../bird.svg">
 <link rel="canonical" href="https://choghok.fun/webapp/choghoki-ar.html">
 <link rel="alternate" hreflang="en" href="https://choghok.fun/webapp/choghoki-en.html">
@@ -41,9 +46,12 @@
 <script defer src="../locale.js?v=2"></script>
 <script defer src="messages.js?v=4"></script>
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
-<script defer src="app.js?v=15" onerror="document.documentElement.classList.remove('loading-studio')"></script>
+<script defer src="app.js?v=16" onerror="document.documentElement.classList.remove('loading-studio')"></script>
 <link rel="stylesheet" href="pickers.css?v=4">
 <script defer src="pickers.js?v=2"></script>
+<link rel="stylesheet" href="pwa.css?v=1">
+<script defer src="pwa-labels.js?v=1"></script>
+<script defer src="pwa.js?v=1"></script>
 </head>
 <body>
 <div id="studioLoader">

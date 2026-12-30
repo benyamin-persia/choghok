@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 const speech = $('speech'), output = $('text'), record = $('record');
 const packs = new Map();
+const engineSupported = !!(window.DecompressionStream && window.WebAssembly && window.Worker && window.crypto?.subtle);
 const params = new URLSearchParams(location.search);
 const uiPath = (code,studio=false) => studio ? 'choghoki-'+code+'.html' : code === 'en' ? './' : code+'.html';
 let locale = document.documentElement.lang;
@@ -28,6 +29,7 @@ function layoutSpeech(){
   const [,title,normal,download,ready]=studioLabels[locale];
   const button=$('download');
   const pack=selectedPack();
+  button.disabled = !engineSupported;
   $('label').textContent=studio?title+':':normal;
   readyMark.hidden=!studio || !prepared;
   readyMark.title=ready;
@@ -55,23 +57,25 @@ function statusMessage(message) {
 function showModelState(){
   const studio=!$('typewriter').hidden;
   layoutSpeech();
-  statusMessage(studio ? '' : prepared ? '✓ '+downloadLabels[locale][4] : t.size);
+  const offline = window.choghokPwa?.modelStatus(prepared);
+  statusMessage(offline || (studio ? '' : prepared ? '✓ '+downloadLabels[locale][4] : t.size));
   $('status').dataset.model=prepared?'ready':'missing';
 }
 function resetAction(){
   $('action').textContent=$('typewriter').hidden?startLabel:studioLabels[locale][0];
 }
 function updateRecord(){
-  record.disabled = busy || (!prepared && $('typewriter').hidden) || !selectedPack() || !navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode;
+  record.disabled = busy || !engineSupported || (!prepared && $('typewriter').hidden) || !selectedPack() || !navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode;
 }
 function setBusy(value) {
   busy = value;
   $('language').disabled = speech.disabled = output.readOnly = busy;
-  $('pick').disabled = busy || !prepared;
+  $('pick').disabled = busy || !prepared || !engineSupported;
   updateRecord();
   record.classList.remove('active');
   resetAction();
   $('copy').disabled = !output.value.trim();
+  window.choghokPwa?.refresh();
 }
 const downloadLabels = {
  en:['Download model','Downloading','remaining','Verifying model…','Model ready','Cancel','Checking model…'],
@@ -106,7 +110,7 @@ async function showSize() {
       const cached = await cache?.match(modelKey(pack));
       if (cached) {
         const bytes = await cached.arrayBuffer();
-        if (await valid(pack,bytes)) prepared = {hash:pack.hash,bytes};
+        if (await valid(pack,bytes)) prepared = {hash:pack.hash,bytes,saved:true};
         else await cache.delete(modelKey(pack));
       }
     } catch (e) { console.warn(e.message); }
@@ -166,9 +170,7 @@ async function fetchLanguage() {
     const bytes = await downloadModel(pack,transfer.signal);
     prepared = {hash:pack.hash,bytes};
     $('download').hidden = true;
-    const cache = await cacheStore();
-    try { await cache?.put(modelKey(pack),new Response(bytes)); }
-    catch (e) { console.warn(e.message); }
+    await storeModel(pack);
   } catch (e) { failure = !transfer.signal.aborted; }
   finally {
     transfer = null;
@@ -176,6 +178,16 @@ async function fetchLanguage() {
     await showSize();
     if (failure) statusMessage(t.model);
   }
+}
+async function storeModel(pack) {
+  const model = prepared;
+  const cache = await cacheStore();
+  if (!cache || model?.hash!==pack.hash) return;
+  try {
+    await cache.put(modelKey(pack),new Response(model.bytes));
+    model.saved = true;
+    try { localStorage.setItem('choghok-speech',speech.value); } catch {}
+  } catch (e) { console.warn(e.message); }
 }
 $('download').onclick=()=>{if(!busy || transfer)return fetchLanguage()};
 function localizeLanguages() {
@@ -205,7 +217,7 @@ $('language').onchange = async () => {
     document.documentElement.lang = locale = code;
     document.documentElement.dir = doc.documentElement.dir || 'ltr';
     document.title = doc.title;
-    const metadata = 'meta[name=description],meta[property],meta[name^=twitter],link[rel=canonical],script[type="application/ld+json"]';
+    const metadata = 'meta[name=description],meta[property],meta[name^=twitter],link[rel=canonical],link[rel=manifest],meta[name=apple-mobile-web-app-title],script[type="application/ld+json"]';
     document.head.querySelectorAll(metadata).forEach(el=>el.remove());
     document.head.append(...doc.head.querySelectorAll(metadata));
     t = messages[locale];
@@ -237,7 +249,7 @@ const words = list => (list || []).map(w=>(w.join?'':' ')+w.text).join('');
 async function recognize(blob) {
   const live = !blob;
   let context, source, node, stream, worker, samples, timer;
-  let error = live ? t.denied : t.invalid;
+  let error = live ? t.failed : t.invalid;
   const release = () => {
     stream?.getTracks().forEach(track=>track.stop());
     node?.disconnect();
@@ -292,6 +304,7 @@ async function recognize(blob) {
         error = t.denied;
         statusMessage(t.mic);
         stream = await navigator.mediaDevices.getUserMedia({audio:true});
+        error = t.failed;
         if (!context) { release(); return reject(Error('Inactive page')); }
         source = context.createMediaStreamSource(stream);
         node = new AudioWorkletNode(context,'microphone',{channelCount:1,channelCountMode:'explicit'});
@@ -320,7 +333,6 @@ async function recognize(blob) {
         };
         stream.getAudioTracks()[0].onended = () => stopLive?.();
         source.connect(node).connect(context.destination);
-        error = t.failed;
         record.disabled = false;
         record.classList.add('active');
         $('action').textContent = t.stop;
@@ -356,7 +368,11 @@ async function recognize(blob) {
       if (live) listen().catch(reject);
     });
     statusMessage((committed+draft).trim() ? t.done : t.silent);
-  } catch (e) { console.error(e); statusMessage(error); }
+  } catch (e) {
+    console.error(e);
+    statusMessage(error);
+    if (live && error===t.denied) window.choghokPwa?.micHelp();
+  }
   finally {
     clearTimeout(timer);
     window.removeEventListener('pagehide',cancel);
@@ -407,7 +423,11 @@ function bindButtons() {
   };
 }
 bindButtons();
-speech.onchange = () => { syncModeUrl(); writer?.reset(); showSize(); };
+speech.onchange = async () => {
+  syncModeUrl(); writer?.reset();
+  await showSize();
+  if (prepared?.saved) try { localStorage.setItem('choghok-speech',speech.value); } catch {}
+};
 const mode = $('birdMode');
 let writer, loadingWriter, linkTimer;
 const share = document.createElement('button');
@@ -558,10 +578,17 @@ async function initLanguages() {
     speech.add(new Option(lang.en,lang.code));
   }
   localizeLanguages();
-  const requested = params.get('speech');
+  let requested = params.get('speech');
+  if (!requested && (navigator.standalone || matchMedia('(display-mode: standalone)').matches)) {
+    try { requested = localStorage.getItem('choghok-speech'); } catch {}
+  }
   speech.value = packs.has(requested) ? requested : locale;
   syncModeUrl();
   writer?.reset();
   await showSize();
 }
-initLanguages().catch(()=>statusMessage(t.reload)).finally(()=>{languagesReady=true;refreshLoader()});
+initLanguages().catch(()=>statusMessage(t.reload)).finally(()=>{
+  languagesReady=true;
+  refreshLoader();
+  window.choghokPwa?.refresh();
+});

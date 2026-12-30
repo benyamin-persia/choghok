@@ -1,0 +1,18 @@
+{
+  "id": "/webapp/",
+  "name": "چُغُک",
+  "short_name": "چُغُک",
+  "description": "گفتار زنده و فایل‌های صوتی را روی دستگاهت به متن تبدیل کن. برای استفادهٔ آفلاین، زبان گفتار را یک‌بار دانلود کن.",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./fa.html",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#f8f6ed",
+  "background_color": "#f8f6ed",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

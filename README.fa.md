@@ -1,6 +1,6 @@
 <h1 align="center"><img src="https://choghok.fun/bird.svg" width="38" height="38" alt=""> چُغُک</h1>
 <p align="center" dir="rtl">صدای کلاس را به متن تبدیل کن یا برای ویدیو زیرنویس زنده بگیر.<br>چُغُک ۷۳ زبان را می‌شناسد و آفلاین روی دستگاهت کار می‌کند.</p>
-<p align="center" dir="rtl"><strong><a href="https://choghok.fun/webapp/fa.html">وب‌اپ</a></strong> · <a href="https://choghok.fun/webapp/choghoki-fa.html">حالت چُغُکی</a> · <a href="https://choghok.fun/fa.html">وب‌سایت</a> · <a href="README.md">English</a></p>
+<p align="center" dir="rtl"><strong><a href="https://choghok.fun/webapp/fa.html">وب‌اپ</a></strong> · <a href="https://choghok.fun/webapp/ios-fa.html">نصب روی آیفون</a> · <a href="https://choghok.fun/webapp/choghoki-fa.html">حالت چُغُکی</a> · <a href="https://choghok.fun/fa.html">وب‌سایت</a> · <a href="README.md">English</a></p>
 
 <p align="center">
   <a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.7/Choghok-1.4.7.apk"><img width="150" height="35" alt="دانلود اندروید" src="https://choghok.fun/android.svg"></a>
@@ -43,7 +43,9 @@
 <details dir="rtl">
 <summary>شروع کار</summary>
 
-فارسی همراه برنامه است. زبان‌های دیگر را یک‌بار دانلود کن.
+**آیفون و وب‌اپ** — [صفحهٔ نصب](https://choghok.fun/webapp/ios-fa.html) را در Safari باز کن. از منوی Share گزینهٔ Add to Home Screen را بزن و Add را تأیید کن. چغک را از آیکونش باز کن، زبان گفتارت را دانلود کن و منتظر «آمادهٔ استفادهٔ آفلاین» بمان. برای ضبط اجازهٔ میکروفون بده و برنامه را باز نگه دار. بررسی به‌روزرسانی خودکار است و از بخش راهنما هم می‌توانی آن را اجرا کنی.
+
+**اندروید و ویندوز** — فارسی همراه برنامه است. زبان‌های دیگر را یک‌بار دانلود کن.
 
 وقتی آنلاین باشی، چغک موقع باز شدن [نسخه جدید](https://choghok.fun/updates.json) رو بررسی می‌کنه. در اندروید برای دریافتش «دانلود» رو بزن یا «بعداً» رو انتخاب کن. ویندوز هر ۳۰ دقیقه هم بررسی می‌کنه. قبل از انتخاب «دانلود» متن رو ذخیره کن. تا پایان دانلود نمی‌تونی کار دیگه‌ای در چغک انجام بدی. بعد از بررسی فایل، «خروج و نصب» رو بزن.
 

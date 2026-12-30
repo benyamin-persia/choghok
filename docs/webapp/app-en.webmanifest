@@ -1,0 +1,18 @@
+{
+  "id": "/webapp/",
+  "name": "Choghok",
+  "short_name": "Choghok",
+  "description": "Transcribe live speech and audio files on your device. Download a language once to use it offline.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#f8f6ed",
+  "background_color": "#f8f6ed",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

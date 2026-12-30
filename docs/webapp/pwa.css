@@ -1,0 +1,46 @@
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body:has(#typewriter:not([hidden])) .modes{top:calc(14px + env(safe-area-inset-top))}
+#appHelp{
+ position:relative;width:auto;min-height:42px;padding:8px 13px;gap:6px;margin-inline-start:auto;
+ margin-inline-end:9px;color:var(--green);font-size:14px;border:1px solid #b9cbc3;border-radius:22px;background:#fffdf7
+}
+#appHelp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+#appHelp.notice:after{content:'';position:absolute;inset-inline-end:1px;top:0;width:9px;height:9px;border-radius:50%;background:#df6927;border:2px solid white}
+body:has(#typewriter:not([hidden])) #appHelp{border-color:#a3d8d326;background:transparent;color:#b1c9c6;min-height:34px;padding:5px 8px;border-radius:9px;margin:0}
+body:has(#typewriter:not([hidden])) #appHelp span{display:none}
+@media(max-width:740px){
+ #appHelp{padding:0;width:42px;flex:none;margin-inline-end:6px}
+ #appHelp span{display:none}
+ #home small{display:none}
+ #language-trigger{max-width:39vw}
+}
+@media(max-width:600px){
+ body:has(#typewriter:not([hidden])) #appHelp{width:44px;min-height:44px;border:0}
+}
+html:has(#appGuide[open]){overflow:hidden}
+#appGuide{
+ color:#17373b;background:#fffef9;border:1px solid #d5e0d9;border-radius:22px;
+ width:min(92vw,460px);max-width:100%;max-height:calc(92svh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ padding:0 clamp(16px,5vw,25px) 24px;overscroll-behavior:contain;
+ box-shadow:0 20px 70px #071f2836;line-height:1.65
+}
+#appGuide::backdrop{background:#091e25a6;backdrop-filter:blur(4px)}
+.guideHead{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:#fffef9;padding:12px 0;border-bottom:1px solid #dbe3dd;gap:10px}
+#appGuide h2{margin:0;font-size:20px;line-height:1.4}
+#appGuide h3{margin:17px 0 3px;font-size:16px}
+#appGuide p{color:#425d5c;font-size:14px;text-wrap:pretty}
+[dir=rtl] #appGuide p{font-size:15px}
+#appGuide p+p{margin-top:7px}
+#appGuide :is(#offlineInfo,#updateInfo){color:#08665c;font-weight:650}
+#appGuide button,#iosInstall{
+ display:flex;align-items:center;justify-content:center;text-align:center;border:0;min-height:44px;
+ font-size:14px;margin-top:12px;font-weight:750;background:#143b3c;color:white;border-radius:13px;padding:9px 16px
+}
+#appGuide button:hover:enabled{background:#085a4f}
+#appGuide .guideHead button{width:44px;flex:none;font:24px/1 Arial;padding:0;margin:0;background:#edf5ee;color:#285d54}
+#iosInstall{background:#cff3e5;color:#08594e}
+#iosInstall:hover,#appGuide .guideHead button:hover{background:#b3edda}
+#updatedNotice{
+ position:fixed;z-index:25;inset-inline:0;top:max(12px,env(safe-area-inset-top));width:fit-content;
+ margin:auto;padding:10px 20px;pointer-events:none;border-radius:20px;background:#133e3b;color:white;font-size:14px
+}
