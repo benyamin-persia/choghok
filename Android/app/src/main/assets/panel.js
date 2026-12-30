@@ -83,7 +83,7 @@ function next(){
  worker.postMessage({pcm},[pcm]);
 }
 async function run(){
- const [wasm,vad,model,source]=await recognitionAssets(params.get('model'));
+ const [wasm,vad,model,source,parallel]=await recognitionAssets(params.get('model'));
  worker=makeWorker(source);
  worker.onerror=()=>Panel.error();
  worker.onmessage=({data:m})=>{
@@ -111,7 +111,7 @@ async function run(){
    stopBtn.textContent=t('بستن','Close');stopBtn.disabled=false;
   }
  };
- worker.postMessage({wasm,vad,model,lang:params.get('code'),live:true},[wasm,vad,model]);
+ worker.postMessage({...parallel,wasm,vad,model,lang:params.get('code'),live:true},[wasm,vad,model]);
 }
 requestAnimationFrame(()=>Panel.ready());
 run().catch(()=>Panel.error());

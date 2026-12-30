@@ -15,7 +15,7 @@ function next(){
  worker.postMessage({pcm},[pcm]);
 }
 async function prepare(){
- const [wasm,vad,model,source]=await recognitionAssets(params.get('model'));
+ const [wasm,vad,model,source,parallel]=await recognitionAssets(params.get('model'));
  worker=makeWorker(source);
  worker.onerror=()=>Panel.error();
  worker.onmessage=({data:m})=>{
@@ -39,7 +39,7 @@ async function prepare(){
    else if(state)next();
   }
  };
- worker.postMessage({wasm,vad,model,lang,live:true},[wasm,vad,model]);
+ worker.postMessage({...parallel,wasm,vad,model,lang,live:true},[wasm,vad,model]);
 }
 prepare().catch(()=>Panel.error());
 </script>

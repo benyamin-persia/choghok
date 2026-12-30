@@ -12,9 +12,18 @@ class Transcript {
  }
 }
 function words(a){return (a||[]).map(w=>(w.join?'':' ')+w.text).join('')}
+async function parallelAssets(asset){
+ if(!self.crossOriginIsolated || typeof SharedArrayBuffer!=="function")return {};
+ try{
+  const threads=Number(await (await fetch('threads',{cache:'no-store'})).text());
+  if(!Number.isInteger(threads)||threads<2||threads>4)return {};
+  const [mt,helper]=await Promise.all([asset('tinyasr-mt.wasm'),asset('helper.js')]);
+  return {threads,mt,helper:new TextDecoder().decode(helper)};
+ }catch{return {}}
+}
 async function recognitionAssets(model){
  const asset=async name=>{const r=await fetch(name);if(!r.ok)throw Error(name);return r.arrayBuffer()};
- return Promise.all(['tinyasr.wasm','silero_vad.onnx.pack',model+'.tzf.pack','engine.js'].map(asset));
+ return Promise.all([...['tinyasr.wasm','silero_vad.onnx.pack',model+'.tzf.pack','engine.js'].map(asset),parallelAssets(asset)]);
 }
 function makeWorker(source){
  const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));

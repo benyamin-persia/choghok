@@ -1,10 +1,63 @@
+// Adapted from dkaraush/tinyasr web/index.html (GPL-3.0-or-later).
+const SPIN = 2000;  // checks before sleeping (the next step usually comes within microseconds)
+function parallel_for(n, task, ctx) {
+  ctl[1] = n; ctl[4] = task; ctl[5] = ctx; Atomics.store(ctl, 2, 0); Atomics.store(ctl, 3, 0);
+  Atomics.add(ctl, 0, 1); Atomics.notify(ctl, 0);
+  for (;;) { const i = Atomics.add(ctl, 2, 1); if (i >= n) break; runTask(task, ctx, i); }
+  // every helper reports once per step (all of them started before the first): ctx is not used after this returns
+  for (let k = 0, done; (done = Atomics.load(ctl, 3)) < H; k++) {
+    if (k > SPIN + 5000) throw Error("Recognition helper stopped responding");
+    if (k > SPIN) Atomics.wait(ctl, 3, done, 1);
+  }
+}
+async function instantiate(m, name) {
+  const now = () => performance.now() / 1000;
+  if (m.mt && m.threads > 1 && self.crossOriginIsolated && typeof SharedArrayBuffer === "function") {
+    const helpers = [];
+    let src, timeout;
+    try {
+      MEM = new WebAssembly.Memory({ initial: 1024, maximum: 16384, shared: true });
+      ctl = new Int32Array(new SharedArrayBuffer(64));  // step, n, next task, helpers done, task, ctx
+      const mod = new WebAssembly.Module(m.mt);
+      const ex = new WebAssembly.Instance(mod, { env: { memory: MEM, now, parallel_for } }).exports;
+      runTask = ex[name + "_web_task"];
+      if (!runTask) throw new Error("not a threaded build");
+      const STACK = 1 << 20, alloc = ex[name + "_alloc"];
+      src = URL.createObjectURL(new Blob([m.helper], { type: "text/javascript" }));
+      await new Promise((resolve, reject) => {
+        let up = 0;
+        timeout = setTimeout(() => reject(new Error("helper startup timed out")), 3000);
+        for (let k = 1; k < m.threads; k++) {
+          const w = new Worker(src);
+          helpers.push(w);
+          w.onerror = w.onmessageerror = e => { e.preventDefault(); reject(e); };
+          w.onmessage = () => { if (++up === m.threads - 1) resolve(); };
+          w.postMessage({ mod, name, memory: MEM, ctl, top: alloc(STACK) + STACK, tls: alloc(ex.__tls_size.value), spin: SPIN });
+        }
+      });
+      H = helpers.length;
+      for (const w of helpers) w.onerror = w.onmessageerror = w.onmessage = null;
+      return ex;
+    } catch (err) {
+      helpers.forEach(w => w.terminate());
+      runTask = null;
+      console.warn(name + ": using one thread", err);
+    } finally {
+      clearTimeout(timeout);
+      if (src) URL.revokeObjectURL(src);
+    }
+  }
+  const ex = new WebAssembly.Instance(new WebAssembly.Module(m.wasm), { env: { now } }).exports;
+  MEM = ex.memory;
+  return ex;
+}
 // TinyASR upstream web worker, GPL-3.0-or-later, adapted for incremental Android PCM.
 let MEM, H = 0, ctl, runTask;
 const mem = () => new Uint8Array(MEM.buffer);
 function str(p) { if (!p) return null; const m = mem(); let e = p; while (m[e]) e++; return new TextDecoder().decode(m.slice(p, e)); }
 let x = null;
 const models = {};  // file -> tinyasr_models pointer
-const BEAM = 1;  // beam width of the full-context pass (0: the library's default, 4; 1: greedy): greedy, beam 4 is ~20% slower in wasm
+const BEAM = 4;  // Full-context beam width for file and live recognition.
 let S = 0, M = 0;
 function put(b) { const p = x.tinyasr_alloc(b.length); mem().set(b, p); return [p, b.length]; }
 function cstr(s) { return put(new TextEncoder().encode(s + "\0")); }
@@ -54,12 +107,11 @@ function drain(){
   while((p=x.tinyasr_file_next(fileHandle)))
     postMessage({ev:[{type:'commit',words:JSON.parse(str(p))}]});
 }
-onmessage=({data:m})=>{
+onmessage=async({data:m})=>{
  try{
   const start=performance.now();
   if(m.lang){
-    x=new WebAssembly.Instance(new WebAssembly.Module(m.wasm),{env:{now:()=>performance.now()/1000}}).exports;
-    MEM=x.memory;
+    x=await instantiate(m,"tinyasr");
     vad=new Uint8Array(m.vad);
     load(m.lang,m.model);
     M=models[m.lang];
@@ -68,7 +120,7 @@ onmessage=({data:m})=>{
   }else if(m.end){
     if(S)stop();
     else { x.tinyasr_file_finish(fileHandle);drain();x.tinyasr_file_free(fileHandle); }
-    postMessage({done:true,compute:computeMs+performance.now()-start});return;
+    postMessage({done:true,threads:H+1,beam:BEAM,steps:H?ctl[0]:0,compute:computeMs+performance.now()-start});return;
   }else{
     const a=Float32Array.from(new Int16Array(m.pcm),v=>v/32768);
     if(S){

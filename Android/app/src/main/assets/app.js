@@ -89,7 +89,7 @@ async function begin(mic,kind){
  const state=new Transcript();
  let partialUpdates=0;
  try{
- const [wasm,vad,buf,source]=await recognitionAssets(model);
+ const [wasm,vad,buf,source,parallel]=await recognitionAssets(model);
  if(seq!==id)return;
  worker=makeWorker(source);
  const error=e=>{if(seq===id){if(test)App.report(String(e));fail(t('اجرای مدل ناموفق بود.','Could not start the model.'))}};
@@ -111,10 +111,10 @@ async function begin(mic,kind){
     last={audio:total,elapsed:(performance.now()-start)/1000,compute:m.compute/1000};
     out.value=text.trim()||out.value;metrics();release();
     statusText(out.value?t('متن آماده است','Transcript ready'):t('گفتاری تشخیص داده نشد','No speech detected'));
-    if(test)App.report(JSON.stringify({...last,code,partialUpdates,text:out.value}));
+    if(test)App.report(JSON.stringify({...last,threads:m.threads,beam:m.beam,steps:m.steps,code,partialUpdates,text:out.value}));
   }
  };
- worker.postMessage({wasm,vad,model:buf,lang:code,live:mic},[wasm,vad,buf]);
+ worker.postMessage({...parallel,wasm,vad,model:buf,lang:code,live:mic},[wasm,vad,buf]);
  }catch(e){if(seq===id)fail(String(e))}
 }
 

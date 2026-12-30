@@ -98,13 +98,14 @@ async function begin(mic,kind){
  const state=new Transcript();
  let partialUpdates=0;
  try{
- const [wasm,vad,buf,source]=await recognitionAssets(model);
+ const [wasm,vad,buf,source,parallel]=await recognitionAssets(model);
  if(seq!==id)return;
  worker=makeWorker(source);
  const error=e=>{if(seq===id){if(desktop.testing)send('report',String(e));fail(t('اجرای مدل ناموفق بود.','Could not start the model.'))}};
  worker.onerror=e=>error(e.message);
  worker.onmessage=({data:m})=>{
   if(seq!==id)return;
+  if(m.done && desktop.testing)send('report',JSON.stringify({threads:m.threads,beam:m.beam,steps:m.steps,compute:m.compute}));
   if(m.error)return error(m.error);
   if(m.ev?.length){
    out.value=state.update(m.ev);
@@ -123,7 +124,7 @@ async function begin(mic,kind){
     if(!mic)finishFile();if(test)App.report(JSON.stringify({...last,code,partialUpdates,text:out.value}));
   }
  };
- worker.postMessage({wasm,vad,model:buf,lang:code,live:mic},[wasm,vad,buf]);
+ worker.postMessage({...parallel,wasm,vad,model:buf,lang:code,live:mic},[wasm,vad,buf]);
  }catch(e){if(seq===id)fail(String(e))}
 }
 

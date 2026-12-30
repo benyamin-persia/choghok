@@ -83,10 +83,11 @@ function next(){
  worker.postMessage({pcm},[pcm]);
 }
 async function run(){
- const [wasm,vad,model,source]=await recognitionAssets(params.get('model'));
+ const [wasm,vad,model,source,parallel]=await recognitionAssets(params.get('model'));
  worker=makeWorker(source);
  worker.onerror=()=>Panel.error();
  worker.onmessage=({data:m})=>{
+  if(m.done && desktop.testing)send('report',JSON.stringify({threads:m.threads,beam:m.beam,steps:m.steps,compute:m.compute}));
   if(m.error){if(desktop.testing)send('report',m.error);return Panel.error();}
   if(m.ev?.length){
    transcript=state.update(m.ev);
@@ -111,7 +112,7 @@ async function run(){
    stopBtn.textContent=t('بستن','Close');stopBtn.disabled=false;if(desktop.testing)send('panelResult',transcript);else send('final',transcript);
   }
  };
- worker.postMessage({wasm,vad,model,lang:params.get('code'),live:true},[wasm,vad,model]);
+ worker.postMessage({...parallel,wasm,vad,model,lang:params.get('code'),live:true},[wasm,vad,model]);
 }
 for(const id of ['quickClose','close','size','expand','quickStop'])$(id).title=$(id).ariaLabel||'';
 $('dragBar').title=t('برای جابه‌جایی بکش','Drag to move');

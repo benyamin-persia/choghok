@@ -41,9 +41,10 @@ jobs:
           if ($LASTEXITCODE) { throw "Preference test failed" }
       - name: Check portable payload and floating window geometry
         run: |
+          ./tests/RecognitionResources.ps1 deps/package
           Expand-Archive release/Choghok-Portable-x64.zip deps/check
           Set-Location deps/check
-          foreach ($file in 'Choghok.exe','Choghok.Update.exe','portable.flag','WebView2Loader.dll','NAudio.dll','ui/index.html','ui/tinyasr.wasm','ui/fa.tzf.pack','ui/podcast.webp') {
+          foreach ($file in 'Choghok.exe','Choghok.Update.exe','portable.flag','WebView2Loader.dll','NAudio.dll','ui/index.html','ui/tinyasr.wasm','ui/tinyasr-mt.wasm','ui/helper.js','ui/fa.tzf.pack','ui/podcast.webp') {
             if (!(Test-Path $file -PathType Leaf)) { throw "Missing $file" }
           }
           & "$env:windir/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /platform:x64 /out:Corners.exe ..\..\tests\Corners.cs

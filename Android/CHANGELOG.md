@@ -2,7 +2,14 @@
 
 [فارسی](CHANGELOG.fa.md)
 
-<details open><summary>Version 1.4.6</summary>
+<details open><summary>Version 1.4.7</summary>
+
+- Speech recognition now uses a beam width of 4 for files and live captions.
+- Supported WebViews use up to four threads according to available memory, processor count, battery saver and thermal status. Older WebViews keep using one thread.
+
+</details>
+
+<details><summary>Version 1.4.6</summary>
 
 - Add the quick recording widget from **Settings & help** or your home screen’s widget picker.
 - Tap the bird to open Choghok and start listening. The first time, allow microphone access if prompted.

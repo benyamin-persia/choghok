@@ -67,7 +67,7 @@ class MainActivity : Activity() {
             IntentFilter(FloatingService.READY).apply { addAction(FloatingService.CHANGED) },androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
         if(android.os.Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
         root = FrameLayout(this)
-        web = WebView(this)
+        web = WebView(this).apply { enableLocalThreads() }
         root.addView(web)
         root.setOnApplyWindowInsetsListener { v,w ->
             v.setPadding(w.systemWindowInsetLeft,w.systemWindowInsetTop,w.systemWindowInsetRight,w.systemWindowInsetBottom)

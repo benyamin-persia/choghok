@@ -160,7 +160,7 @@ class FloatingService : Service() {
         position()
     }
     private fun showWindow(intent:Intent){
-        val view=WebView(this)
+        val view=WebView(this).apply { enableLocalThreads() }
         web=view
         view.setBackgroundColor(Color.TRANSPARENT)
         view.outlineProvider=object:ViewOutlineProvider(){

@@ -145,8 +145,7 @@ partial class Choghok:Form {
         web.Settings.AreDevToolsEnabled=false;web.Settings.AreDefaultContextMenusEnabled=false;
         web.Settings.AreBrowserAcceleratorKeysEnabled=false;
         web.Settings.IsNonClientRegionSupportEnabled=true;
-        web.SetVirtualHostNameToFolderMapping("choghok.local",ui,CoreWebView2HostResourceAccessKind.DenyCors);
-        web.SetVirtualHostNameToFolderMapping("models.local",models,CoreWebView2HostResourceAccessKind.Allow);
+        ServeRecognitionAssets(env);
         bool navigated=false;web.NavigationStarting+=(o,e)=>{if(navigated||!e.Uri.StartsWith("https://choghok.local/"))e.Cancel=true;else navigated=true;};
         web.NewWindowRequested+=(o,e)=>e.Handled=true;
         web.WebMessageReceived+=(o,e)=>{if(!IsDisposed)BeginInvoke(new Action(()=>Message(e)));};
