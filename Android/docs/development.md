@@ -44,4 +44,4 @@ Tap Save below the transcript, choose PDF or Word and pick a destination. Share 
 
 </details>
 
-After publishing a stable Android APK, run `./Windows/packaging/Sign-Update.ps1 -AndroidVersion 1.4.4` from the repository root with the new version number. Commit `docs/updates.json` with the updated links. The script preserves the Windows entry and requires no Windows signing key for Android-only releases.
+After publishing a stable Android APK, run `./Windows/packaging/Sign-Update.ps1 -AndroidVersion 1.4.5` from the repository root with the new version number. Commit `docs/updates.json` with the updated links. The script preserves the Windows entry and requires no Windows signing key for Android-only releases.

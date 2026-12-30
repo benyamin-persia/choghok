@@ -3,7 +3,7 @@
 <p align="center"><strong><a href="https://choghok.fun/webapp/">Web App</a></strong> · <a href="https://choghok.fun/">Website</a> · <a href="README.fa.md">فارسی</a></p>
 
 <p align="center">
-  <a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.4/Choghok-1.4.4.apk"><img width="150" height="35" alt="Download Android APK" src="https://choghok.fun/android.svg"></a>
+  <a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.5/Choghok-1.4.5.apk"><img width="150" height="35" alt="Download Android APK" src="https://choghok.fun/android.svg"></a>
   &nbsp;
   <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.5/Choghok-Setup-x64.exe"><img width="150" height="35" alt="Download Windows installer" src="https://choghok.fun/windows.svg"></a>
 </p>
