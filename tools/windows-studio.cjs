@@ -25,20 +25,28 @@ const server=http.createServer(async (req,res)=>{
  fs.createReadStream(file).pipe(res);
 });
 
-async function checkLayout(page,width,height){
+async function checkLayout(page,width,height,studio=true){
  await page.setViewportSize({width,height});
- const problems=await page.evaluate(async ()=>{
+ const problems=await page.evaluate(async studio=>{
   await document.fonts.ready;
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const issues=[];
   if(document.documentElement.scrollWidth>innerWidth+1 || document.documentElement.scrollHeight>innerHeight+1)issues.push('overflow');
-  for(const id of ['birdMode','stage','studioMic','typingSound','studioCopy','studioClear']){
+  const controls=studio?['birdMode','stage','studioMic','typingSound','studioCopy','studioClear']:['birdMode'];
+  for(const id of controls){
    const el=document.getElementById(id),r=el.getBoundingClientRect();
    if(!r.width || !r.height || r.left<-.5 || r.right>innerWidth+.5 || r.top<-.5 || r.bottom>innerHeight+.5)issues.push(id+' outside viewport');
    if(!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))issues.push(id+' obstructed');
   }
+  const beside=(first,next)=>{
+   const a=document.querySelector(first).getBoundingClientRect(),b=document.querySelector(next).getBoundingClientRect();
+   const gap=document.dir==='rtl'?a.left-b.right:b.left-a.right;
+   if(!a.width || gap<0 || gap>28 || Math.abs(a.y+a.height/2-b.y-b.height/2)>4)issues.push(next+' not beside '+first);
+  };
+  if(innerWidth>=1010)beside('header h1','#birdMode');
+  if(studio)beside('#birdMode','#typingSound');
   return issues;
- });
+ },studio);
  assert.deepEqual(problems,[],width+'×'+height+' '+problems.join(', '));
 }
 
@@ -76,6 +84,8 @@ async function check(browser,flat){
  assert.equal(await toggle.getAttribute('role'),'switch');
  assert.equal(await toggle.getAttribute('aria-checked'),'false');
  assert(!await loader.isVisible());
+ await checkLayout(page,1010,710,false);
+ const faPosition=await toggle.boundingBox();
  await page.evaluate(value=>{out.value=value;counts()},sample);
  await toggle.click();
  // Hold the module response so even a very fast machine has to show the loader.
@@ -96,6 +106,7 @@ async function check(browser,flat){
  assert.equal(await toggle.getAttribute('aria-checked'),'true');
  if(flat)assert.equal(await stage.textContent(),sample);
  await checkLayout(page,1010,710);
+ assert.deepEqual(await toggle.boundingBox(),faPosition,'Switch moved when entering Choghoki mode in Persian');
  await checkLayout(page,420,520);
  assert.equal(await page.getAttribute('#typingSound','aria-pressed'),'false');
  await page.click('#typingSound');
@@ -117,6 +128,8 @@ async function check(browser,flat){
  await page.click('#choose');
  await page.locator('#packs button').filter({hasText:/^English/}).click();
  assert.equal(await page.inputValue('#lang'),'en');
+ await checkLayout(page,1010,710,false);
+ const enPosition=await toggle.boundingBox();
  await toggle.click();
  await stage.waitFor({state:'visible'});
  await loader.waitFor({state:'hidden'});
@@ -128,6 +141,7 @@ async function check(browser,flat){
  await page.click('#typingSound');
  await checkLayout(page,420,520);
  await checkLayout(page,1010,710);
+ assert.deepEqual(await toggle.boundingBox(),enPosition,'Switch moved when entering Choghoki mode in English');
  await page.click('#studioClear');
  assert.equal(await page.inputValue('#out'),'');
  assert(await page.isDisabled('#studioCopy'));

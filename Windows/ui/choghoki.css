@@ -2,9 +2,12 @@
 @font-face{font-family:Caveat;src:url(studio/webapp/caveat.woff2);font-weight:650;font-display:swap}
 @font-face{font-family:Vazir;src:url(vazir.ttf);font-weight:100 900;font-display:swap}
 .modes{display:flex;align-items:center;gap:7px;flex:none;margin-inline-end:auto}
+@media(min-width:671px){
+ .modes:before{content:'';width:1px;height:21px;margin-inline:2px 5px;background:currentColor;opacity:.18}
+}
 #birdMode,#typingSound{
- display:flex;align-items:center;justify-content:center;gap:9px;height:40px;flex:none;
- border-radius:20px;padding:0 13px;background:var(--tint);border:1px solid color-mix(in srgb,var(--accent) 22%,transparent);
+ display:flex;align-items:center;justify-content:center;gap:8px;height:36px;flex:none;
+ border-radius:18px;padding:0 12px;background:var(--tint);border:1px solid color-mix(in srgb,var(--accent) 22%,transparent);
  color:var(--accent);font-size:13px;font-weight:650;white-space:nowrap
 }
 #birdMode i{display:block;width:28px;height:16px;border-radius:12px;background:#73889a;padding:3px}
@@ -12,20 +15,18 @@
 #birdMode[aria-checked=true] i{background:#1da887}
 #birdMode[aria-checked=true] i:before{transform:translateX(12px)}
 [dir=rtl] #birdMode[aria-checked=true] i:before{transform:translateX(-12px)}
-#typingSound{width:38px;height:38px;padding:0}
+#typingSound{width:36px;padding:0}
 #typingSound svg{width:18px;height:18px}
 #typingSound[aria-pressed=true] .off,#typingSound[aria-pressed=false] .on{display:none}
 @media screen{
- html.choghoki{background:#070f14}
+ html.choghoki{background:radial-gradient(ellipse at 50% 43%,#203d3c,transparent 60%),#070f14}
  .choghoki body{
-  display:flex;flex-direction:column;gap:8px;max-width:none;min-height:0;height:100dvh;
-  padding:14px clamp(12px,2.5vw,34px) 16px;
-  background:radial-gradient(ellipse at 50% 43%,#203d3c,transparent 60%),#070f14
+  display:flex;flex-direction:column;gap:8px;min-height:0;height:100dvh;
+  padding-bottom:16px;background:transparent
  }
  .choghoki body>section,.choghoki #appVersion{display:none}
  .choghoki header,.choghoki #updateNotice{flex:none}
- .choghoki header h1{color:#cce5dd;font-size:20px}
- .choghoki header img{width:33px;height:33px}
+ .choghoki header h1,.choghoki .modes{color:#cce5dd}
  .choghoki #langLabel{color:#abc6c7}
  .choghoki header :is(#choose,#settings,#learn,#typingSound){
   background:#dbfff508;border:1px solid #a3d8d32e;color:#bfdbd9;box-shadow:none
@@ -82,18 +83,16 @@
 }
 @media(max-width:530px){
  header{gap:4px}
- header img,.choghoki header img{width:28px;height:28px}
+ header img{width:28px;height:28px}
  header #choose,#birdMode,#learn,header #settings{height:35px;min-height:35px}
  #learn,header #settings{width:32px}
  header #choose{min-width:0;padding-inline:8px 22px}
  header .language-picker:after{inset-inline-end:9px}
 }
 @media(max-width:455px){
- .choghoki header img{display:none}
  header .language-picker{flex:1;width:auto}
 }
 @media(max-width:375px){
  header img,#learn{display:none}
- .choghoki body{padding-inline:8px}
  #birdMode{font-size:11px;padding-inline:7px}
 }
