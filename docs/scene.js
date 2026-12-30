@@ -583,23 +583,28 @@ export function studio(container,clip,reduced){
   live.emissiveIntensity=play?.93+lev:.14;
   dots.forEach((d,i)=>d.scale.y=(.57+lev*1.15)*(.38+.51*Math.cos(t*4.1-i*.76)**2+.55*Math.sin(i*.43)**2));
   sparks.forEach((s,i)=>{s.rotation.y=Math.sin(t*1.4+i*2)*.61;s.rotation.z=.22*Math.cos(t*1.15+i);s.position.y=s.userData.base+.052*Math.sin(t*1.6+i)});
-  drawPaper(text,!reduced.matches&&(t-step<.36||t%1.18<.65),clip.dictation?[]:preview?previewWords:spokenWords);
+  // Keep the old texture on the moving sheet until it clears the roller.
+  const clearElapsed=night && state.clearAt ? state.time-state.clearAt : Infinity;
+  const ejecting=clearElapsed<.38;
+  if(!ejecting)drawPaper(text,!reduced.matches&&(t-step<.36||t%1.18<.65),clip.dictation?[]:preview?previewWords:spokenWords);
   if(night){
     // Feed the sheet over the platen and down onto the desk. Use arc length
     // along the bend so letters stay upright as the page unrolls.
     const length=1.6+.38*feed;
     sheet.userData.length=reduced.matches?length:smooth(sheet.userData.length||1.98,length,12,dt);
-    const reach=sheet.userData.length;
+    const insert=Math.min(1,Math.max(0,(clearElapsed-.38)/.42));
+    const reach=sheet.userData.length*(ejecting?1:1-(1-insert)**3);
+    const travel=ejecting?4.8*(clearElapsed/.38)**2:0;
     const scroll=lines>3?1-(reduced.matches?0:Math.exp(-14*(t-lineAt))):0;
     tex.repeat.y=reach/3.034*720/760;
     tex.offset.y=1-tex.repeat.y-scroll*115/760;
     const bend=1.47, angle=1.38;
     for(let i=0;i<pp.count;i++){
-      const s=(1-pg.attributes.uv.getY(i))*reach;
+      const s=(1-pg.attributes.uv.getY(i))*reach+travel;
       const a=Math.max(0,angle-s/bend);
       const drop=bend*(Math.cos(a)-Math.cos(angle));
       const forward=bend*(Math.sin(angle)-Math.sin(a))+Math.max(0,s-angle*bend);
-      const curl=Math.max(0,1-(reach-s)/.43);
+      const curl=Math.max(0,1-(reach+travel-s)/.43)*Math.min(1,reach/.43);
       pp.setXYZ(i,pp.getX(i),-drop+.08*curl*curl,.04+forward);
     }
     pp.needsUpdate=true;pg.computeVertexNormals();

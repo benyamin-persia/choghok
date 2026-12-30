@@ -107,7 +107,7 @@ textarea:placeholder-shown:not(:focus){text-align:center;padding-top:146px;paddi
  .row{padding-bottom:10px}
  #hint{padding-top:11px}
  .editor{flex:none;height:200px;min-height:200px}
- main:has(#record.active) :is(#instructions,#pick,#label,#speech,#speech-trigger,.signal){display:none}
+ main:has(#typewriter[hidden]):has(#record.active) :is(#instructions,#pick,#label,#speech,#speech-trigger,.signal){display:none}
  main:has(#record.active) #record{margin:0}
  main:has(#record.active) .editor{height:max(200px,34vh)}
 }
@@ -139,6 +139,7 @@ html:has(#typewriter:not([hidden])){
  background:radial-gradient(ellipse at 50% 42%,#23413f,transparent 58%) fixed,#060d13;
  color:#f8f6df;--muted:#aec6c5;--green:#82efca;--line:#ffffff26;--field:#13282c;
 }
+#clearPaper{display:none}
 body:has(#typewriter:not([hidden])){
  width:min(95%,1200px);
  &::before{display:none}
@@ -172,10 +173,7 @@ body:has(#typewriter:not([hidden])){
  .modes{z-index:1;position:absolute;top:14px;left:50%;transform:translateX(-50%);margin:0;justify-content:center;width:max-content;max-width:100%;flex-wrap:wrap}
  #title,#instructions{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
  #typewriter{position:relative;width:min(100%,max(410px,calc((100svh - 169px)*1.16)));margin:auto;overflow:clip}
- @media(max-width:600px){
-  #typewriter{width:100vw;margin-inline:calc(50% - 50vw);margin-block:max(0px,calc((100svh - 118vw - 214px)/2))}
-  #typewriter #stage:not(.flat){width:136%;margin-inline:-18%}
- }
+
  #stage{width:100%;aspect-ratio:7.9/6.804;position:relative}
  #stage canvas{position:absolute;inset:0;width:100%;mask-image:linear-gradient(transparent,#000 4%,#000 96%,transparent),linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-composite:intersect}
  #stage.flat{background:url(../perch.svg) center top/auto 62% no-repeat;display:flex;align-items:end;justify-content:center}
@@ -188,21 +186,33 @@ body:has(#typewriter:not([hidden])){
  #record.active,.console:has(#meter:not([hidden])) #download{background:#ac432d;color:white}
  #download:before,#record:before{color:inherit}
  #status,#amount{color:#b4dcd2;margin-top:10px}
- #meter{width:min(90%,420px);margin:12px auto}
+ #meter{width:min(90%,380px);margin:8px auto 0}
+ #meter progress{height:5px}
+ #amount,.console:has(#meter:not([hidden])) #status{font-size:12px;margin:4px 0 0;line-height:1.4}
+ .console:has(#meter:not([hidden])) #voiceLanguage{display:none}
  .sheet,footer,#pick{display:none}
  #status:empty{display:none}
  .tools #record{min-width:104px}
  .tools #record:not(.active):hover:enabled{background:#96e8ca;color:#103532}
- #typewriter #copy{position:absolute;inset-inline-end:6%;bottom:5%;border-radius:10px;border:1px solid #629a8a66;color:#bcf5dc;background:#10292e;min-height:36px;font-size:13px;padding:6px 12px}
- #typewriter #copy:hover{background:#1b4446}
- @media(max-width:480px){#typewriter #copy{inset-inline-end:3%;gap:0;font-size:0;width:38px;padding:0}#typewriter #copy:before{width:18px;height:18px}}
-
-
  #copy:disabled{display:none}
- .tools{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin:6px auto 2px}
+ .tools{display:grid;grid-template-columns:44px minmax(0,auto) 44px;justify-content:center;align-items:center;gap:8px;margin:6px auto 2px}
+ .tools :is(#record,#download){grid-area:1/2}
+ .tools #copy,.tools #clearPaper{width:44px;min-height:44px;gap:0;border:0;padding:0;border-radius:10px;background:transparent;color:#a9d7ce;font-size:0}
+ .tools #copy{grid-area:1/1}
+ .tools #clearPaper{grid-area:1/3}
+ .console:has(#speech:enabled) .tools:has(#copy:enabled) #clearPaper{display:flex}
+ .tools #copy:before,.tools #clearPaper svg{width:19px;height:19px}
+ .tools #copy:hover{background:#81dabb18}
+ .tools #clearPaper:hover{background:#ffad8418;color:#ffb795}
+ .console:has(#record.active) #status{font-size:11px;font-weight:400;margin-top:2px;color:#99bbb5}
  .tools :is(#record,#download,#pick){margin:0;width:auto;min-height:42px;max-width:100%;font-size:17px;line-height:1.4;padding:6px 18px;gap:7px}
 
  @media(max-width:1100px){
+  /* Let progress and controls take their actual height, then fit the scene. */
+  display:flex;flex-direction:column;height:100svh;padding-bottom:max(8px,env(safe-area-inset-bottom));
+  header,.tools,#voiceLanguage,#meter,#status{flex:none}
+  #typewriter{container-type:size;flex:1 0 80px;min-height:0;display:grid;grid-template-columns:100%;place-items:center;width:100%;margin:0}
+  #stage{width:min(100%,116cqh)}
   header{flex-wrap:wrap}
   .modes{position:static;transform:none;width:100%;margin-bottom:6px}
   header{padding:10px 0}
@@ -234,13 +244,11 @@ body:has(#typewriter:not([hidden])){
   #shareMode.copied:before{content:'✓';mask:none;color:#81dabb;background:none;font:20px/1 Arial}
   #birdMode[aria-checked=true]{order:3;background:transparent}
   #birdMode:after{width:18px;height:18px;background:linear-gradient(45deg,transparent 46%,currentColor 47% 53%,transparent 54%),linear-gradient(-45deg,transparent 46%,currentColor 47% 53%,transparent 54%)}
-  #typewriter{margin-block:max(0px,calc((100svh - 118vw - 182px)/2))}
+  #typewriter{width:100vw;margin-inline:calc(50% - 50vw)}
+  #typewriter #stage:not(.flat){width:min(136%,116cqh)}
   .tools{position:relative;padding-inline:6px}
   .tools :is(#record,#download){min-height:44px;font-size:18px}
   .tools #record{min-width:110px}
-  .tools #copy{position:absolute;inset-inline-end:6px;min-height:44px;width:44px;padding:0;gap:0;font-size:0;border-radius:11px;color:#bcf5dc;background:#10292e;border:1px solid #629a8a66}
-  .tools #copy:before{width:20px;height:20px}
-  .tools:has(#copy:enabled) :is(#record,#download){max-width:calc(100% - 104px)}
  }
 }
 

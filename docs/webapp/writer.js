@@ -31,7 +31,7 @@ export function createWriter(output,speech) {
     document.fonts.load('20px Vazir','پښتو'),
     document.fonts.load('650 20px Caveat','Hello Привет')
   ]);
-  const ready=Promise.all([import('../scene.js?v=10'),document.fonts.ready,handwriting]).then(([{studio}])=>{
+  const ready=Promise.all([import('../scene.js?v=11'),document.fonts.ready,handwriting]).then(([{studio}])=>{
     studio(stage,clip,reduced);
     stage.classList.remove('flat');
     return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
@@ -138,6 +138,14 @@ export function createWriter(output,speech) {
       if(on && navigator.userActivation?.isActive) clip.startSound?.();
     },
     resumeSound() { if(enabled) clip.startSound?.(); },
+    clear() {
+      if (!reduced.matches) {
+        if(stage.classList.contains('flat')){
+          paper.animate([{transform:'translateY(100%)'},{transform:'translateY(0)'}],{duration:400,easing:'ease-out'});
+        }else state.clearAt=now();
+      }
+      reset();
+    },
     localize:clip.localize, reset, update,
     listen(pcm) {
       if(!enabled) return;

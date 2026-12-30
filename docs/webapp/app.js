@@ -378,7 +378,22 @@ $('file').onchange = e=>{
 };
 output.addEventListener("input",()=>writer?.reset());
 output.oninput = ()=>$('copy').disabled=!output.value.trim();
+const clearPaper=document.createElement('button');
+clearPaper.id='clearPaper';
+clearPaper.type='button';
+clearPaper.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16-1-1a2 2 0 0 1 0-3l9-9a2 2 0 0 1 3 0l6 6a2 2 0 0 1 0 3l-9 9H9zM7 8l9 9M9 21h13"/></svg>';
+record.after(clearPaper);
+clearPaper.onclick=()=>{
+  if(busy || !output.value.trim())return;
+  output.value='';
+  writer?.clear();
+  $('copy').disabled=true;
+  showModelState();
+  record.focus({preventScroll:true});
+};
 function bindButtons() {
+  clearPaper.title={fa:'پاک کردن کاغذ',ar:'مسح الورقة',en:'Clear paper',tr:'Kağıdı temizle',ru:'Очистить лист'}[locale];
+  clearPaper.setAttribute('aria-label',clearPaper.title);
   $('pick').onclick = () => { writer?.resumeSound(); $('file').click(); };
   $('copy').onclick = async () => {
     try {
@@ -392,7 +407,7 @@ function bindButtons() {
   };
 }
 bindButtons();
-speech.onchange = () => { writer?.reset(); showSize(); };
+speech.onchange = () => { syncModeUrl(); writer?.reset(); showSize(); };
 const mode = $('birdMode');
 let writer, loadingWriter, linkTimer;
 const share = document.createElement('button');
@@ -404,19 +419,21 @@ const linkLabels = {
   fa:['کپی لینک','کپی شد'], en:['Copy link','Copied'], ar:['نسخ الرابط','تم النسخ'],
   tr:['Bağlantıyı kopyala','Kopyalandı'], ru:['Скопировать ссылку','Скопировано']
 };
-function syncModeUrl(path=location.href) {
+function modeUrl(path) {
   const url = new URL(path,location.href);
   if ($('typewriter').hidden) url.searchParams.delete('mode');
   else {
     url.searchParams.set('mode','choghoki');
-    if(locale==='en') url.searchParams.set('lang','en');
   }
-  history.replaceState(history.state,'',url);
+  if(locale==='en') url.searchParams.set('lang','en');
+  if(selectedPack())url.searchParams.set('speech',speech.value);
+  return url;
+}
+function syncModeUrl(path=location.href){
+  history.replaceState(history.state,'',modeUrl(path));
 }
 share.onclick = async () => {
-  const url = new URL(uiPath(locale),location.href);
-  url.searchParams.set('mode','choghoki');
-  if(locale==='en') url.searchParams.set('lang','en');
+  const url=modeUrl(uiPath(locale));
   try {
     await navigator.clipboard.writeText(url.href);
     share.textContent = linkLabels[locale][1];
@@ -439,14 +456,6 @@ function refreshSkeleton(){
   document.documentElement.classList.toggle('loading-studio',loading);
   $('stage').setAttribute('aria-busy',String(loading));
 }
-const mobileStudio=matchMedia('(max-width:600px)');
-function placeCopy(){
-  if (!$('typewriter').hidden) {
-    const host=mobileStudio.matches ? document.querySelector('.tools') : $('typewriter');
-    host.append($('copy'));
-  }
-}
-mobileStudio.addEventListener('change',placeCopy);
 async function setMode(enabled) {
   $('typewriter').hidden = !enabled;
   mode.setAttribute('aria-checked', String(enabled));
@@ -459,7 +468,7 @@ async function setMode(enabled) {
   if(enabled){
     document.querySelector('header').append(mode.parentElement);
     tools.after($('voiceLanguage'));
-    placeCopy();
+    tools.append($('copy'));
   }else{
     document.querySelector('.intro').prepend(mode.parentElement);
     tools.prepend($('voiceLanguage'));
@@ -469,7 +478,7 @@ async function setMode(enabled) {
   syncModeUrl();
   if (enabled && !writer) {
     try {
-      loadingWriter ??= import('./writer.js?v=5').then(m=>m.createWriter(output,speech));
+      loadingWriter ??= import('./writer.js?v=6').then(m=>m.createWriter(output,speech));
       writer = await loadingWriter;
       writer.ready.finally(()=>{sceneReady=true;refreshSkeleton()});
     } catch {
@@ -495,6 +504,7 @@ async function initLanguages() {
   localizeLanguages();
   const requested = params.get('speech');
   speech.value = packs.has(requested) ? requested : locale;
+  syncModeUrl();
   writer?.reset();
   return showSize();
 }
