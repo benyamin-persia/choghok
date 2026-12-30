@@ -266,12 +266,17 @@ export function studio(container,clip,reduced){
  let carriageTarget=0,feed=0,prev='',lineAt=-2,lines=0;
  function drawPaper(text,typing,allWords){
   const fa=clip.dictation?clip.rtl:document.documentElement.lang==='fa';
-  if(prev===text+typing+fa)return;
-  prev=text+typing+fa;
+  const compact=night && innerWidth>600;
+  const key=text+typing+fa+compact;
+  if(prev===key)return;
+  prev=key;
   paper.fillStyle='#fffdf0';paper.fillRect(0,0,960,paper.canvas.height);
   for(let i=0;i<10;i++){paper.fillStyle='#ebdfc5';paper.beginPath();paper.arc(29+i*100,33,9,0,pi*2);paper.fill()}
   paper.font=fa?'700 66px V, Tahoma':'bold 58px monospace';
-  if(night)paper.font='650 70px Vazir, sans-serif';
+  if(night){
+    const size=compact?60:/\p{Script=Arabic}/u.test(text)?76:70;
+    paper.font=size+'px Samim, Caveat, Vazir, sans-serif';
+  }
   paper.direction=fa?'rtl':'ltr';paper.textAlign=fa?'right':'left';paper.fillStyle='#123f3c';
   let rows=[''];
   // Reserve space for each whole word so it never jumps mid-keystroke.
@@ -296,7 +301,8 @@ export function studio(container,clip,reduced){
       const y=baseline+i*115;
       if(lines>3 && !i)continue;
       paper.fillStyle='#cee0da';paper.fillRect(60,y+22,840,4);
-      paper.fillStyle='#142d30';paper.fillText(visible[i],fa?900:60,y);
+      paper.fillStyle='#142d30';
+      paper.fillText(visible[i],fa?900:60,y);
     }
     const end=paper.measureText(visible.at(-1)+(text.endsWith(' ')?' ':'')).width;
     if(typing) {

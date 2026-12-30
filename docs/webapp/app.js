@@ -379,8 +379,9 @@ share.onclick = async () => {
   try {
     await navigator.clipboard.writeText(url.href);
     share.textContent = linkLabels[locale][1];
+    share.classList.add('copied');
     clearTimeout(linkTimer);
-    linkTimer = setTimeout(()=>share.textContent=linkLabels[locale][0],1800);
+    linkTimer = setTimeout(()=>{share.classList.remove('copied');share.textContent=linkLabels[locale][0]},1800);
   } catch { window.prompt(linkLabels[locale][0],url.href); }
 };
 function modeLabel() {
@@ -397,6 +398,14 @@ function refreshSkeleton(){
   document.documentElement.classList.toggle('loading-studio',loading);
   $('stage').setAttribute('aria-busy',String(loading));
 }
+const mobileStudio=matchMedia('(max-width:600px)');
+function placeCopy(){
+  if (!$('typewriter').hidden) {
+    const host=mobileStudio.matches ? document.querySelector('.tools') : $('typewriter');
+    host.append($('copy'));
+  }
+}
+mobileStudio.addEventListener('change',placeCopy);
 async function setMode(enabled) {
   $('typewriter').hidden = !enabled;
   mode.setAttribute('aria-checked', String(enabled));
@@ -406,9 +415,10 @@ async function setMode(enabled) {
   document.querySelector('meta[name=theme-color]').content = enabled ? '#071115' : '#f8f6ed';
   const tools=document.querySelector('.tools');
   if(enabled){
-    document.querySelector('header').append($('voiceLanguage'));
-    $('typewriter').append($('copy'));
+    document.querySelector('header').append($('voiceLanguage'),mode.parentElement);
+    placeCopy();
   }else{
+    document.querySelector('.intro').prepend(mode.parentElement);
     tools.prepend($('voiceLanguage'));
     document.querySelector('.row').append($('copy'));
   }
@@ -416,7 +426,7 @@ async function setMode(enabled) {
   syncModeUrl();
   if (enabled && !writer) {
     try {
-      loadingWriter ??= import('./writer.js?v=3').then(m=>m.createWriter(output,speech));
+      loadingWriter ??= import('./writer.js?v=4').then(m=>m.createWriter(output,speech));
       writer = await loadingWriter;
       writer.ready.finally(()=>{sceneReady=true;refreshSkeleton()});
     } catch {
