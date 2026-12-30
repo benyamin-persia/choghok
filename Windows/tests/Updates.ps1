@@ -38,11 +38,14 @@ try {
     Copy-Item $zip "$stage/package.zip" -Force
     $locked=[IO.File]::Open("$root/Choghok.exe",'Open','Read','Read')
     try { Invoke-UpdateFixture $false } finally { $locked.Dispose() }
-    if((Get-Content "$root/README.md") -ne 'previous' -or (Test-Path "$root/ui/index.html")){throw 'Rollback failed'}
+    if((Get-Content "$root/README.md") -ne 'previous' -or (Test-Path "$root/ui/index.html") -or (Test-Path "$root/ui/studio/scene.js")){throw 'Rollback failed'}
     Invoke-UpdateFixture $true
     if(Test-Path "$root/portable.flag"){throw 'Installer switched to portable mode'}
     if((Get-Content "$root/Data/models/existing.pack") -ne 'saved'){throw 'Data modified'}
     if((Get-FileHash "$root/Choghok.exe").Hash -ne (Get-FileHash deps/package/Choghok.exe).Hash){throw 'App mismatch'}
+    foreach($asset in Get-Content -LiteralPath packaging/StudioFiles.txt){
+        if((Get-FileHash "$root/ui/studio/$asset").Hash -ne (Get-FileHash "deps/package/ui/studio/$asset").Hash){throw "Studio update failed: $asset"}
+    }
     Copy-Item $zip "$stage/package.zip"
     $manifest | Set-Content "$stage/release.json"
     Invoke-UpdateFixture $false

@@ -35,7 +35,24 @@ async function capture(browser, platform, lang) {
       window.chrome.webview = {addEventListener(){}, postMessage(){}};
     }
   }, {android, lang, version, catalog, packs});
-  await page.goto(pathToFileURL(path.join(root, ui, 'index.html')).href);
+  if (android) {
+    await page.goto(pathToFileURL(path.join(root, ui, 'index.html')).href);
+  } else {
+    // Use the same origin and module layout as WebView2. file: pages cannot
+    // import the writer's nested ES modules under Chrome's default policy.
+    const studioFiles = new Set(read('Windows/packaging/StudioFiles.txt').trim().split(/\r?\n/));
+    await page.route('https://choghok.local/**', route => {
+      const name = new URL(route.request().url()).pathname.slice(1);
+      if (name.startsWith('studio/') && studioFiles.has(name.slice(7))) {
+        return route.fulfill({path:path.join(root,'docs',name.slice(7))});
+      }
+      if (path.basename(name) === name && fs.existsSync(path.join(root,ui,name))) {
+        return route.fulfill({path:path.join(root,ui,name)});
+      }
+      return route.fulfill({status:404});
+    });
+    await page.goto('https://choghok.local/index.html');
+  }
   async function shot(name) {
     await page.evaluate(async () => {
       document.activeElement.blur();
@@ -83,6 +100,19 @@ async function capture(browser, platform, lang) {
       counts();
     });
     await shot('sample-' + lang);
+    const original = await page.inputValue('#out');
+    await page.evaluate(() => {
+      out.value = en ? 'This morning I heard a sparrow sing by the river.' : 'صبح زود کنار رودخانه صدای گنجشک‌ها را شنیدم.';
+      counts();
+    });
+    await page.click('#birdMode');
+    await page.waitForSelector('#stage[aria-busy="false"] canvas');
+    // Use the built-in reset command to finish the opening camera orbit.
+    await page.locator('#stage canvas').press('Home');
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    await shot('windows-studio-' + lang);
+    await page.keyboard.press('Escape');
+    await page.evaluate(value => { out.value = value; counts(); }, original);
     await page.click('#savePdf');
     await page.fill('#filename', fa ? 'صدای پرنده‌ها' : 'Birdsong');
     await shot(fa ? 'files-fa' : 'files');
@@ -97,7 +127,7 @@ async function capture(browser, platform, lang) {
   const platforms = process.argv.slice(2);
   if (!platforms.length) platforms.push('android','windows');
   if (platforms.some(p => !['android','windows'].includes(p))) throw Error('Expected android or windows');
-  const browser = await chromium.launch({channel:'chrome'});
+  const browser = await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
   try {
     for (const platform of platforms) {
       for (const lang of ['fa','en']) await capture(browser, platform, lang);

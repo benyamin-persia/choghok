@@ -7,6 +7,16 @@ on:
     paths:
       - 'Windows/**'
       - '.github/workflows/windows.yml'
+      - 'docs/scene.js'
+      - 'docs/turn.js'
+      - 'docs/keystrokes.js'
+      - 'docs/typewriter.mp3'
+      - 'docs/perch.svg'
+      - 'docs/webapp/writer.js'
+      - 'docs/webapp/layouts.js'
+      - 'docs/webapp/samim*'
+      - 'docs/webapp/caveat*'
+      - 'docs/vendor/three/**'
 permissions:
   contents: read
 jobs:
@@ -41,8 +51,8 @@ jobs:
           if ($LASTEXITCODE) { throw "Preference test failed" }
       - name: Check portable payload and floating window geometry
         run: |
-          ./tests/RecognitionResources.ps1 deps/package
           Expand-Archive release/Choghok-Portable-x64.zip deps/check
+          ./tests/RecognitionResources.ps1 deps/check
           Set-Location deps/check
           foreach ($file in 'Choghok.exe','Choghok.Update.exe','portable.flag','WebView2Loader.dll','NAudio.dll','ui/index.html','ui/tinyasr.wasm','ui/tinyasr-mt.wasm','ui/helper.js','ui/fa.tzf.pack','ui/podcast.webp') {
             if (!(Test-Path $file -PathType Leaf)) { throw "Missing $file" }

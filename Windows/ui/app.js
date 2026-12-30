@@ -10,7 +10,7 @@ function save(key,value){
 const isEnglish=mode=>mode==='auto'?App.systemLanguage()!=='fa':mode==='en';
 let en=isEnglish(App.setting('ui')), live=false, busy=false, worker=null, seq=0, total=0, start=0, text='', last=null, wasLive=false;
 const t=(fa,eng)=>en?eng:fa;
-function statusText(s){$('state').textContent=s}
+function statusText(s){$('state').textContent=s;window.studioMode?.status()}
 let originKind='';
 function showSource(name){
  $('source').hidden=!originKind;
@@ -45,11 +45,13 @@ function render(){
  out.placeholder=t('متن رو اینجا می‌بینی…','Your transcript will appear here…');
  statusText('');
  controls();counts();metrics();preferences();desktopLabels();designLabels();
+ window.studioMode?.localize();
 }
 function pdfResult(ok){
  statusText(ok?t('فایل ذخیره شد','File saved'):t('فایل ساخته نشد','Could not create file'));
 }
 function counts(){updatePaper();
+ window.studioMode?.sync();
  const n=out.value.trim()?out.value.trim().split(/\s+/).length:0;
  $('count').textContent=n?n.toLocaleString(t('fa','en'))+t(' واژه',n===1?' word':' words'):'';
  $('saveWord').disabled=$('savePdf').disabled=busy||!n; $('share').disabled=$('copy').disabled=!n;
@@ -65,6 +67,7 @@ function controls(){
  $('mic').classList.toggle('live',live);$('mic').disabled=busy&&!live;
  $('cancel').hidden=!busy;
  for(const id of ['audio','video','lang','choose','learn'])$(id).disabled=busy;
+ window.studioMode?.state();
 }
 function stopped(){App.stop();live=false;controls();statusText(t('در حال تکمیل متن…','Finishing…'))}
 function release(){clearTimeout($('typing').typingTimer);seq++;worker?.terminate();worker=null;busy=live=false;App.cancel();controls();counts();out.scrollTop=out.scrollHeight}
@@ -83,6 +86,7 @@ function next(id){
  if(!s)return resume=()=>next(id);
  if(s==='end'){worker.postMessage({end:true});return}
  const pcm=Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+ if(live)window.studioMode?.listen(pcm);
  total+=pcm.byteLength/32000;
  worker.postMessage({pcm},[pcm]);
  if(!wasLive||live)statusText((live?t('در حال شنیدن','Listening'):t('در حال تبدیل','Transcribing'))+' · '+clockText(total));
@@ -90,7 +94,9 @@ function next(id){
 async function begin(mic,kind){
  $('typing').replaceChildren();
  originKind=kind;showSource('');
- const id=++seq;busy=true;wasLive=live=mic;start=performance.now();total=0;last=null;text=out.value='';metrics();controls();counts();
+ const previous=mic&&window.studioMode?.enabled()?out.value.trimEnd():'';
+ const prefix=previous?previous+'\n\n':'';
+ const id=++seq;busy=true;wasLive=live=mic;start=performance.now();total=0;last=null;text='';out.value=previous;metrics();controls();counts();
  statusText(t('در حال آماده‌سازی…','Preparing…'));
  const code=lang.value;
  const model=packFor(code);
@@ -107,10 +113,10 @@ async function begin(mic,kind){
   if(m.done && desktop.testing)send('report',JSON.stringify({threads:m.threads,beam:m.beam,steps:m.steps,compute:m.compute}));
   if(m.error)return error(m.error);
   if(m.ev?.length){
-   out.value=state.update(m.ev);
+   out.value=(prefix+state.update(m.ev)).trimEnd();
    text=state.committed;
    if(mic){
-    drawLive($('typing'),state);
+    drawLive($('typing'),prefix?{committed:prefix+state.committed,draft:state.draft}:state);
     if(state.draft.trim())partialUpdates++;
    }
    counts();out.scrollTop=out.scrollHeight;
@@ -118,8 +124,9 @@ async function begin(mic,kind){
   if(m.next)next(id);
   if(m.done){
     last={audio:total,elapsed:(performance.now()-start)/1000,compute:m.compute/1000};
-    out.value=text.trim()||out.value;metrics();release();
-    statusText(out.value?t('متن آماده است','Transcript ready'):t('گفتاری تشخیص داده نشد','No speech detected'));
+    if(text.trim())out.value=prefix+text.trim();
+    metrics();release();
+    statusText(out.value!==previous?t('متن آماده است','Transcript ready'):t('گفتاری تشخیص داده نشد','No speech detected'));
     if(!mic)finishFile();if(test)App.report(JSON.stringify({...last,code,partialUpdates,text:out.value}));
   }
  };
@@ -164,7 +171,7 @@ function preferences(){
  $('limitsTitle').textContent=t('چرا بعضی کلمه‌ها اشتباه نوشته می‌شن؟','Why are some words wrong?');
  $('limits').textContent=t('وقتی چند نفر هم‌زمان حرف می‌زنن یا صدای محیط بلنده، چُغُک ممکنه بعضی کلمه‌ها رو اشتباه بشنوه. اگه توی فایل به چند زبان حرف می‌زنن، زبانی رو انتخاب کن که بیشتر می‌شنوی.','Background noise and overlapping voices can make words hard to catch. If you hear several languages, choose the one spoken most.');
  $('privacyTitle').textContent=t('متنم کجا ذخیره می‌شه؟','Where is my transcript saved?');
- $('privacy').textContent=t('متن فقط همین‌جا می‌مونه. قبل از بستن برنامه یا شروع کار بعدی، روی PDF یا Word بزن، یا با «ارسال» بفرستش به برنامه یادداشت‌هات. صدا روی رایانه می‌مونه. برنامه برای دریافت زبان‌ها و به‌روزرسانی‌ها از اینترنت استفاده می‌کنه.','The text stays on this screen. Before closing the app or starting again, choose PDF or Word or tap Share to send it to your notes. Audio stays on your PC. Language downloads and updates use the internet.');
+ $('privacy').textContent=t('در حالت چُغُکی، ضبط بعدی به ادامهٔ متن اضافه می‌شه. در صفحهٔ اصلی، ضبط یا فایل جدید جای متن قبلی رو می‌گیره. قبل از بستن برنامه، از صفحهٔ اصلی متن رو با PDF یا Word ذخیره کن یا با «ارسال» بفرست. صدا روی رایانه می‌مونه. دریافت زبان‌ها و به‌روزرسانی‌ها اینترنت می‌خواد.','Choghoki mode appends each recording. A new recording or file in the main view replaces the text. Before closing the app, use PDF, Word or Share in the main view to keep a copy. Audio stays on your PC. Language downloads and updates use the internet.');
  $('recordTitle').textContent=t('اگه از برنامه خارج بشم چی می‌شه؟','Can I switch apps?');
  $('recordHelp').textContent=t('ضبط در پس‌زمینه ادامه دارد. با کوچک کردن پنجره، چُغُک کنار ساعت می‌ماند. برای درج متن، کادر مقصد را فعال کن و Ctrl+Alt+V بزن. متن جای محتوای کلیپ‌بورد را می‌گیرد.','Minimize to the tray to keep recording. Focus a text field and press Ctrl+Alt+V to insert the transcript, replacing your clipboard.');
  $('aboutTitle').textContent=t('درباره چُغُک','About Choghok');
@@ -212,6 +219,7 @@ let target='',loading=false;
 function selectLanguage(code){
  lang.value=code;save('speech',code);
  showSpeechLanguage();
+ window.studioMode?.language();
 }
 function openLanguages(){
  $('languageTitle').textContent=t('زبان گفتار','Speech language');

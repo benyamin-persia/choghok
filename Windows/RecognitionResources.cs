@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -6,6 +7,33 @@ using System.Threading.Tasks;
 using Microsoft.Web.WebView2.Core;
 
 internal static class RecognitionResources {
+    static readonly HashSet<string> studioFiles=LoadStudioFiles();
+    static HashSet<string> LoadStudioFiles(){
+        var names=new HashSet<string>(StringComparer.Ordinal);
+        using(var reader=new StreamReader(typeof(RecognitionResources).Assembly.GetManifestResourceStream("studio"))){
+            string line;
+            while((line=reader.ReadLine())!=null)names.Add("studio/"+line);
+        }
+        return names;
+    }
+    // Only the known Studio modules, fonts and media may use nested paths.
+    internal static string ContentType(string name){
+        if(!studioFiles.Contains(name) && (name.Length==0 || name.IndexOfAny(Path.GetInvalidFileNameChars())>=0 || Path.GetFileName(name)!=name))return null;
+        switch(Path.GetExtension(name)){
+            case ".html":return "text/html; charset=utf-8";
+            case ".js":return "application/javascript; charset=utf-8";
+            case ".css":return "text/css; charset=utf-8";
+            case ".svg":return "image/svg+xml";
+            case ".webp":return "image/webp";
+            case ".ttf":return "font/ttf";
+            case ".woff2":return "font/woff2";
+            case ".mp3":return "audio/mpeg";
+            case ".wasm":return "application/wasm";
+            case ".pack":return "application/octet-stream";
+            default:return null;
+        }
+    }
+
     [StructLayout(LayoutKind.Sequential)]
     struct MemoryStatus {
         public uint length, load;
@@ -56,20 +84,8 @@ partial class Choghok {
                 if(packs.ContainsKey(key))file=Model(key);
             }else{
                 var name=path.Substring(1);
-                if(name.Length>0 && name.IndexOfAny(Path.GetInvalidFileNameChars())<0 && Path.GetFileName(name)==name){
-                    switch(Path.GetExtension(name)){
-                        case ".html":mime="text/html; charset=utf-8";break;
-                        case ".js":mime="application/javascript; charset=utf-8";break;
-                        case ".css":mime="text/css; charset=utf-8";break;
-                        case ".svg":mime="image/svg+xml";break;
-                        case ".webp":mime="image/webp";break;
-                        case ".ttf":mime="font/ttf";break;
-                        case ".wasm":mime="application/wasm";break;
-                        case ".pack":break;
-                        default:name=null;break;
-                    }
-                    if(name!=null)file=Path.Combine(ui,name);
-                }
+                mime=RecognitionResources.ContentType(name);
+                if(mime!=null)file=Path.Combine(ui,name);
             }
             try{
                 if(file!=null && File.Exists(file)){
