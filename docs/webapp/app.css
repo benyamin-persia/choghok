@@ -153,6 +153,10 @@ body:has(#typewriter:not([hidden])){
  .modes{gap:4px;padding:4px;border-radius:15px;background:#102125bd;border:1px solid #a3d8d326}
  #replayWelcome{display:flex;width:34px;min-height:34px;padding:0;border-radius:9px;color:#b1c9c6;background:transparent;border:0}
  #replayWelcome svg{width:19px;height:19px}
+ @media(min-width:1000px){
+  #replayWelcome{width:auto;padding:4px 9px;gap:6px;font-size:13px;font-weight:600}
+  #replayWelcome:after{content:attr(aria-label)}
+ }
  #replayWelcome:is(:hover,[aria-expanded=true]){color:#91f2ce;background:#81dabb18}
  #birdMode img{display:none}
  #birdMode[aria-checked=true]{background:#76e3bd12;color:#afdfd0;border-color:#76e3bd38}

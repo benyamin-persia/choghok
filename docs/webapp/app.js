@@ -515,7 +515,8 @@ function showWelcome(manual=false){
      document.documentElement.classList.contains('loading-studio'))return;
   welcomed=true;
   try{
-    if(!manual && sessionStorage.getItem(welcomeKey))return;
+    if(!manual && !document.documentElement.hasAttribute('data-show-welcome') &&
+       sessionStorage.getItem(welcomeKey))return;
   }catch{}
   dismissTip();
   welcome.hidden=false;

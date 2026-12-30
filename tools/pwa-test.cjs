@@ -201,6 +201,21 @@ const server = http.createServer((req,res)=>{
     await context.setOffline(false);
     await wait(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting);
     assert(await page.isVisible('#record.active'));
+    // A user can deliberately reopen the greeting while the recording tab
+    // keeps its previous offline shell. No cache reset or transcript loss.
+    const direct = await context.newPage();
+    direct.on('pageerror',err=>errors.push(err.message));
+    await direct.addInitScript(()=>sessionStorage.setItem('choghok-bird-welcome-v2','1'));
+    await direct.goto(base+'/jojo.html');
+    await direct.waitForSelector('#birdWelcome');
+    await direct.waitForSelector('#speechReady');
+    assert.equal(direct.url(),base+'/webapp/choghoki-fa.html?speech=fa');
+    assert.equal(await direct.evaluate(()=>!!navigator.serviceWorker.controller),false);
+    assert.equal(await direct.getAttribute('#replayWelcome','aria-label'),'پیام جوجو');
+    assert(await page.isVisible('#record.active'));
+    await direct.close();
+    await page.bringToFront();
+    console.log('Direct greeting during recording and pending update OK');
     await page.click('#record');
     await wait(async()=> (await caches.keys()).includes('choghok-shell-upgrade-2') && (await caches.keys()).filter(k=>k.startsWith('choghok-shell-')).length===1);
     await ready();

@@ -93,6 +93,17 @@ for (const lang of Object.keys(locales)) {
       (_,start,data,end)=>start+JSON.stringify({...JSON.parse(data),name:studioTitle,description:studioDescription,url:studioUrl,image})+end)
     .replace(/<script>if\(new URLSearchParams.*<\/script>/, '<script>document.documentElement.classList.add("loading-studio")</script>');
   write(studioPath(lang),studio);
+  // An explicit online entry outside the offline worker's scope. An old
+  // worker can keep serving a recording tab until its transcript is safe.
+  // Use the canonical app URL for models, language switches and sharing.
+  if (lang==='fa') write('jojo.html',studio
+    .replace('<html data-choghoki ', '<html data-choghoki data-show-welcome ')
+    .replace('<meta charset="utf-8">', [
+      '<meta charset="utf-8">',
+      '<meta name="robots" content="noindex">',
+      '<base href="/webapp/">',
+      `<script>history.replaceState(null,'','/${studioPath(lang)}'+location.search)</script>`
+    ].join('\n')));
   const url = base + details(lang);
   const links = Object.keys(locales).concat('x-default').map(code =>
     '<link rel="alternate" hreflang="' + code + '" href="' + base + details(code==='x-default'?'en':code) + '">');
