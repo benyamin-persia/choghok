@@ -1,0 +1,47 @@
+name: Linux packages
+on:
+  workflow_dispatch:
+  push:
+    tags: ['linux-v*']
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    container: rust:1.94-slim-trixie
+    timeout-minutes: 25
+    steps:
+      - name: Install native build dependencies
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            g++ cmake ninja-build git pkg-config qt6-base-dev qt6-wayland libqt6svg6 \
+            libxkbcommon-dev libxtst-dev zlib1g-dev libpulse-dev libsndfile1-dev \
+            libsamplerate0-dev libibus-1.0-dev python3 libgl1 libegl1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Package, extract and transcribe the bundled sample
+        working-directory: Linux
+        shell: bash
+        run: |
+          bash package.sh
+          cd release
+          sh Choghok-Native-*.run --extract
+          version=$(./Choghok/Choghok --version)
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$version" = "Choghok Native ${GITHUB_REF_NAME#linux-v}"
+          fi
+          QT_QPA_PLATFORM=offscreen ./Choghok/Choghok --test-file ../../docs/beyzai.mp3
+          sha256sum *.run
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-${{ matrix.runner }}
+          path: Linux/release/*.run
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

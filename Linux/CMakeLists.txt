@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(Choghok VERSION 0.2.0 LANGUAGES CXX)
+project(Choghok VERSION 0.2.1 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_AUTOMOC ON)
 find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets DBus Network)

@@ -1,4 +1,4 @@
-# چُغُک برای لینوکس · ۰٫۲٫۰
+# چُغُک برای لینوکس · ۰٫۲٫۱
 
 ![پنجره چغک روی دبیان](preview.png)
 
@@ -8,8 +8,8 @@
 
 | پردازنده | بسته | دستور |
 |---|---|---|
-| x86_64 · Intel و AMD | [x64](https://github.com/ohmydevops/choghok/releases/download/linux-v0.2.0/Choghok-Native-x64.run) | `sh Choghok-Native-x64.run` |
-| aarch64 · ARM | [ARM64](https://github.com/ohmydevops/choghok/releases/download/linux-v0.2.0/Choghok-Native-arm64.run) | `sh Choghok-Native-arm64.run` |
+| x86_64 · Intel و AMD | [x64](https://github.com/ohmydevops/choghok/releases/download/linux-v0.2.1/Choghok-Native-x64.run) | `sh Choghok-Native-x64.run` |
+| aarch64 · ARM | [ARM64](https://github.com/ohmydevops/choghok/releases/download/linux-v0.2.1/Choghok-Native-arm64.run) | `sh Choghok-Native-arm64.run` |
 
 برنامه را از فهرست برنامه‌ها یا با `~/.local/bin/choghok` باز کنید. برای استفادهٔ پرتابل، به انتهای دستور نصب `--extract` اضافه کنید و بعد `./Choghok/Choghok` را اجرا کنید.
 

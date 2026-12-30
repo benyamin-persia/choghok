@@ -36,7 +36,7 @@ if [ -e "$launcher" ] || [ -L "$launcher" ]; then
   grep -qx '# Choghok Linux launcher' "$launcher" || { echo "Existing launcher: $launcher"; exit 1; }
 fi
 "$work/app/Choghok" --version || { echo 'Incompatible system libraries. See Linux/README.md for the source build.'; exit 1; }
-version="0.2.0-${work##*.}"
+version="0.2.1-${work##*.}"
 dest="$base/$version"
 mv "$work/app" "$dest"
 cat > "$work/launcher" <<LAUNCH

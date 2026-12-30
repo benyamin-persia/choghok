@@ -244,7 +244,7 @@ public:
 };
 
 int main(int argc,char **argv){
-    if(argc==2&&QByteArray(argv[1])=="--version"){puts("Choghok Native 0.2.0");return 0;}
+    if(argc==2&&QByteArray(argv[1])=="--version"){puts("Choghok Native 0.2.1");return 0;}
     QApplication app(argc,argv);
     app.setApplicationName("Choghok");app.setOrganizationName("Choghok");
     app.setDesktopFileName("fun.choghok.Choghok");

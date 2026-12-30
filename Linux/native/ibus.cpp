@@ -67,7 +67,7 @@ extern "C" bool choose_input(bool on){
     if(!factory){
         factory=ibus_factory_new(ibus_bus_get_connection(bus));
         ibus_factory_add_engine(factory,"choghok",choghok_input_get_type());
-        auto component=ibus_component_new("fun.choghok.Input","Choghok","0.2.0","GPL-3.0","Choghok",
+        auto component=ibus_component_new("fun.choghok.Input","Choghok","0.2.1","GPL-3.0","Choghok",
             "https://choghok.fun/","","");
         ibus_component_add_engine(component,ibus_engine_desc_new("choghok","Choghok","Voice typing","fa",
             "GPL-3.0","Choghok","","default"));
