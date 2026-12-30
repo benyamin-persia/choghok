@@ -9,13 +9,13 @@ a,button,select{color:inherit;text-decoration:none;background:none;border:0;font
 svg:not(.pswp__icn){display:block;flex:none;width:1.3em;height:1.3em;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .symbols{position:absolute;width:0!important;height:0!important}
 [hidden]{display:none!important}
-header,main,footer{position:relative;margin-inline:auto;width:min(88vw,1280px)}
-header,.brand,nav,.language,.back,footer,footer div,.heading,.platforms,.platforms button,.actions,.actions a,summary,.option{display:flex;align-items:center}
-header,footer,.heading{justify-content:space-between}
-header{padding-top:clamp(22px,3.8vh,48px)}
+header,main,footer{position:relative;margin-inline:auto;width:min(88vw,1080px)}
+header,.brand,nav,.language,.back,footer,footer div,.platforms,.platforms button,summary,.option{display:flex;align-items:center}
+header,footer{justify-content:space-between}
+header{padding-top:clamp(20px,3vh,32px)}
 .brand{font-size:25px;font-weight:800;letter-spacing:-1.3px;gap:10px}
-nav,footer div{font-size:14px;font-weight:700;gap:clamp(18px,2.8vw,46px)}
-.language,.back,.actions a,.platforms button{gap:.55em}
+nav,footer div{font-size:14px;font-weight:700;gap:24px}
+.language,.back,.platforms button{gap:.55em}
 .language select{max-width:96px;font-weight:700}
 .back svg{width:18px}
 [dir=rtl] .back svg{transform:scaleX(-1)}
@@ -23,15 +23,13 @@ header .back{border:1.5px solid var(--ink);padding:12px 20px;border-radius:32px}
 #status{min-height:50svh;display:grid;place-items:center}
 .loading{width:38px;height:38px;border:4px solid #3a908424;border-top-color:var(--green);border-radius:50%;animation:turn 1s linear infinite}
 @keyframes turn{to{transform:rotate(1turn)}}
-.heading{gap:28px;margin-top:clamp(44px,6.5vh,90px);margin-bottom:30px}
 h1,h2{margin:0;line-height:1.12;letter-spacing:-.055em;text-wrap:balance}
-h1{font-size:clamp(34px,3.95vw,60px);max-width:16em}
-h2{font-size:clamp(32px,3.35vw,50px);max-width:10.5em}
+h1{font-size:clamp(34px,3.6vw,48px);text-align:center;margin:clamp(32px,5vh,56px) auto 22px}
+h2{font-size:clamp(30px,3vw,40px);max-width:10.5em}
 [dir=rtl] :is(h1,h2,.brand){letter-spacing:normal;line-height:1.38}
-.platforms{flex:none;gap:4px;background:#efeada;border:1px solid #dbd8c4;padding:5px;border-radius:40px}
-.platforms button{justify-content:center;border-radius:30px;min-height:44px;padding-inline:20px;font-weight:750;font-size:15px;color:#445e58}
-.platforms [aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 3px 7px -3px #172d2a8a}
-.platforms [aria-pressed=true] svg{color:var(--mint)}
+.platforms{width:fit-content;margin:0 auto 28px;gap:2px;background:#17373b0c;padding:4px;border-radius:14px}
+.platforms button{justify-content:center;border-radius:10px;min-height:42px;padding-inline:16px;font-weight:750;font-size:15px;color:#445e58}
+.platforms [aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 2px 4px #17373b14}
 .shots{display:grid;gap:clamp(16px,2.1vw,36px)}
 #android-shots{grid-template-columns:repeat(4,minmax(0,1fr));margin:auto;max-width:1040px}
 .picture{display:block;min-width:0;text-align:center;cursor:zoom-in;color:var(--ink);font-weight:750}
@@ -40,19 +38,15 @@ h2{font-size:clamp(32px,3.35vw,50px);max-width:10.5em}
 .frame .expand{position:absolute;display:grid;place-items:center;inset:auto 14px 14px auto;width:40px;height:40px;color:white;background:#1b373aed;border-radius:50%;box-shadow:0 3px 8px #112f3522}
 #android-shots .expand{display:none}
 #android-shots .label{display:block;margin-top:18px;font-size:15px}
-#windows-shots{grid-template-columns:minmax(0,1.92fr) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,66px);max-width:1120px;margin:auto}
+#windows-shots{grid-template-columns:minmax(0,2.25fr) minmax(0,1fr);align-items:center;gap:clamp(18px,2vw,28px);max-width:1040px;margin:auto}
 #windows-shots .picture{grid-area:1/1}
-.rail{display:grid;gap:clamp(9px,1.3vw,18px)}
-.option{gap:clamp(10px,1.6vw,25px);font-weight:750;line-height:1.4;font-size:clamp(15px,1.3vw,19px);padding:9px;border-radius:14px;text-align:start;border:1.5px solid transparent}
-.option img{width:35%;height:auto;box-shadow:0 2px 7px #2333281a;border-radius:7px;outline:1px solid #162e3926}
+.rail{display:grid;gap:12px;align-self:stretch;grid-template-rows:repeat(4,1fr)}
+.option{gap:14px;background:#fffdf6cc;font-weight:750;line-height:1.4;font-size:clamp(14px,1.2vw,17px);padding:9px;border-radius:14px;text-align:start;border:1px solid var(--line)}
+.option img{width:36%;height:auto;box-shadow:0 2px 7px #2333281a;border-radius:7px;outline:1px solid #162e3926}
 .option[aria-pressed=true]{border-color:#08776da6;box-shadow:0 3px 0 #08776d30;background:#e0f5e9;color:#045e56}
 .option[aria-pressed=true]::after{content:"";margin-inline-start:auto;margin-inline-end:10px;border-radius:50%;width:9px;height:9px;background:var(--green);flex:none}
-.actions{justify-content:center;flex-wrap:wrap;gap:20px 28px;margin:36px 0 0;font-weight:750;font-size:15px}
-.get{background:var(--mint);border-radius:14px;padding:14px 22px;box-shadow:0 4px 0 #45b498,0 8px 20px #2f83651a}
-.get bdi{font-size:13px;color:#205851}.get span{padding-inline-end:10px;border-inline-end:1px solid #1f564458}
-#zip{text-decoration:underline;text-underline-offset:4px}
-#web svg{width:16px}
-#guides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.94fr);gap:clamp(30px,6vw,98px);margin-block:clamp(54px,7vw,112px);padding-top:clamp(36px,5vw,76px);border-top:1px solid var(--line)}
+#status .get{background:var(--mint);border-radius:12px;padding:12px 20px;font-weight:750}
+#guides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.94fr);gap:clamp(30px,6vw,98px);margin-block:clamp(44px,5vw,72px);padding-top:clamp(36px,5vw,76px);border-top:1px solid var(--line)}
 svg.signal{width:54px;height:32px;color:var(--peach);stroke-width:3.4;margin-bottom:20px}
 .support{margin-top:24px;line-height:1.7;color:#4c6463}
 .support a,.answer a{font-weight:750;color:var(--green);display:inline-block;text-decoration:underline;text-underline-offset:4px}
@@ -74,7 +68,7 @@ html:has(.pswp){overflow:hidden}
 .pswp__caption{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));inset-inline:0;color:#fff;text-align:center;pointer-events:none}
 .embedded .pswp__caption{bottom:73px}
 @media(hover:hover){
- a:not(.get):hover,summary:hover,.platforms button:not([aria-pressed=true]):hover{color:var(--green)}
+ a:hover,summary:hover,.platforms button:not([aria-pressed=true]):hover{color:var(--green)}
  .option:hover{border-color:#08776d60}
  .picture:hover img{outline:2px solid #138471}
  .get:hover{transform:translateY(-2px)}
@@ -88,19 +82,15 @@ html:has(.pswp){overflow:hidden}
 @media(max-width:980px){
  header,main,footer{width:91vw}
  .platforms button{font-size:14px;padding-inline:14px}
- .heading{gap:16px}
  .option{padding:6px}
  .option[aria-pressed=true]::after{margin-inline-end:4px}
 }
 @media(max-width:760px){
  .brand{font-size:21px;gap:7px}.brand img{width:32px;height:32px}
  header .back{padding:9px 13px;font-size:13px}
- .heading{flex-direction:column;text-align:center;margin:36px auto 24px;gap:20px}
- h1{font-size:clamp(30px,6.5vw,40px)}
- .platforms{padding:4px}
- .platforms button{min-width:110px}
+ h1{font-size:clamp(30px,6.5vw,40px);margin:30px auto 18px}
  #windows-shots{grid-template-columns:100%;gap:18px}
- .rail{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .rail{grid-template-rows:auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
  .option{flex-direction:column;gap:8px;font-size:12px;text-align:center;align-items:stretch;border-radius:9px;padding:5px}
  .option img{width:100%;border-radius:4px}
  .option[aria-pressed=true]::after{display:none}
@@ -108,8 +98,7 @@ html:has(.pswp){overflow:hidden}
  .frame .expand{bottom:8px;right:8px;width:32px;height:32px;font-size:12px}
  #android-shots{grid-template-columns:repeat(2,minmax(0,1fr));max-width:480px;gap:23px 14px}
  #android-shots .label{font-size:14px;margin-top:12px}
- .actions{font-size:14px;gap:18px 22px;margin-top:26px}
- .get{padding:12px 18px}
+ .platforms{margin-bottom:22px}
  #guides{grid-template-columns:1fr;gap:10px;margin-block:44px}
  h2{font-size:29px;max-width:none}
  svg.signal{width:42px;height:25px;margin-bottom:12px}
@@ -123,7 +112,6 @@ html:has(.pswp){overflow:hidden}
  .language{gap:3px}
  .language svg{display:none}
  nav{gap:12px;font-size:13px}
- #get{margin-inline:8px}
 }
 @media(max-width:385px){
  .brand{font-size:18px;gap:5px}.brand img{width:26px;height:26px}

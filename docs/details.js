@@ -1,10 +1,10 @@
 (() => {
   const translations = {
-    en: ['Home','Guides','Language','Download','Portable ZIP','Open web app','Get in touch','Close','Previous','Next','Zoom','Image unavailable','Try again'],
-    fa: ['خانه','راهنما','زبان','دانلود','نسخه پرتابل','وب‌اپ','ارتباط با ما','بستن','قبلی','بعدی','بزرگ‌نمایی','تصویر بارگذاری نشد','تلاش دوباره'],
-    ar: ['الرئيسية','الدليل','اللغة','تنزيل','نسخة محمولة','تطبيق الويب','تواصل معنا','إغلاق','السابق','التالي','تكبير وتصغير','تعذر تحميل الصورة','حاول مجددًا'],
-    ru: ['Главная','Справка','Язык','Скачать','Портативная версия','Веб-приложение','Связаться с нами','Закрыть','Назад','Далее','Масштаб','Изображение недоступно','Повторить'],
-    tr: ['Ana sayfa','Kılavuz','Dil','İndir','Taşınabilir ZIP','Web uygulaması','İletişim','Kapat','Önceki','Sonraki','Yakınlaştır','Görsel yüklenemedi','Tekrar dene']
+    en: ['Home','Guides','Language','Get in touch','Close','Previous','Next','Zoom','Image unavailable','Try again'],
+    fa: ['خانه','راهنما','زبان','ارتباط با ما','بستن','قبلی','بعدی','بزرگ‌نمایی','تصویر بارگذاری نشد','تلاش دوباره'],
+    ar: ['الرئيسية','الدليل','اللغة','تواصل معنا','إغلاق','السابق','التالي','تكبير وتصغير','تعذر تحميل الصورة','حاول مجددًا'],
+    ru: ['Главная','Справка','Язык','Связаться с нами','Закрыть','Назад','Далее','Масштаб','Изображение недоступно','Повторить'],
+    tr: ['Ana sayfa','Kılavuz','Dil','İletişim','Kapat','Önceki','Sonraki','Yakınlaştır','Görsel yüklenemedi','Tekrar dene']
   };
   const requested = new URLSearchParams(location.search).get('lang');
   const lang = document.documentElement.lang;
@@ -13,7 +13,7 @@
     location.replace(detailsURL(requested));
     return;
   }
-  const [home, guides, language, download, zip, web, contact, closeTitle, arrowPrevTitle, arrowNextTitle, zoomTitle, errorMsg, retry] = translations[lang];
+  const [home, guides, language, contact, closeTitle, arrowPrevTitle, arrowNextTitle, zoomTitle, errorMsg, retry] = translations[lang];
   const root = document.documentElement;
   const embedded = window.top !== window;
   root.classList.toggle('embedded',embedded);
@@ -35,14 +35,7 @@
   $('#language').ariaLabel = language;
   $('#language').value = lang;
   $('#language').onchange = event => { location.href = detailsURL(event.target.value); };
-  $('#web').href = 'webapp/' + (lang === 'en' ? '' : file);
-  $('#web span').textContent = web;
-  $('#zip').textContent = zip;
   $('.support span').textContent = contact;
-  const downloadURLs = {
-    android: ['v1.4.7/Choghok-1.4.7.apk','1.4.7'],
-    windows: ['windows-v1.4.7/Choghok-Setup-x64.exe','1.4.7']
-  };
 
   function showPlatform(button){
     const active = button.getAttribute('aria-controls');
@@ -51,13 +44,6 @@
       option.setAttribute('aria-pressed',target === active);
       document.getElementById(target).hidden = target !== active;
     }
-    const key = active.split('-')[0];
-    const [path,version] = downloadURLs[key];
-    $('#get').href = 'https://github.com/ohmydevops/choghok/releases/download/' + path;
-    const name = button.textContent.trim();
-    $('#get span').textContent = lang === 'tr' ? name + ' ' + download : download + ' ' + name;
-    $('#get bdi').textContent = version;
-    $('#zip').hidden = key !== 'windows';
   }
 
   function screenshot(link){
