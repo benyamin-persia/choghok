@@ -160,7 +160,7 @@ $('language').onchange = async () => {
     if (autoOption) autoOption.textContent = ui.labels[code];
     const saved = ui?.remember(choice);
     const path = !saved && choice === 'en' ? './?lang=en' : uiPath(code);
-    history.replaceState(null,'',path);
+    syncModeUrl(path);
     localizeLanguages();
     bindButtons();
     await showSize();
@@ -324,6 +324,7 @@ function bindButtons() {
       await navigator.clipboard.writeText(output.value);
       statusMessage(t.copied);
     } catch {
+      if (!$('typewriter').hidden) await setMode(false);
       output.select();
       statusMessage(t.manual);
     }
@@ -332,32 +333,81 @@ function bindButtons() {
 bindButtons();
 speech.onchange = () => { writer?.reset(); showSize(); };
 const mode = $('birdMode');
-let writer, loadingWriter;
+let writer, loadingWriter, linkTimer;
+const share = document.createElement('button');
+share.id = 'shareMode';
+share.hidden = true;
+share.setAttribute('aria-live','polite');
+mode.after(share);
+const linkLabels = {
+  fa:['کپی لینک','کپی شد'], en:['Copy link','Copied'], ar:['نسخ الرابط','تم النسخ'],
+  tr:['Bağlantıyı kopyala','Kopyalandı'], ru:['Скопировать ссылку','Скопировано']
+};
+function syncModeUrl(path=location.href) {
+  const url = new URL(path,location.href);
+  if ($('typewriter').hidden) url.searchParams.delete('mode');
+  else {
+    url.searchParams.set('mode','choghoki');
+    if(locale==='en') url.searchParams.set('lang','en');
+  }
+  history.replaceState(history.state,'',url);
+}
+share.onclick = async () => {
+  const url = new URL(uiPath(locale),location.href);
+  url.searchParams.set('mode','choghoki');
+  if(locale==='en') url.searchParams.set('lang','en');
+  try {
+    await navigator.clipboard.writeText(url.href);
+    share.textContent = linkLabels[locale][1];
+    clearTimeout(linkTimer);
+    linkTimer = setTimeout(()=>share.textContent=linkLabels[locale][0],1800);
+  } catch { window.prompt(linkLabels[locale][0],url.href); }
+};
 function modeLabel() {
   mode.querySelector('span').textContent = {
-    fa:'حالت چقوکی', en:'Choghoki mode', ru:'Режим Чогоки', tr:'Çogoki modu', ar:'وضع تشغوكي'
+    fa:'حالت چُغُکی', en:'Choghoki mode', ru:'Режим Чогоки', tr:'Çogoki modu', ar:'وضع تشغوكي'
   }[locale];
+  share.textContent = linkLabels[locale][0];
   writer?.localize();
 }
 modeLabel();
-mode.onclick = async () => {
-  const enabled = $('typewriter').hidden;
+let languagesReady=false, sceneReady=false;
+function refreshSkeleton(){
+  const loading=!$('typewriter').hidden && !(languagesReady && sceneReady);
+  document.documentElement.classList.toggle('loading-studio',loading);
+  $('stage').setAttribute('aria-busy',String(loading));
+}
+async function setMode(enabled) {
   $('typewriter').hidden = !enabled;
   mode.setAttribute('aria-checked', String(enabled));
+  share.hidden = !enabled;
+  document.querySelector('meta[name=theme-color]').content = enabled ? '#071115' : '#f8f6ed';
+  const tools=document.querySelector('.tools');
+  if(enabled){
+    document.querySelector('header').append($('voiceLanguage'));
+    tools.append($('copy'));
+  }else{
+    tools.prepend($('voiceLanguage'));
+    document.querySelector('.row').append($('copy'));
+  }
+  refreshSkeleton();
+  syncModeUrl();
   if (enabled && !writer) {
     try {
-      loadingWriter ??= import('./writer.js?v=1').then(m=>m.createWriter(output,speech));
+      loadingWriter ??= import('./writer.js?v=2').then(m=>m.createWriter(output,speech));
       writer = await loadingWriter;
+      writer.ready.finally(()=>{sceneReady=true;refreshSkeleton()});
     } catch {
       loadingWriter = null;
-      $('typewriter').hidden = true;
-      mode.setAttribute('aria-checked','false');
+      await setMode(false);
       statusMessage(t.reload);
       return;
     }
   }
   writer?.enable(!$('typewriter').hidden);
-};
+}
+mode.onclick = () => setMode($('typewriter').hidden);
+if(params.get('mode')==='choghoki') setMode(true);
 
 $('language').disabled = true;
 async function initLanguages() {
@@ -373,4 +423,4 @@ async function initLanguages() {
   writer?.reset();
   return showSize();
 }
-initLanguages().catch(()=>statusMessage(t.reload));
+initLanguages().catch(()=>statusMessage(t.reload)).finally(()=>{languagesReady=true;refreshSkeleton()});

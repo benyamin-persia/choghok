@@ -1,10 +1,11 @@
 import {Vector3,Quaternion} from 'three';
 
 // Accumulate rotations in camera coordinates. No translation, no pole constraint.
-export function turntable(canvas,camera,centerY=0,tap=()=>{}){
+export function turntable(canvas,camera,centerY=0,tap=()=>{},desk=false){
  const target=new Quaternion(),view=new Quaternion(),spin=new Quaternion();
  const home=camera.quaternion.clone(),center=new Vector3(0,centerY,0);
  let distance=camera.position.distanceTo(center);
+ const up=new Vector3(0,1,0), right=new Vector3(1,0,0);
  const axis=new Vector3(),pointers=new Map();
  let zoom=1,need=true,dragged=false,previous=0;
  // Start the idle delay on the last input or after all fingers have lifted.
@@ -20,6 +21,15 @@ export function turntable(canvas,camera,centerY=0,tap=()=>{}){
    interact();
    const len=Math.hypot(x,y);
    if(!len)return;
+   if(desk){
+     // Orbit the desk without rolling the text upside down or going below it.
+     const q=home.clone().multiply(target);
+     const offset=new Vector3(0,0,1).applyQuaternion(q);
+     const yaw=Math.atan2(offset.x,offset.z)-x;
+     const elevation=Math.max(.2,Math.min(1.51,Math.asin(offset.y)+y));
+     q.setFromAxisAngle(up,yaw).multiply(spin.setFromAxisAngle(right,-elevation));
+     target.copy(home).invert().multiply(q);need=true;return;
+   }
    spin.setFromAxisAngle(axis.set(-y,-x,0).normalize(),len);
    target.multiply(spin).normalize();need=true;
  }
@@ -54,7 +64,7 @@ export function turntable(canvas,camera,centerY=0,tap=()=>{}){
    const old=pointers.size===2?gap():0;
    p.x=e.clientX;p.y=e.clientY;
    if(pointers.size===1){
-     const s=5.8/Math.min(canvas.clientWidth,canvas.clientHeight);
+     const s=(desk?3.5:5.8)/Math.min(canvas.clientWidth,canvas.clientHeight);
      rotate(dx*s,dy*s);
    }else if(old>2)magnify(gap()/old);
  };

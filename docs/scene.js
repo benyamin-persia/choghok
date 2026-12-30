@@ -1,4 +1,4 @@
-import {turntable} from './turn.js?v=2';
+import {turntable} from './turn.js?v=3';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 export function studio(container,clip,reduced){
@@ -7,16 +7,38 @@ export function studio(container,clip,reduced){
  renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=T.PCFSoftShadowMap;
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-3.95,3.95,3.402,-3.402,.1,60);
- camera.position.set(0,7.95,14);camera.lookAt(0,2.15,0);
+ const night=!!clip.dictation;
+ if(night)camera.position.set(0,15,7.8);else camera.position.set(0,7.95,14);camera.lookAt(0,2.15,0);
  const pi=Math.PI, V=(...args)=>new T.Vector3(...args), add=(p,m,x=0,y=0,z=0)=>{p.add(m);m.position.set(x,y,z);return m};
  const group=(p,x,y,z)=>add(p,new T.Group(),x,y,z);
  const model=group(scene,0,0,0);
+ if(night){
+   const key=add(scene,new T.SpotLight('#ffedc5',260,22,.69,.94,2),-3.1,9,3.8);
+   key.target=add(scene,new T.Object3D(),0,1.3,0);
+   key.castShadow=true;
+   renderer.shadowMap.type=T.PCFShadowMap;
+   key.shadow.mapSize.set(1024,1024);key.shadow.radius=3.6;
+   key.shadow.camera.near=3;key.shadow.camera.far=18;
+   key.shadow.normalBias=.009;key.shadow.bias=-.00015;
+   add(scene,new T.HemisphereLight('#d5ecff','#547381',.54));
+   add(scene,new T.DirectionalLight('#74dcff',1.45),3,4,-5);
+   const [pool,mask]=canvasTexture(512,512);
+   const fade=mask.createRadialGradient(256,256,80,256,256,254);
+   fade.addColorStop(0,'white');fade.addColorStop(.58,'#888');fade.addColorStop(1,'black');
+   mask.fillStyle=fade;mask.fillRect(0,0,512,512);
+   pool.colorSpace=T.NoColorSpace;
+   const desk=add(scene,new T.Mesh(new T.PlaneGeometry(10,10),
+     new T.MeshStandardMaterial({color:'#344642',roughness:.89,alphaMap:pool,transparent:true,depthWrite:false})),0,-.01,0);
+   desk.renderOrder=-2;
+   desk.rotation.x=-pi/2;desk.receiveShadow=true;
+ }else{
  const light=add(scene,new T.DirectionalLight('#fff2e9',1.92),-4,8,5);
  light.castShadow=true; light.shadow.mapSize.set(1024,1024);light.shadow.radius=3;light.shadow.normalBias=.012;light.shadow.bias=-.0004;
  Object.assign(light.shadow.camera,{left:-4,right:4,top:5.5,bottom:-3,near:.1,far:20});
  add(scene,new T.HemisphereLight('#fff8ee','#e7ddd6',1.75));
  add(scene,new T.DirectionalLight('#fffef7',1.99),4,5,-4);
  add(scene,new T.DirectionalLight('#b8f7ff',.64),5,1,2);
+ }
  const mat=(color,roughness=.52,metalness=.03)=>new T.MeshStandardMaterial({color,roughness,metalness});
  const materials=new Map();
  const mesh=(p,geo,m,x,y,z)=>{
@@ -122,7 +144,7 @@ export function studio(container,clip,reduced){
  for(const d of [-1,1])ball(bird,d*.43,-1.48,.14,.29,.14,.32,gold);
 
  // The keyboard faces Choghok. The paper rolls out on the reader's side.
- const machine=group(model,.18,0,.93);machine.rotation.y=-.14;
+ const machine=group(model,.18,0,.93);machine.rotation.y=night?0:-.14;
  box(machine,0,.125,0,3.75,.24,2.08,.112,ink);
  box(machine,0,.69,0,3.98,1.16,2.22,.233,sea);
  box(machine,0,.949,0,3.99,.89,2.23,.215,aqua);
@@ -193,7 +215,7 @@ export function studio(container,clip,reduced){
   cyl(machine,d*1.687,.894,1.138,.074,.053,brass,'z');
  }
  const sheet=group(machine,0,1.221,1.176);
- const [tex,paper]=canvasTexture(960,480);
+ const [tex,paper]=canvasTexture(960,night?760:480);
  tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;
  const pg=new T.PlaneGeometry(3.034,1,1,42);
  const pp=pg.attributes.position;
@@ -202,7 +224,8 @@ export function studio(container,clip,reduced){
    pp.setXYZ(i,pp.getX(i),-f*1.119,.01+.24*f+.255*f**6);
  }
  pg.computeVertexNormals();
- mesh(sheet,pg,new T.MeshStandardMaterial({map:tex,side:T.DoubleSide,roughness:.87}),0,0,0);
+ const page=mesh(sheet,pg,new T.MeshStandardMaterial({map:tex,side:T.DoubleSide,roughness:.87}),0,0,0);
+ if(night)page.material.shadowSide=T.BackSide;
  cyl(machine,0,1.225,1.261,.055,3.39,chrome,'x');
  const carriage=box(machine,0,1.239,1.305,.287,.141,.14,.058,brass);
  let carriageTarget=0,feed=0,prev='',lineAt=-2,lines=0;
@@ -210,10 +233,10 @@ export function studio(container,clip,reduced){
   const fa=clip.dictation?clip.rtl:document.documentElement.lang==='fa';
   if(prev===text+typing+fa)return;
   prev=text+typing+fa;
-  paper.fillStyle='#fffdf0';paper.fillRect(0,0,960,480);
+  paper.fillStyle='#fffdf0';paper.fillRect(0,0,960,paper.canvas.height);
   for(let i=0;i<10;i++){paper.fillStyle='#ebdfc5';paper.beginPath();paper.arc(29+i*100,33,9,0,pi*2);paper.fill()}
   paper.font=fa?'700 66px V, Tahoma':'bold 58px monospace';
-  if(clip.dictation)paper.font='700 64px Vazir, sans-serif';
+  if(night)paper.font='650 70px Vazir, sans-serif';
   paper.direction=fa?'rtl':'ltr';paper.textAlign=fa?'right':'left';paper.fillStyle='#123f3c';
   let rows=[''];
   // Reserve space for each whole word so it never jumps mid-keystroke.
@@ -226,6 +249,28 @@ export function studio(container,clip,reduced){
        rows[rows.length-1]+=c;
      }
    }else if(width>(clip.dictation?820:859))rows.push(word);else rows[rows.length-1]=(row+' '+word).trim();
+  }
+  if(night){
+    // Slide the last printed rows through the reading area. Cropping the
+    // texture instead of scaling it keeps the type size constant.
+    if(rows.length!==lines){lineAt=t;lines=rows.length}
+    feed=Math.min(lines-1,2);
+    const visible=rows.slice(-4);
+    const baseline=175;
+    for(let i=0;i<visible.length;i++){
+      const y=baseline+i*115;
+      if(lines>3 && !i)continue;
+      paper.fillStyle='#cee0da';paper.fillRect(60,y+22,840,4);
+      paper.fillStyle='#142d30';paper.fillText(visible[i],fa?900:60,y);
+    }
+    const end=paper.measureText(visible.at(-1)+(text.endsWith(' ')?' ':'')).width;
+    if(typing) {
+      paper.fillStyle='#db5425';
+      paper.fillRect(fa?888-end:65+end,baseline+(visible.length-1)*115-52,9,65);
+    }
+    carriageTarget=(fa?-1:1)*(-1.23+end/336);
+    tex.needsUpdate=true;
+    return;
   }
   if(rows.length!==lines){lineAt=t;lines=rows.length}
   rows=rows.slice(-3);
@@ -254,12 +299,12 @@ export function studio(container,clip,reduced){
   ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-2*(e.clientY-b.top)/b.height},camera);
   if(ray.intersectObject(stand,true).length)clip.toggle();
   else if(!reduced.matches&&ray.intersectObject(bird,true).length)jump=t;
- });
+ },night);
  // Keep the entire solid model in frame as the camera rotates. Extra
  // headroom is taken only from empty space already above the illustration.
  const bounds=[],view=new T.Matrix4();
  model.traverse(obj=>{
-   if(!obj.isMesh||!obj.castShadow)return;
+   if(!obj.isMesh||!obj.castShadow||(night&&obj.parent===sheet))return;
    const g=obj.geometry;
    if(g.type==='TubeGeometry'){
      // Swept curves (especially the cable and headband) have large empty
@@ -304,6 +349,23 @@ export function studio(container,clip,reduced){
      const dy=Math.abs(m[1])*r.x+Math.abs(m[5])*r.y+Math.abs(m[9])*r.z;
      left=Math.min(left,x-dx);right=Math.max(right,x+dx);
      bottom=Math.min(bottom,y-dy);top=Math.max(top,y+dy);
+   }
+   if(night){
+     // The flexible page changes length and can be closest to any edge.
+     view.multiplyMatrices(camera.matrixWorldInverse,sheet.matrixWorld);
+     const corner=V();
+     for(let i=0;i<pp.count;i+=2){
+       for(let j=i;j<i+2;j++){
+         corner.fromBufferAttribute(pp,j).applyMatrix4(view);
+         left=Math.min(left,corner.x);right=Math.max(right,corner.x);
+         bottom=Math.min(bottom,corner.y);top=Math.max(top,corner.y);
+       }
+     }
+     const x=(left+right)*.38,y=(bottom+top)/2;
+     const z=Math.min(camera.zoom*1.12,Math.min(3.65,3.8*innerWidth/container.clientWidth)/Math.max(right-x,x-left),6.23/(top-bottom));
+     camera.left=(x-3.95/z)*camera.zoom;camera.right=(x+3.95/z)*camera.zoom;
+     camera.top=(y+3.402/z)*camera.zoom;camera.bottom=(y-3.402/z)*camera.zoom;
+     camera.updateProjectionMatrix();return;
    }
    const z=Math.min(camera.zoom,(frame.right-frame.left)/(right-left),(frame.ceiling-frame.floor)/(top-bottom));
    const x=T.MathUtils.clamp(0,right-frame.right/z,left-frame.left/z);
@@ -393,7 +455,7 @@ export function studio(container,clip,reduced){
    const impulse=pause?0:Math.exp(-(((since-.04)/.078)**2));
    const breath=Math.sin(t*2.36);
    bird.position.y=3.11+.018*breath+.33*hop-.016*impulse;
-   body.rotation.x=.235-.167*rest+.026*breath+.016*impulse;
+   body.rotation.x=(night?-.32:.235)-.167*rest+.026*breath+.016*impulse;
    body.rotation.y=-.286+.058*Math.sin(t*1.38)-.28*rest;
    body.rotation.z=reduced.matches?-.035:smooth(body.rotation.z,-.034*lean*(1-rest)+.029*Math.sin(t*1.9)-.126*hop,12,dt);
    body.updateMatrix();
@@ -480,7 +542,26 @@ export function studio(container,clip,reduced){
   dots.forEach((d,i)=>d.scale.y=(.57+lev*1.15)*(.38+.51*Math.cos(t*4.1-i*.76)**2+.55*Math.sin(i*.43)**2));
   sparks.forEach((s,i)=>{s.rotation.y=Math.sin(t*1.4+i*2)*.61;s.rotation.z=.22*Math.cos(t*1.15+i);s.position.y=s.userData.base+.052*Math.sin(t*1.6+i)});
   drawPaper(text,!reduced.matches&&(t-step<.36||t%1.18<.65),clip.dictation?[]:preview?previewWords:spokenWords);
-  if(!reduced.matches){
+  if(night){
+    // Feed the sheet over the platen and down onto the desk. Use arc length
+    // along the bend so letters stay upright as the page unrolls.
+    const length=1.6+.38*feed;
+    sheet.userData.length=reduced.matches?length:smooth(sheet.userData.length||1.98,length,12,dt);
+    const reach=sheet.userData.length;
+    const scroll=lines>3?1-(reduced.matches?0:Math.exp(-14*(t-lineAt))):0;
+    tex.repeat.y=reach/3.034*720/760;
+    tex.offset.y=1-tex.repeat.y-scroll*115/760;
+    const bend=1.47, angle=1.38;
+    for(let i=0;i<pp.count;i++){
+      const s=(1-pg.attributes.uv.getY(i))*reach;
+      const a=Math.max(0,angle-s/bend);
+      const drop=bend*(Math.cos(a)-Math.cos(angle));
+      const forward=bend*(Math.sin(angle)-Math.sin(a))+Math.max(0,s-angle*bend);
+      const curl=Math.max(0,1-(reach-s)/.43);
+      pp.setXYZ(i,pp.getX(i),-drop+.08*curl*curl,.04+forward);
+    }
+    pp.needsUpdate=true;pg.computeVertexNormals();
+  }else if(!reduced.matches){
     // The roller feeds a line, then the free edge flexes and settles.
     const a=t-step,b=t-lineAt;
     const flex=.058*Math.sin(36*a)*Math.exp(-12*a)+.19*Math.sin(16*b)*Math.exp(-5*b);

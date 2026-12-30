@@ -9,17 +9,10 @@ const now = () => performance.now()/1000;
 
 export function createWriter(output,speech) {
   const stage = document.getElementById('stage');
-  const keyboard = document.getElementById('keyboard');
-  const caps = Array.from({length:73},()=>{
-    const key = document.createElement('span');
-    keyboard.append(key);
-    return key;
-  });
-  caps[72].textContent = '␣';
   const paper = document.createElement('div');
   paper.dir = 'auto';
   const state = {sequence:[],rows:[],text:''};
-  let enabled=false, letters, nextSlot, fixed, active, pending, frame, volume=0, heard=0;
+  let enabled=false, letters, nextSlot, fixed, pending, frame, volume=0, heard=0;
   const clip = {
     dictation:true, toggle:()=>{}, localize:()=>{},
     fallback() {stage.classList.add('flat'); stage.replaceChildren(paper)},
@@ -32,15 +25,16 @@ export function createWriter(output,speech) {
   };
   installKeys(document.querySelector('.modes'),stage,clip,true);
   const sound = document.getElementById('typingSound');
+  clip.localize();
   clip.fallback();
-  import('../scene.js?v=6').then(({studio})=>{
+  const ready=Promise.all([import('../scene.js?v=7'),document.fonts.ready]).then(([{studio}])=>{
     studio(stage,clip,reduced);
     stage.classList.remove('flat');
+    return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
   }).catch(()=>clip.fallback());
 
   function label() {
     state.rows = Array.from({length:6},(_,i)=>letters.slice(i*12,i*12+12));
-    letters.forEach((c,i)=>caps[i].textContent=c);
   }
   function keyFor(c) {
     if (/^\s+$/u.test(c)) return 72;
@@ -57,13 +51,12 @@ export function createWriter(output,speech) {
   }
   function print(text) {
     state.text = text;
-    paper.textContent = text.slice(-65);
+    paper.textContent = text.slice(-115);
     clip.rtl = /^[^\p{L}]*[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(text);
   }
   function reset() {
     cancelAnimationFrame(frame);
     pending=null;
-    active?.classList.remove('down');
     state.sequence=[];
     letters=alphabet(speech.value);
     nextSlot=fixed=letters.length;
@@ -77,16 +70,12 @@ export function createWriter(output,speech) {
     if (pending && time>=pending.at) {
       pending.at=time;
       state.sequence=state.sequence.slice();
-      active?.classList.remove('down');
-      active=caps[pending.index];
-      active.classList.add('down');
       clip.keySound?.(pending.index===72);
       print(pending.text);
       pending=null;
       schedule(time);
     }
     if (pending || time-state.sequence.at(-1).at<.13) frame=requestAnimationFrame(tick);
-    else active?.classList.remove('down');
   }
   let target='', previous='';
   function schedule(time) {
@@ -134,15 +123,15 @@ export function createWriter(output,speech) {
     print(fresh.slice(0,live?n:Math.max(n,fresh.length-28)).join(''));
     schedule(now());
     if (pending) frame=requestAnimationFrame(tick);
-    else active?.classList.remove('down');
   }
   document.addEventListener('visibilitychange',()=>{if(enabled) reset()});
   return {
+    ready,
     enable(on) {
       enabled=on;
       reset();
       if(sound) sound.hidden=!on;
-      if(on) clip.startSound?.();
+      if(on && navigator.userActivation?.isActive) clip.startSound?.();
     },
     resumeSound() { if(enabled) clip.startSound?.(); },
     localize:clip.localize, reset, update,
