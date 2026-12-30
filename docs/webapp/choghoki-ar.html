@@ -41,12 +41,12 @@
 <meta name="twitter:image" content="https://choghok.fun/share-choghoki-ar.png?v=cc758571ec">
 <meta name="twitter:image:alt" content="وضع تشغوكي | إملاء صوتي بآلة كاتبة ثلاثية الأبعاد">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"وضع تشغوكي | إملاء صوتي بآلة كاتبة ثلاثية الأبعاد","url":"https://choghok.fun/webapp/choghoki-ar.html","inLanguage":"ar","description":"اختر لغة التحدث وشاهد الطائر يكتب كلماتك على الورق مباشرة.","applicationCategory":"ProductivityApplication","operatingSystem":"Any","browserRequirements":"JavaScript, WebAssembly, Web Audio API","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://github.com/ohmydevops/choghok/blob/main/LICENSE","image":"https://choghok.fun/share-choghoki-ar.png?v=cc758571ec"}</script>
-<link rel="stylesheet" href="app.css?v=17">
+<link rel="stylesheet" href="app.css?v=18">
 <script>document.documentElement.classList.add("loading-studio")</script>
 <script defer src="../locale.js?v=2"></script>
 <script defer src="messages.js?v=4"></script>
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
-<script defer src="app.js?v=17" onerror="document.documentElement.classList.remove('loading-studio')"></script>
+<script defer src="app.js?v=18" onerror="document.documentElement.classList.remove('loading-studio')"></script>
 <link rel="stylesheet" href="pickers.css?v=4">
 <script defer src="pickers.js?v=2"></script>
 <link rel="stylesheet" href="pwa.css?v=1">
@@ -86,6 +86,7 @@
 </div>
 <div class="signal" aria-hidden="true"><i></i><i></i></div>
 <noscript>فعّل JavaScript لتحويل الصوت إلى نص.</noscript>
+<div class="studioDock">
 <div class="tools">
 <div id="voiceLanguage">
 <label for="speech" id="label">لغة الكلام</label>
@@ -95,6 +96,7 @@
 <button id="record" disabled><i></i><span id="action">بدء النسخ المباشر</span></button>
 <button id="pick" disabled>اختيار ملف صوتي</button>
 <input type="file" id="file" accept="audio/*" hidden>
+</div>
 </div>
 <div id="meter" hidden><progress id="progress" max="100" value="0" aria-labelledby="status"></progress><div id="amount"></div></div>
 <p id="status" role="status"></p>

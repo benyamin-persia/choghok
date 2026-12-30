@@ -109,10 +109,34 @@ const server = http.createServer((req,res)=>{
     await greeting.waitFor({state:'visible'});
     assert.match(await greeting.textContent(),/😄.*آروم و شمرده/);
     assert.equal(await greeting.locator('a').evaluate(a=>a.href),base+'/fa.html#download');
-    assert(await greeting.evaluate(el=>el.getBoundingClientRect().bottom<document.getElementById('stage').getBoundingClientRect().top));
+    const fitsStudio = () => page.evaluate(()=>{
+      const rect=id=>document.getElementById(id).getBoundingClientRect();
+      const root=document.documentElement;
+      const bubble=rect('birdWelcome');
+      return root.scrollHeight<=innerHeight && root.scrollWidth<=innerWidth &&
+        rect('status').bottom<=innerHeight && rect('record').bottom<=innerHeight &&
+        (!bubble.width || (bubble.top>=rect('typewriter').top && bubble.left>=0 &&
+          bubble.right<=innerWidth && bubble.bottom<rect('record').top));
+    });
+    assert(await fitsStudio());
     assert(await page.isHidden('#speechTip'));
+    await page.setViewportSize({width:1318,height:963});
+    const canvas=page.locator('#stage canvas');
+    await canvas.waitFor();
+    assert.equal(await canvas.getAttribute('title'),null);
+    await canvas.press('ArrowLeft');
+    await canvas.press('ArrowLeft');
+    await wait(()=>Math.abs(new DOMMatrix(getComputedStyle(document.getElementById('birdWelcome')).transform).m13)>.05);
+    assert(await fitsStudio());
+    await canvas.press('0');
     await greeting.evaluate(el=>el.getAnimations()[0].finish());
     await greeting.waitFor({state:'hidden'});
+    assert(await fitsStudio());
+    await page.click('#replayWelcome');
+    await greeting.waitFor({state:'visible'});
+    await page.click('#replayWelcome');
+    assert(await greeting.isHidden());
+    await page.setViewportSize({width:390,height:844});
     await page.click('#birdMode');
     await page.click('#birdMode');
     await page.waitForFunction(()=>document.getElementById('stage').getAttribute('aria-busy')==='false');

@@ -341,6 +341,18 @@ export function studio(container,clip,reduced){
   if(ray.intersectObject(stand,true).length)clip.toggle();
   else if(!reduced.matches&&ray.intersectObject(bird,true).length)jump=t;
  },night);
+ // Project the headband into the DOM so the caption can keep a real,
+ // keyboard-accessible link. The head silhouette rises above the band
+ // when looking down at the desk.
+ const crown=V(),headCenter=V();
+ if(clip.caption)canvas.removeAttribute('title');
+ function positionCaption(){
+   crown.set(0,1.96,0).applyMatrix4(body.matrixWorld).project(camera);
+   headCenter.setFromMatrixPosition(body.matrixWorld).project(camera);
+   const m=camera.matrixWorld.elements;
+   const top=Math.max(crown.y,headCenter.y+1.38*camera.projectionMatrix.elements[5]);
+   clip.caption.place((1+crown.x)/2,(1-top)/2,m[2],m[9],camera.zoom);
+ }
  // Keep the entire solid model in frame as the camera rotates. Extra
  // headroom is taken only from empty space already above the illustration.
  const bounds=[],view=new T.Matrix4();
@@ -629,6 +641,7 @@ export function studio(container,clip,reduced){
     }
   }
   fit();
+  if(clip.caption?.visible)positionCaption();
   renderer.render(scene,camera);
  }
  canvas.addEventListener('webglcontextlost',()=>{

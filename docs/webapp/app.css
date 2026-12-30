@@ -25,7 +25,7 @@ h1{font-size:clamp(32px,3.7vw,46px);line-height:1.22;letter-spacing:-.055em;font
 [dir=rtl] #instructions{font-size:17px}
 
 section{--pad:clamp(20px,2.4vw,32px);padding:var(--pad);min-width:0;border-radius:24px;background:#fffefb;border:1px solid #dedfd2;box-shadow:0 4px 0 #73664c0c,0 16px 44px -14px #87643c24;display:flex;flex-direction:column}
-.tools,#voiceLanguage{display:contents}
+.tools,#voiceLanguage,.studioDock{display:contents}
 .console{background:linear-gradient(150deg,#ddf8ed 0%,#b3edda 100%);border-color:#a1d8c4;min-height:clamp(384px,53vh,530px)}
 .signal{flex:auto;position:relative;min-height:107px;margin:-6px -12px 16px;background:url(microphone.svg) center/contain no-repeat}
 .signal i{position:absolute;left:50%;top:50%;border:1.5px solid var(--green);border-radius:50%;width:80px;height:80px;transform:translate(-50%,-50%);opacity:0}
@@ -139,15 +139,21 @@ html:has(#typewriter:not([hidden])){
  background:radial-gradient(ellipse at 50% 42%,#23413f,transparent 58%) fixed,#060d13;
  color:#f8f6df;--muted:#aec6c5;--green:#82efca;--line:#ffffff26;--field:#13282c;
 }
-#clearPaper{display:none}
+#clearPaper,#replayWelcome{display:none}
 body:has(#typewriter:not([hidden])){
  width:min(95%,1200px);
+ display:flex;flex-direction:column;height:100svh;height:100dvh;
+ padding-bottom:max(clamp(10px,2.4vh,24px),env(safe-area-inset-bottom));
+ header,.studioDock,#meter,#status{flex:none}
  &::before{display:none}
  header{padding:14px 0;gap:5px;justify-content:flex-start}
  #home{font-size:18px;gap:7px;color:#c1d9d4}
  #home img{width:29px;height:29px}
  #home small{display:none}
- .modes{gap:5px}
+ .modes{gap:4px;padding:4px;border-radius:15px;background:#102125bd;border:1px solid #a3d8d326}
+ #replayWelcome{display:flex;width:34px;min-height:34px;padding:0;border-radius:9px;color:#b1c9c6;background:transparent;border:0}
+ #replayWelcome svg{width:19px;height:19px}
+ #replayWelcome:is(:hover,[aria-expanded=true]){color:#91f2ce;background:#81dabb18}
  #birdMode img{display:none}
  #birdMode[aria-checked=true]{background:#76e3bd12;color:#afdfd0;border-color:#76e3bd38}
  #birdMode:after{width:25px;height:15px;background:#48ac90 radial-gradient(circle at 8px 50%,#ecfff7 4px,transparent 5px)}
@@ -160,7 +166,12 @@ body:has(#typewriter:not([hidden])){
  .picker-trigger svg{width:14px;height:14px}
  .picker-trigger svg:last-child{width:12px;height:12px}
  #home{margin-inline-end:auto}
- #voiceLanguage{display:flex;align-items:center;justify-content:center;gap:6px;width:fit-content;max-width:100%;margin:0 auto;color:#c1d5d2}
+ .studioDock{
+  display:flex;align-items:center;justify-content:center;gap:14px;max-width:100%;margin:6px auto 0;
+  padding:7px;background:linear-gradient(165deg,#172e32,#0e1e25);border:1px solid #a3d8d331;
+  box-shadow:inset 0 1px #ffffff08,0 8px 26px #0003;border-radius:21px
+ }
+ #voiceLanguage{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding-inline-end:9px;color:#c1d5d2}
  #voiceLanguage #label{font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer}
  #voiceLanguage :is(#speech-trigger,#speech){width:auto;min-width:0;max-width:220px;margin:0;gap:4px;padding:2px 3px;min-height:38px;border:0;border-radius:6px;background:transparent;font-size:15px;font-weight:700;color:#8ce6c8}
  #voiceLanguage #speech-trigger:is(:hover,[aria-expanded=true]){background:#81dabb12}
@@ -170,15 +181,17 @@ body:has(#typewriter:not([hidden])){
  #voiceLanguage #download:before{content:'!';mask:none;background:#ffcb7a}
  #voiceLanguage #download:hover{background:#ffcb7a14}
  main,.console,.intro{display:contents}
- .modes{z-index:1;position:absolute;top:14px;left:50%;transform:translateX(-50%);margin:0;justify-content:center;width:max-content;max-width:100%;flex-wrap:wrap}
+ .modes{z-index:1;position:absolute;top:14px;left:50%;transform:translateX(-50%);margin:0;justify-content:center;width:max-content;max-width:100%}
+ .modes :is(#shareMode,#typingSound){border-color:transparent;background:transparent}
  #title,#instructions{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
- #typewriter{position:relative;width:min(100%,max(410px,calc((100svh - 169px)*1.16)));margin:auto;overflow:clip}
-
- #stage{width:100%;aspect-ratio:7.9/6.804;position:relative;transform-origin:center bottom}
+ /* The controls and live status take their natural height at every width. */
+ #typewriter{position:relative;container-type:size;flex:1 1 0;min-height:0;display:grid;grid-template:100% / 100%;place-items:center;overflow:clip}
+ #stage{width:min(100%,116cqh);aspect-ratio:7.9/6.804;position:relative;transform-origin:center bottom}
  #birdWelcome[hidden]+#stage{transition:scale .55s ease-out}
  #stage canvas{position:absolute;inset:0;width:100%;mask-image:linear-gradient(transparent,#000 4%,#000 96%,transparent),linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-composite:intersect}
  #stage.flat{background:url(../perch.svg) center top/auto 62% no-repeat;display:flex;align-items:end;justify-content:center}
- #stage.flat div{font:20px/1.65 Samim,Caveat,Vazir,sans-serif;width:80%;height:39%;overflow:hidden;display:flex;align-items:end;justify-content:center;background:#fff9de;color:#143a3b;padding:12px;box-shadow:0 12px 30px #0009;overflow-wrap:anywhere}
+ #stage.flat div{font:20px/1.65 Samim,Caveat,Vazir,sans-serif;width:80%;height:39%;overflow:hidden;display:flex;align-items:end;justify-content:center;background:#fff9de;color:#143a3b;padding:12px;box-shadow:0 12px 30px #0009;overflow-wrap:anywhere;border-radius:12px}
+ #stage.flat div:empty{visibility:hidden}
  :is(#shareMode,#typingSound,#pick,.picker-trigger,select){background:#c9fff807;border-color:#a3d8d326;color:#b1c9c6}
  :is(#shareMode,#typingSound,#pick,.picker-trigger):hover{background:#234247}
  .picker-panel{color:#17373b}
@@ -186,7 +199,8 @@ body:has(#typewriter:not([hidden])){
  #record,#download{background:#81dabb;color:#103532;box-shadow:none;border-radius:11px}
  #record.active,.console:has(#meter:not([hidden])) #download{background:#ac432d;color:white}
  #download:before,#record:before{color:inherit}
- #status,#amount{color:#b4dcd2;margin-top:10px}
+ #status,#amount{color:#b4dcd2;margin:8px auto 0;max-width:min(100%,600px);font-size:13px;font-weight:500;line-height:1.55;text-wrap:pretty}
+ #status[data-model=ready]{color:#98bcb6;font-size:12px}
  #meter{width:min(90%,380px);margin:8px auto 0}
  #meter progress{height:5px}
  #amount,.console:has(#meter:not([hidden])) #status{font-size:12px;margin:4px 0 0;line-height:1.4}
@@ -196,11 +210,9 @@ body:has(#typewriter:not([hidden])){
  .tools #record{min-width:104px}
  .tools #record:not(.active):hover:enabled{background:#96e8ca;color:#103532}
  #copy:disabled{display:none}
- .tools{display:grid;grid-template-columns:44px minmax(0,auto) 44px;justify-content:center;align-items:center;gap:8px;margin:6px auto 2px}
- .tools :is(#record,#download){grid-area:1/2}
+ .tools{display:flex;align-items:center;gap:5px;flex:none}
+ .tools #copy{order:-1}
  .tools #copy,.tools #clearPaper{width:44px;min-height:44px;gap:0;border:0;padding:0;border-radius:10px;background:transparent;color:#a9d7ce;font-size:0}
- .tools #copy{grid-area:1/1}
- .tools #clearPaper{grid-area:1/3}
  .console:has(#speech:enabled) .tools:has(#copy:enabled) #clearPaper{display:flex}
  .tools #copy:before,.tools #clearPaper svg{width:19px;height:19px}
  .tools #copy:hover{background:#81dabb18}
@@ -208,14 +220,8 @@ body:has(#typewriter:not([hidden])){
  .console:has(#record.active) #status{font-size:11px;font-weight:400;margin-top:2px;color:#99bbb5}
  .tools :is(#record,#download,#pick){margin:0;width:auto;min-height:42px;max-width:100%;font-size:17px;line-height:1.4;padding:6px 18px;gap:7px}
 
- @media(max-width:1100px){
-  /* Let progress and controls take their actual height, then fit the scene. */
-  display:flex;flex-direction:column;height:100svh;padding-bottom:max(8px,env(safe-area-inset-bottom));
-  header,.tools,#voiceLanguage,#meter,#status{flex:none}
-  #typewriter{container-type:size;flex:1 0 80px;min-height:0;display:grid;grid-template-columns:100%;place-items:center;width:100%;margin:0}
-  #stage{width:min(100%,116cqh)}
-  header{flex-wrap:wrap}
-  .modes{position:static;transform:none;width:100%;margin-bottom:6px}
+ @media(max-width:940px){
+  .modes{position:static;transform:none;margin-inline-start:6px}
   header{padding:10px 0}
   .tools{gap:7px}
   #home small{display:none}
@@ -224,19 +230,19 @@ body:has(#typewriter:not([hidden])){
   #birdMode,#shareMode,#typingSound{min-height:34px}
   #typingSound{width:34px}
  }
- @media(max-width:600px){
+ @media(max-width:720px){
   header{flex-wrap:nowrap;gap:2px;padding:8px 0}
   .modes{display:contents}
   #home{min-width:40px;height:44px;justify-content:center;margin:0}
   #home{margin-inline-end:auto}
-  #voiceLanguage{gap:4px}
-  @media(max-width:340px){
-   #voiceLanguage{gap:2px}
-   #voiceLanguage #label{font-size:13px}
-  }
+  .studioDock{gap:7px;padding:5px;border-radius:17px}
+  #voiceLanguage{gap:4px;padding-inline-end:3px}
+  #voiceLanguage #label{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .studioDock:has(#copy:enabled){flex-wrap:wrap;row-gap:0}
+  .studioDock:has(#copy:enabled) #voiceLanguage{max-width:100%}
   #voiceLanguage :is(#speech-trigger,#speech){min-height:44px;font-size:15px}
   #voiceLanguage #download{min-height:44px;font-size:12px;padding-inline:2px}
-  #language-trigger,#shareMode,#typingSound,#birdMode{
+  #language-trigger,#shareMode,#typingSound,#birdMode,#replayWelcome{
    order:2;flex:0 0 44px;width:44px;min-height:44px;gap:0;padding:0;font-size:0;
    justify-content:center;background:transparent;border:0;color:#b4d3cf
   }
@@ -245,34 +251,41 @@ body:has(#typewriter:not([hidden])){
   #shareMode.copied:before{content:'✓';mask:none;color:#81dabb;background:none;font:20px/1 Arial}
   #birdMode[aria-checked=true]{order:3;background:transparent}
   #birdMode:after{width:18px;height:18px;background:linear-gradient(45deg,transparent 46%,currentColor 47% 53%,transparent 54%),linear-gradient(-45deg,transparent 46%,currentColor 47% 53%,transparent 54%)}
-  #typewriter{width:100vw;margin-inline:calc(50% - 50vw)}
+  #typewriter{margin-inline:-2.5vw}
   #typewriter #stage:not(.flat){width:min(136%,116cqh)}
-  .tools{position:relative;padding-inline:6px}
   .tools :is(#record,#download){min-height:44px;font-size:18px}
   .tools #record{min-width:110px}
+ }
+ @media(max-height:500px){
+  padding-bottom:max(4px,env(safe-area-inset-bottom));
+  header{padding:3px 0}
+  .studioDock{margin-top:0;padding:3px}
+  #status{margin-top:3px}
  }
 }
 
 
 #birdWelcome{
- position:absolute;z-index:1;inset-inline:0;margin-inline:auto;top:3px;
- width:fit-content;max-width:min(92%,490px);padding:10px 19px;
- border-radius:18px;background:#e3faef;color:#345b55;box-shadow:0 6px 22px #0003;
+ position:absolute;z-index:1;inset-inline:0;margin-inline:auto;top:6px;transform-origin:50% 100%;
+ width:max-content;max-width:min(88%,490px);padding:12px 21px;
+ border:1px solid #fff9db;border-radius:22px;background:linear-gradient(165deg,#fffef0,#f6f1d8);
+ color:#365856;box-shadow:inset 0 2px 2px white,0 4px #d4cda9,0 12px 25px #0004;
  font-size:14px;line-height:1.65;text-align:center;text-wrap:balance;
- animation:bird-greeting 8.5s ease-in-out both
+ animation:bird-greeting 12s ease-in-out both
 }
 #birdWelcome:after{
- content:'';position:absolute;top:calc(100% - 1px);left:50%;margin-left:-10px;
- border:10px solid transparent;border-top-color:#e3faef
+ content:'';position:absolute;bottom:-8px;left:clamp(28px,calc(50% + var(--tail-x,0px)),100% - 28px);
+ margin-left:-9px;width:18px;height:18px;
+ transform:rotate(45deg);border-bottom-right-radius:4px;background:#f7f2db;box-shadow:3px 3px #d4cda9
 }
-#birdWelcome strong{display:block;color:#103934;font-size:15px;font-weight:700}
+#birdWelcome strong{display:block;color:#143a3b;font-size:16px;font-weight:700;margin-bottom:2px}
 #birdWelcome a{color:#006656;font-weight:750;text-decoration:underline;text-underline-offset:3px}
 #birdWelcome a:hover{color:#003e35}
-#birdWelcome:has(a:focus-visible){animation-play-state:paused;opacity:1!important}
-@media(hover:hover){#birdWelcome:has(a:hover){animation-play-state:paused;opacity:1!important}}
-@keyframes bird-greeting{0%,100%{opacity:0}5%,82%{opacity:1}}
+#birdWelcome:focus-within,body:has(#appGuide[open]) #birdWelcome{animation-play-state:paused;opacity:1!important}
+@media(hover:hover){#birdWelcome:hover{animation-play-state:paused;opacity:1!important}}
+@keyframes bird-greeting{0%,100%{opacity:0}3%,84%{opacity:1}}
 @media(max-width:500px),(max-height:550px){
- #birdWelcome{font-size:13px;line-height:1.55;padding:8px 12px;border-radius:14px}
+ #birdWelcome{font-size:13px;line-height:1.55;padding:8px 12px;border-radius:16px}
  #birdWelcome strong{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){
@@ -305,7 +318,9 @@ html.loading-studio{overflow:hidden;background:#060e14}
 }
 #speechTip button{flex:none;width:34px;min-height:34px;padding:0;font:22px/1 Arial;border:0;background:transparent;color:inherit}
 #speechTip button:hover{background:#619f9626}
-body:has(#typewriter:not([hidden])) #speechTip{bottom:calc(114px + env(safe-area-inset-bottom));background:#11272bfa;border-color:#73dbbd45;color:#d7f4ec}
+body:has(#typewriter:not([hidden])) #speechTip{top:calc(72px + env(safe-area-inset-top));bottom:auto;background:#11272bfa;border-color:#73dbbd45;color:#d7f4ec}
+body:has(#typewriter:not([hidden])) #speechTip.leaving{animation-name:tip-fade}
+@keyframes tip-fade{to{opacity:0}}
 #speechTip.leaving{animation:tip-out .35s ease-in forwards;pointer-events:none}
 
 @keyframes tip-in{from{transform:translateY(24px);opacity:0}}

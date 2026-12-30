@@ -462,37 +462,78 @@ share.onclick = async () => {
   } catch { window.prompt(linkLabels[locale][0],url.href); }
 };
 const welcome=$('birdWelcome'), stage=$('stage');
-const welcomeKey='choghok-bird-welcome';
-let welcomed=false, welcomeObserver;
+const welcomeKey='choghok-bird-welcome-v2';
+const replay=document.createElement('button');
+replay.id='replayWelcome';
+replay.type='button';
+replay.setAttribute('aria-controls',welcome.id);
+replay.setAttribute('aria-expanded','false');
+replay.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a9 8 0 0 1-9 8 11 11 0 0 1-3-.5L4 21l1.2-4.8A8 8 0 0 1 3 11a9 8 0 0 1 18 0Z"/><path d="M8 11h.1m3.9 0h.1m3.9 0h.1"/></svg>';
+share.after(replay);
+let welcomed=false, layout;
+const caption={
+  get visible(){return !!layout},
+  place(x,y,yaw,pitch,zoom){
+    const {width,height,limit,offset}=layout;
+    const anchor=(x-.5)*width;
+    const dx=Math.max(-limit,Math.min(limit,anchor));
+    // On a phone the card runs out of room before the bird does.
+    welcome.style.setProperty('--tail-x',Math.round(anchor-dx)+'px');
+    const dy=Math.max(0,offset+height*Math.min(y,.18)-Math.min(14,height*.02));
+    // Keep the words facing the reader, even when orbiting behind the desk.
+    const scale=Math.min(1.02,Math.max(.92,1+(zoom-1)*.14));
+    const tilt=(pitch-.85)*14;
+    // At rest, align the link and lettering to whole pixels.
+    welcome.style.transform=Math.abs(yaw)<.003 && Math.abs(tilt)<.1 && Math.abs(scale-1)<.001
+      ? `translate(${Math.round(dx)}px,${Math.round(dy)}px)`
+      : `translate3d(${dx}px,${dy}px,0) perspective(840px) rotateY(${yaw*17}deg) rotateX(${tilt}deg) scale(${scale})`;
+  }
+};
+const welcomeObserver=new ResizeObserver(fitWelcome);
 function fitWelcome(){
-  // Use the empty space above the bird on tall phones. Keep the paper
-  // anchored when we need a little more room for the speech bubble.
   const height=stage.offsetHeight;
   if(!height || welcome.hidden)return;
-  const gap=stage.offsetTop;
-  const room=welcome.offsetHeight+14;
-  welcome.style.top=Math.max(3,gap-room)+'px';
-  stage.style.scale=Math.min(1,Math.max(.45,1-(room+3-gap)/height));
+  const room=welcome.offsetHeight+26;
+  const scale=Math.min(1,Math.max(.38,1-(room-stage.offsetTop)/height));
+  stage.style.scale=scale;
+  layout={
+    width:stage.offsetWidth*scale, height:height*scale,
+    offset:stage.offsetTop+height*(1-scale)-room,
+    limit:Math.max(0,($('typewriter').clientWidth-welcome.offsetWidth)/2-18)
+  };
+  caption.place(.5,0,0,.85,1);
 }
 function hideWelcome(){
-  welcomeObserver?.disconnect();
+  welcomeObserver.disconnect();
+  layout=null;
   welcome.hidden=true;
+  replay.setAttribute('aria-expanded','false');
   stage.style.removeProperty('scale');
 }
-function showWelcome(){
-  if(welcomed || $('typewriter').hidden || document.hidden || !languagesReady ||
+function showWelcome(manual=false){
+  if((welcomed && !manual) || $('typewriter').hidden || document.hidden || !languagesReady ||
      document.documentElement.classList.contains('loading-studio'))return;
   welcomed=true;
   try{
-    if(sessionStorage.getItem(welcomeKey))return;
-    sessionStorage.setItem(welcomeKey,'1');
-  }catch{} // Still show it just once in this document if storage is blocked.
+    if(!manual && sessionStorage.getItem(welcomeKey))return;
+  }catch{}
   dismissTip();
   welcome.hidden=false;
+  replay.setAttribute('aria-expanded','true');
   fitWelcome();
-  welcomeObserver=new ResizeObserver(fitWelcome);
   for(const node of [welcome,stage,$('typewriter')])welcomeObserver.observe(node);
+  // Don't consume a session while the page is still loading or in the background.
+  requestAnimationFrame(()=>requestAnimationFrame(markWelcomeSeen));
 }
+function markWelcomeSeen(){
+  if(document.hidden)return;
+  try{sessionStorage.setItem(welcomeKey,'1')}catch{}
+}
+replay.onclick=()=>welcome.hidden?showWelcome(true):hideWelcome();
+document.addEventListener('visibilitychange',()=>{
+  welcome.style.animationPlayState=document.hidden?'paused':'';
+  if(!welcome.hidden && !document.hidden)requestAnimationFrame(markWelcomeSeen);
+});
 welcome.onanimationend=()=>{
   hideWelcome();
   if(!busy)showTip();
@@ -533,6 +574,8 @@ document.addEventListener('visibilitychange',showTip);
 speech.addEventListener('change',dismissTip);
 for(const button of [record,$('download')])button.addEventListener('click',dismissTip);
 function modeLabel() {
+  replay.title={fa:'پیام جوجو',en:'Choghok’s message',ar:'رسالة تشغوك',ru:'Сообщение Чогока',tr:'Çogok’un mesajı'}[locale];
+  replay.setAttribute('aria-label',replay.title);
   const [message,close]=tips[locale];
   tip.firstChild.textContent=message;
   tip.lastChild.setAttribute('aria-label',close);
@@ -590,9 +633,9 @@ async function setMode(enabled) {
   syncModeUrl();
   if (enabled && !writer) {
     try {
-      loadingWriter ??= import('./writer.js?v=7').then(m=>{
+      loadingWriter ??= import('./writer.js?v=8').then(m=>{
         reportScene(20);
-        return m.createWriter(output,speech,reportScene);
+        return m.createWriter(output,speech,reportScene,caption);
       });
       writer = await loadingWriter;
       writer.ready.finally(()=>reportScene(80));

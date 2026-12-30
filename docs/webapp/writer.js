@@ -7,14 +7,14 @@ const split = s => segmenter ? Array.from(segmenter.segment(s),x=>x.segment) : A
 const tail = value => value.slice(-512).trimStart().replace(/\s+/gu,' ');
 const now = () => performance.now()/1000;
 
-export function createWriter(output,speech,reportScene) {
+export function createWriter(output,speech,reportScene,caption) {
   const stage = document.getElementById('stage');
   const paper = document.createElement('div');
   paper.dir = 'auto';
   const state = {sequence:[],rows:[],text:''};
   let enabled=false, letters, nextSlot, fixed, pending, frame, volume=0, heard=0;
   const clip = {
-    dictation:true, toggle:()=>{}, localize:()=>{},
+    dictation:true, caption, toggle:()=>{}, localize:()=>{},
     fallback() {stage.classList.add('flat'); stage.replaceChildren(paper)},
     frame() {
       state.time = now();
@@ -36,7 +36,7 @@ export function createWriter(output,speech,reportScene) {
     reportScene(completed+=weight);
     return value;
   });
-  const ready=Promise.all([tracked(import('../scene.js?v=11'),35),tracked(Promise.all([document.fonts.ready,handwriting]),15)]).then(([{studio}])=>{
+  const ready=Promise.all([tracked(import('../scene.js?v=12'),35),tracked(Promise.all([document.fonts.ready,handwriting]),15)]).then(([{studio}])=>{
     studio(stage,clip,reduced);
     stage.classList.remove('flat');
     return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
