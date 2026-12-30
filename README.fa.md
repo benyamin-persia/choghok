@@ -3,7 +3,7 @@
 <p align="center" dir="rtl"><strong><a href="https://choghok.fun/webapp/fa.html">وب‌اپ</a></strong> · <a href="https://choghok.fun/fa.html">وب‌سایت</a> · <a href="README.md">English</a></p>
 
 <p align="center">
-  <a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.5/Choghok-1.4.5.apk"><img width="150" height="35" alt="دانلود اندروید" src="https://choghok.fun/android.svg"></a>
+  <a href="https://github.com/ohmydevops/choghok/releases/download/v1.4.6/Choghok-1.4.6.apk"><img width="150" height="35" alt="دانلود اندروید" src="https://choghok.fun/android.svg"></a>
   &nbsp;
   <a href="https://github.com/ohmydevops/choghok/releases/download/windows-v1.4.5/Choghok-Setup-x64.exe"><img width="150" height="35" alt="دانلود نصاب ویندوز" src="https://choghok.fun/windows.svg"></a>
 </p>
@@ -48,6 +48,7 @@
 برای جلسه یا مصاحبه مهم، فایل صوتی یا ویدیویی اصلی را انتخاب کن. چغک هر بخش از گفتار را کامل بررسی می‌کند و نتیجه ممکن است از زیرنویس زنده دقیق‌تر باشد.
 
 - **ضبط و فایل** — زبان گفتار را انتخاب کن. «شروع ضبط»، «فایل صوتی» یا «ویدیو» را بزن. در ویندوز زیر متن روی Word یا PDF بزن. در اندروید «ذخیره» را بزن و فرمت را انتخاب کن.
+- **ویجت ضبط سریع اندروید** — در «تنظیمات و راهنما»، «افزودن ویجت ضبط سریع» را بزن. با لمس چغک روی صفحهٔ اصلی، ضبط با زبان انتخاب‌شده شروع می‌شود.
 - **زیرنویس زنده (اندروید ۱۰ به بالا)** — «صدای گوشی» را بزن، مجوزها را تأیید کن و ویدیو را پخش کن. بعضی برنامه‌ها اجازه ضبط صدا نمی‌دهند.
 - **تایپ شناور (اندروید ۱۳ به بالا)** — «تایپ شناور» را بزن، «تایپ صوتی چغک» را در دسترس‌پذیری روشن کن و اجازه میکروفون بده. در برنامه دیگر روی کادر متن و بعد روی لوگوی چغک بزن. حرف بزن و با دکمه قرمز تمام کن.
 

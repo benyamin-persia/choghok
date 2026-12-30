@@ -40,7 +40,7 @@
   $('#zip').textContent = zip;
   $('.support span').textContent = contact;
   const downloadURLs = {
-    android: ['v1.4.5/Choghok-1.4.5.apk','1.4.5'],
+    android: ['v1.4.6/Choghok-1.4.6.apk','1.4.6'],
     windows: ['windows-v1.4.5/Choghok-Setup-x64.exe','1.4.5']
   };
 
@@ -181,7 +181,7 @@
   }
 
   async function load(){
-    const response = await fetch('./content/' + file + '?v=3');
+    const response = await fetch('./content/' + file + '?v=146');
     if(!response.ok) throw Error('Preview unavailable');
     const template = element('template');
     template.innerHTML = await response.text();

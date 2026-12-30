@@ -1,6 +1,6 @@
 # Choghok for Android
 
-[Download APK 1.4.5](https://github.com/ohmydevops/choghok/releases/download/v1.4.5/Choghok-1.4.5.apk) · Android 9+ · 37 MiB · [فارسی](README.fa.md)
+[Download APK 1.4.6](https://github.com/ohmydevops/choghok/releases/download/v1.4.6/Choghok-1.4.6.apk) · Android 9+ · 37 MiB · [فارسی](README.fa.md)
 
 Transcribe offline, caption videos or dictate directly into other apps.
 
@@ -16,11 +16,12 @@ Persian is included. Download other languages once. To change the interface, go 
 
 When online, Choghok checks [choghok.fun](https://choghok.fun/updates.json) for updates at launch. On Android, choose **Download** or **Later**.
 
-Open **Settings & help → Which permissions does Choghok need and why?** to see what each permission does or review [the Android source for this version](https://github.com/ohmydevops/choghok/tree/v1.4.5/Android).
+Open **Settings & help → Which permissions does Choghok need and why?** to see what each permission does or review [the Android source for this version](https://github.com/ohmydevops/choghok/tree/v1.4.6/Android).
 
 For important meetings or interviews, choose the original audio or video file. Choghok processes each speech segment in context, so the transcript may be more accurate than live captions.
 
 - **Recording and files** — Choose the spoken language. Select **Tap to record**, **Audio file** or **Video**. Use **Save** for PDF or Word.
+- **Android recording widget** — Open **Settings & help** and tap **Add quick recording widget**. Tap the bird on your home screen to start recording in the selected language.
 - **Live captions (Android 10+)** — Tap **Device audio**, grant the requested permissions and play a video. Some apps block audio capture.
 - **Voice typing (Android 13+)** — Tap **Voice typing**, enable **Choghok voice typing** in Accessibility and allow the microphone. Tap a text field in another app, tap the Choghok logo and speak. Tap the red button to finish.
 
